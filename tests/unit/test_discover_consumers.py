@@ -93,10 +93,16 @@ def test_the_probe_runs_without_tf32_and_restores_the_flags(monkeypatch):
         return real(*args, **kwargs)
 
     monkeypatch.setattr(D, "_consumer_inputs", spy)
-    monkeypatch.setattr(torch.backends.cudnn, "allow_tf32", True)
-    monkeypatch.setattr(torch.backends.cuda.matmul, "allow_tf32", True)
     net = nn.Sequential(nn.Conv2d(3, 8, 3, padding=1), nn.BatchNorm2d(8), nn.Conv2d(8, 4, 1))
     item = {"conv_name": "0", "next_layer_names": ["2"], "post_bn_name": "1", "c_out": 8}
-    admitted, _ = D.admit_prunable(net.eval(), [item], (2, 3, 8, 8))
+    # Set by hand: these flags are computed attributes, which monkeypatch cannot restore.
+    cudnn, matmul = torch.backends.cudnn, torch.backends.cuda.matmul
+    saved = cudnn.allow_tf32, matmul.allow_tf32
+    cudnn.allow_tf32 = matmul.allow_tf32 = True
+    try:
+        admitted, _ = D.admit_prunable(net.eval(), [item], (2, 3, 8, 8))
+        restored = cudnn.allow_tf32, matmul.allow_tf32
+    finally:
+        cudnn.allow_tf32, matmul.allow_tf32 = saved
     assert admitted and flags_seen and set(flags_seen) == {(False, False)}
-    assert torch.backends.cudnn.allow_tf32 and torch.backends.cuda.matmul.allow_tf32
+    assert restored == (True, True)
