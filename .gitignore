@@ -9,6 +9,10 @@ dist/
 # Environment
 .venv
 
+# Local assistant settings
+CLAUDE.local.md
+.claude/
+
 # Data, weights and generated artefacts: never committed
 /data
 /outputs
