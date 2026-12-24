@@ -1,0 +1,153 @@
+# suture
+
+**Remove filters from a trained network, then repair the layers that read them. No training, no
+labels, no gradients.**
+
+Structured pruning deletes whole filters, which gives a smaller network that runs on standard
+hardware. It also breaks the network: the layers that read the deleted filters were trained with them
+present. `suture` re-solves those layers by least squares, so that each one reproduces its original
+output on a small set of unlabelled images.
+
+![Two filters are removed from one layer; the weights of the layer that reads them are re-fitted so that its output stays close to the original](docs/images/repair.png)
+
+This is also the code and the evidence of my master's thesis, which measures how far the repair works
+on object detectors. See [The thesis](#the-thesis).
+
+## Results
+
+One compressed network per architecture, scored on the full evaluation split. "Pruned" and "repaired"
+are the same cut, without and with the repair.
+
+| network | score | original | pruned | repaired | parameters removed | operations removed |
+|---|---|---|---|---|---|---|
+| SimpleCNN, CIFAR-10 | top-1 accuracy | 0.8588 | 0.6221 | **0.8230** | 45.1 % | 40.6 % |
+| ResNet-20, CIFAR-10 | top-1 accuracy | 0.9184 | 0.3673 | **0.8789** | 28.1 % | 28.5 % |
+| YOLO-NAS-Pose-N, COCO | keypoint AP | 0.6008 | 0.2388 | **0.5664** | 30.3 % | 13.3 % |
+| RF-DETR-Large, COCO | box AP | 0.5652 | 0.3820 | **0.5265** | 16.0 % | 11.6 % |
+
+Each row is the most compressed plan measured whose repaired score is within 0.05 of the original. The
+networks differ in task and metric, so compare within a row only. Every plan, repair variant and
+running time is in [`thesis/results_final/RESULTS.md`](thesis/results_final/RESULTS.md).
+
+## Install
+
+```bash
+git clone https://github.com/TommasoVezzoli/suture.git && cd suture
+pip install -e .
+```
+
+The package needs only `torch` and `numpy`. The four networks above need more:
+[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+
+## Compress your own network
+
+```python
+import torch, torchvision
+import suture
+
+model = torchvision.models.resnet18(weights="DEFAULT").eval()
+images = [...]          # batches of inputs, preprocessed as for inference; no labels
+
+result = suture.compress(model, images, ratio=0.3)
+
+result.model            # the compressed network, an ordinary nn.Module
+result.params_removed   # fraction of the parameters removed
+result.refused          # {layer: reason} for every layer that cannot be cut
+torch.save(result.model, "compressed.pt")
+```
+
+`compress` traces the network, finds the layers that can be cut, ranks their filters, cuts them and
+repairs each reader in turn. Your model is not modified.
+
+- **How much to cut.** `ratio=0.3` takes 30 % of the filters of every prunable layer.
+  `ratio={"layer1.0.conv1": 0.5}` cuts only the layers you name, and `skip=[...]` protects some.
+  A uniform ratio is a starting point; the next section finds one per layer.
+- **Which filters go.** The default, `selection="obc_greedy"`, removes the filters the repair can best
+  make up for. It is slow on wide layers: cutting ResNet-18 with 16 images took 100 seconds on a laptop
+  CPU, against 9 with `selection="l2"`, which reads only the weights.
+- **How many images.** The CIFAR and COCO results above use from 256 to 16,384 images, depending on the
+  network ([docs/PROTOCOL.md](docs/PROTOCOL.md)). Layers that follow a flatten need the most.
+- **Linear layers and transformers.** `linear=True` also cuts linear layers. To cut self-attention, call
+  `suture.algo.attention.convert_attention(model, images[0])` first: it rewrites each attention in place,
+  checks that the output is unchanged, and lets `compress` cut its value channels evenly in every head.
+- **Saving.** The layers have new shapes, so save the whole module or export it. The original class
+  cannot load the compressed `state_dict`. Read it back with `torch.load(path, weights_only=False)`.
+
+`suture.find_prunable(model, input_size)` lists the prunable layers without cutting anything.
+[`examples/compress_resnet20.py`](examples/compress_resnet20.py) is a complete example with scores.
+
+### Let it choose the cuts
+
+Layers differ in how much they can lose. Given a score, `compress_to_target` finds how much to cut from
+each one:
+
+```python
+def accuracy(network):          # higher is better; held-out labelled data
+    ...
+
+result = suture.compress_to_target(model, images, accuracy, max_loss=0.02)
+
+result.score_after              # within 0.02 of result.score_before, on the same data
+result.sensitivity              # what each layer's cut costs alone
+result.trials                   # every plan measured, with its predicted and real loss
+```
+
+1. **Sensitivity.** Each layer is cut alone to seven widths, repaired and scored.
+2. **Allocation.** For a range of loss budgets, dynamic programming picks the cuts that remove the most
+   parameters.
+3. **Measurement.** Each plan is cut, repaired and scored as a whole, since losses in different layers do
+   not simply add up. The most compressed plan within the target is returned.
+
+It scores the network about seven times per layer, so use a fast score. The plan is chosen on that data:
+report the final score on other data. If no plan meets the target, the network comes back uncut.
+[`examples/compress_resnet20_to_target.py`](examples/compress_resnet20_to_target.py) runs it on ResNet-20
+with a target of 0.05 and finds the plan in the table above: 28.1 % of the parameters removed, test
+accuracy 0.8789.
+
+### The measured pipeline of the thesis
+
+The scripts in [`scripts/`](scripts/) run the same procedure one step at a time for a registered network.
+They write every measurement to disk, can resume, evaluate each network in a fresh process, and can also
+minimise operations instead of parameters. All the results above come from them.
+[docs/PIPELINE.md](docs/PIPELINE.md) goes through the steps, including how to register a network.
+
+## What can and cannot be cut
+
+| supported | refused, with a reason |
+|---|---|
+| convolutions and linear layers, with their BatchNorm or per-channel norm | layers whose output is added to another's (residual sums) |
+| readers fed through concatenation, pooling, upsampling or a flatten | grouped and depthwise convolutions, and layers feeding them |
+| the value channels of self-attention, after `suture.algo.attention.convert_attention` | layers read through a normalisation across channels |
+| | layers that feed only a prediction |
+
+Each layer is tested by cutting it on a copy and running the network, so an unsupported pattern is
+refused rather than cut wrongly.
+
+## Repository
+
+| path | what it holds |
+|---|---|
+| [`suture/`](suture/) | the package: `api.py`, then the algorithms, the repair engine and the counters |
+| [`scripts/`](scripts/) | the five steps of the measured pipeline |
+| [`networks/`](networks/) | the four networks of the thesis |
+| [`docs/`](docs/) | [the method](docs/METHOD.md), [the pipeline](docs/PIPELINE.md), [the measurement protocol](docs/PROTOCOL.md), [reproducibility](docs/REPRODUCIBILITY.md) |
+| [`thesis/`](thesis/) | the thesis, every measured result, and the scripts behind each table and figure |
+| [`tests/`](tests/) | `pytest tests/unit` needs only the package; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
+| [`examples/`](examples/) | two complete compressions of ResNet-20 |
+
+## The thesis
+
+*An Analysis of Training-Free Compensation Methods for Structured Pruning of Object Detectors*,
+MSc in Artificial Intelligence, Bocconi University, 2026. Supervisors: Chiara Plizzari and Luca Biggio.
+
+The abstract, the sources and the evidence are in [`thesis/`](thesis/README.md). Closed-form repair is
+not new, and the thesis credits each equation to its source; [docs/METHOD.md](docs/METHOD.md) lists
+them. The thesis contributes an end-to-end pipeline for detectors, and an analysis of where the repair
+works and where it stops working.
+
+To cite it, use [CITATION.cff](CITATION.cff).
+
+## Licence
+
+[MIT](LICENSE) for the code in this repository. The pretrained detectors, COCO and CIFAR-10 have their
+own licences.

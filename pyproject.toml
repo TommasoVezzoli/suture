@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "suture"
+version = "0.1.0"
+description = "Structured pruning with a closed-form, training-free repair of the layers that read the pruned filters."
+readme = "README.md"
+license = { file = "LICENSE" }
+authors = [{ name = "Tommaso Vezzoli" }]
+requires-python = ">=3.10"
+dependencies = ["torch>=2.1", "numpy"]
+classifiers = [
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.optional-dependencies]
+# The example networks. YOLO-NAS-Pose-N needs super-gradients, which supports
+# Python 3.10 only; RF-DETR is installed separately (see docs/REPRODUCIBILITY.md).
+cifar = ["torchvision"]
+yolo = ["super-gradients==3.7.1", "pycocotools"]
+# Latency readout and the thesis tables and figures.
+latency = ["onnx", "onnxruntime"]
+thesis = ["matplotlib", "scipy", "pycocotools"]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["suture*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

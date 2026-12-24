@@ -1,0 +1,240 @@
+"""
+===============================================================================
+File:               test_api.py
+Project:            suture
+Author:             Tommaso Vezzoli
+Description:        The one-call interface: what it cuts, what it leaves alone,
+                    and that it does the same work as the drivers' engine.
+===============================================================================
+"""
+from __future__ import annotations
+
+import copy
+
+import pytest
+import torch
+import torch.nn as nn
+
+import suture
+from suture.algo.attention import convert_attention
+from suture.engine.decomposition import repair_plan_sequential
+
+
+class Net(nn.Module):
+    """Two convolutions with BatchNorm, a flattened linear layer and a head."""
+
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(3, 16, 3, padding=1, bias=False)
+        self.bn1 = nn.BatchNorm2d(16)
+        self.conv2 = nn.Conv2d(16, 12, 3, padding=1)
+        self.fc1 = nn.Linear(12 * 4 * 4, 20)
+        self.fc2 = nn.Linear(20, 5)
+
+    def forward(self, x):
+        x = torch.relu(self.bn1(self.conv1(x)))
+        x = nn.functional.max_pool2d(torch.relu(self.conv2(x)), 2)
+        return self.fc2(torch.relu(self.fc1(x.flatten(1))))
+
+
+@pytest.fixture
+def net():
+    torch.manual_seed(0)
+    model = Net()
+    model(torch.randn(64, 3, 8, 8))     # gives the BatchNorm real statistics
+    return model.eval()
+
+
+@pytest.fixture
+def images():
+    g = torch.Generator().manual_seed(1)
+    return [torch.randn(64, 3, 8, 8, generator=g) for _ in range(8)]
+
+
+def _error(model, dense, x):
+    with torch.no_grad():
+        return float(((model(x) - dense(x)) ** 2).mean())
+
+
+def test_find_prunable_reports_both_kinds_and_the_refusals(net):
+    items, refused = suture.find_prunable(net, (1, 3, 8, 8))
+    assert [i["conv_name"] for i in items] == ["conv1", "conv2"]
+    items, refused = suture.find_prunable(net, (1, 3, 8, 8), linear=True)
+    assert [i["conv_name"] for i in items] == ["conv1", "conv2", "fc1"]
+    assert refused == {"fc2": "terminal"}
+
+
+@pytest.mark.parametrize("selection", ["obc_greedy", "l2"])
+def test_a_uniform_cut_shrinks_every_layer_and_leaves_the_input_alone(net, images, selection):
+    before = copy.deepcopy(net.state_dict())
+    out = suture.compress(net, images, ratio=0.5, selection=selection, linear=True)
+    assert out.model.conv1.out_channels == 8 and out.model.bn1.num_features == 8
+    assert out.model.conv2.out_channels == 6 and out.model.fc1.in_features == 6 * 16
+    assert out.model.fc1.out_features == 10
+    assert out.params_after == sum(p.numel() for p in out.model.parameters())
+    assert 0.0 < out.params_removed < 1.0
+    assert out.model(images[0]).shape == (64, 5)
+    assert all(torch.equal(v, before[k]) for k, v in net.state_dict().items())
+
+
+def test_the_repair_lowers_the_output_error_on_unseen_images(net, images):
+    x = torch.randn(256, 3, 8, 8, generator=torch.Generator().manual_seed(9))
+    cut = {arm: _error(suture.compress(net, images, ratio=0.5, repair=arm).model, net, x)
+           for arm in ("none", "full")}
+    assert cut["full"] < 0.7 * cut["none"]
+
+
+def test_it_is_the_drivers_repair(net, images):
+    out = suture.compress(net, images, ratio=0.25)
+    ref = copy.deepcopy(net)
+    repair_plan_sequential(ref, out.plan, images, arm="full", selection="obc_greedy",
+                           l2=1e-3, ridge_form="relative", decompose=False, progress=False)
+    got = out.model.state_dict()
+    assert all(torch.equal(v, got[k]) for k, v in ref.state_dict().items())
+
+
+def test_ratio_by_layer_and_skip(net, images):
+    named = suture.compress(net, images, ratio={"conv2": 0.5})
+    assert [i["conv_name"] for i in named.plan] == ["conv2"]
+    skipped = suture.compress(net, iter(images), ratio=0.5, skip=["conv2"])
+    assert [i["conv_name"] for i in skipped.plan] == ["conv1"]
+    untouched = suture.compress(net, images, ratio=0.0)
+    assert untouched.plan == [] and untouched.params_removed == 0.0
+
+
+@pytest.mark.parametrize("kwargs, message", [
+    ({"ratio": 1.0}, "ratio"),
+    ({"ratio": {"fc2": 0.5}, "linear": True}, "terminal"),
+    ({"ratio": {"fc1": 0.5}}, "linear=True"),
+    ({"ratio": {"conv9": 0.5}}, "conv9"),
+    ({"ratio": 0.5, "skip": ["conv9"]}, "conv9"),
+    ({"ratio": 0.5, "selection": "taylor"}, "selection"),
+    ({"ratio": 0.5, "selection": "wvr", "linear": True}, "linear"),
+])
+def test_bad_requests_are_refused(net, images, kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        suture.compress(net, images, **kwargs)
+
+
+class Attention(nn.Module):
+    """One pre-norm transformer block on image patches."""
+
+    def __init__(self):
+        super().__init__()
+        self.patches = nn.Conv2d(3, 32, 4, 4)
+        self.norm1, self.norm2 = nn.LayerNorm(32), nn.LayerNorm(32)
+        self.attention = nn.MultiheadAttention(32, 4, batch_first=True)
+        self.up, self.down = nn.Linear(32, 64), nn.Linear(64, 32)
+        self.head = nn.Linear(32, 5)
+
+    def forward(self, x):
+        x = self.patches(x).flatten(2).transpose(1, 2)
+        y = self.norm1(x)
+        x = x + self.attention(y, y, y, need_weights=False)[0]
+        return self.head((x + self.down(torch.relu(self.up(self.norm2(x))))).mean(1))
+
+
+def test_a_converted_self_attention_is_cut_evenly_in_every_head_and_repaired():
+    torch.manual_seed(0)
+    net = Attention().eval()
+    g = torch.Generator().manual_seed(1)
+    images = [torch.randn(16, 3, 16, 16, generator=g) for _ in range(8)]
+    convert_attention(net, images[0])
+    cut = {arm: suture.compress(net, images, ratio=0.5, linear=True, repair=arm)
+           for arm in ("none", "full")}
+    assert {i["conv_name"]: len(i["keep"]) for i in cut["full"].plan} == \
+        {"attention.value": 16, "up": 32}
+    value = next(i for i in cut["full"].plan if i["conv_name"] == "attention.value")
+    assert [sum(k // 8 == head for k in value["keep"]) for head in range(4)] == [4] * 4
+    x = torch.randn(64, 3, 16, 16, generator=g)
+    assert _error(cut["full"].model, net, x) < 0.7 * _error(cut["none"].model, net, x)
+
+
+def test_no_images_is_refused(net):
+    with pytest.raises(ValueError, match="at least one batch"):
+        suture.compress(net, [], ratio=0.5)
+
+
+# --- compress_to_target -------------------------------------------------------
+
+@pytest.fixture
+def agreement(net):
+    """A score that needs no dataset: minus the distance from the original outputs."""
+    x = torch.randn(128, 3, 8, 8, generator=torch.Generator().manual_seed(5))
+    dense = copy.deepcopy(net)
+    with torch.no_grad():
+        scale = float((dense(x) ** 2).mean())
+    calls = []
+
+    def evaluate(model):
+        calls.append(1)
+        return 1.0 - _error(model, dense, x) / scale
+
+    evaluate.calls = calls
+    return evaluate
+
+
+def test_the_target_is_met_and_the_input_is_left_alone(net, images, agreement):
+    before = copy.deepcopy(net.state_dict())
+    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, linear=True)
+    assert out.plan and out.params_after == sum(p.numel() for p in out.model.parameters())
+    assert out.score_before - out.score_after <= 0.02
+    assert agreement(out.model) == pytest.approx(out.score_after, abs=1e-6)
+    assert all(torch.equal(v, before[k]) for k, v in net.state_dict().items())
+
+
+def test_the_most_compressed_plan_within_the_target_is_returned(net, images, agreement):
+    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, linear=True)
+    within = [t for t in out.trials if t["loss"] <= 0.02]
+    assert len(within) < len(out.trials), "every plan met the target: nothing was tested"
+    assert out.params_removed == pytest.approx(max(t["params_removed"] for t in within))
+    looser = suture.compress_to_target(net, images, agreement, max_loss=0.1, linear=True)
+    assert looser.params_removed > out.params_removed
+
+
+def test_every_layer_is_measured_at_every_depth_and_no_plan_twice(net, images, agreement):
+    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, depths=3,
+                                    linear=True)
+    assert [(r["layer"], r["keep"]) for r in out.sensitivity] == [
+        ("conv1", 4), ("conv1", 8), ("conv1", 12), ("conv2", 3), ("conv2", 6),
+        ("conv2", 9), ("fc1", 5), ("fc1", 10), ("fc1", 15)]
+    assert len({tuple(t["keep"].items()) for t in out.trials}) == len(out.trials)
+    assert len(agreement.calls) == 1 + len(out.sensitivity) + len(out.trials)
+
+
+def test_the_plan_rebuilds_the_returned_network(net, images, agreement):
+    out = suture.compress_to_target(net, images, agreement, max_loss=0.02)
+    ref = copy.deepcopy(net)
+    repair_plan_sequential(ref, out.plan, images, arm="full", selection="obc_greedy",
+                           l2=1e-3, ridge_form="relative", decompose=False, progress=False)
+    got = out.model.state_dict()
+    assert all(torch.equal(v, got[k]) for k, v in ref.state_dict().items())
+
+
+def test_an_unreachable_target_returns_an_uncut_copy(net, images):
+    params = sum(p.numel() for p in net.parameters())
+    out = suture.compress_to_target(
+        net, images, lambda m: float(sum(p.numel() for p in m.parameters()) == params),
+        max_loss=0.5)
+    assert out.plan == [] and out.params_removed == 0.0
+    assert out.score_after == out.score_before == 1.0
+    assert out.model is not net
+
+
+def test_an_evaluation_that_trains_is_refused(net, images):
+    def trains(model):
+        model.train()
+        model(images[0])
+        return 1.0
+    with pytest.raises(RuntimeError, match="running statistics"):
+        suture.compress_to_target(net, images, trains, max_loss=0.1)
+
+
+@pytest.mark.parametrize("score, kwargs, message", [
+    (1.0, {"max_loss": 0.0}, "max_loss"),
+    (1.0, {"max_loss": 0.1, "depths": 0}, "depths"),
+    (float("nan"), {"max_loss": 0.1}, "finite"),
+])
+def test_bad_searches_are_refused(net, images, score, kwargs, message):
+    with pytest.raises(ValueError, match=message):
+        suture.compress_to_target(net, images, lambda m: score, **kwargs)

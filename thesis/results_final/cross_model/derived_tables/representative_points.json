@@ -1,0 +1,148 @@
+{
+ "_produced_by": "scripts/representative_points.py",
+ "_warning": "DERIVED. Regenerate, never edit.",
+ "rule": "most compressed allocated point whose repaired loss is still under 5 pp; per network, from manifest.json",
+ "note": "NOT the budget_5.0 cell on every network: that is a planning-split penalty budget and promises nothing about evaluation loss. Rows are four tasks measured four ways and are never differenced.",
+ "rows": [
+  {
+   "model": "simplecnn",
+   "display_name": "SimpleCNN",
+   "measure": "top-1 accuracy",
+   "cell": "budget_5.0",
+   "rule": "under_5pp",
+   "n_instances": 1,
+   "dense": 0.8588,
+   "dense_min": 0.8588,
+   "dense_max": 0.8588,
+   "param_red_pct": 45.062,
+   "mac_red_pct": 40.565,
+   "metric": {
+    "none": 0.6221,
+    "mean_shift": 0.7276,
+    "mean_var": 0.7624,
+    "full": 0.823,
+    "full_var": 0.8231
+   },
+   "loss_pp": {
+    "none": 23.67,
+    "mean_shift": 13.119999999999997,
+    "mean_var": 9.640000000000004,
+    "full": 3.5800000000000054,
+    "full_var": 3.5699999999999954
+   },
+   "recovered_pct": {
+    "none": 0.0,
+    "mean_shift": 44.5711871567385,
+    "mean_var": 59.27334178284747,
+    "full": 84.87536966624417,
+    "full_var": 84.9176172370089
+   },
+   "missing": []
+  },
+  {
+   "model": "resnet20",
+   "display_name": "ResNet-20",
+   "measure": "top-1 accuracy",
+   "cell": "budget_1.0",
+   "rule": "under_5pp",
+   "n_instances": 1,
+   "dense": 0.9184,
+   "dense_min": 0.9184,
+   "dense_max": 0.9184,
+   "param_red_pct": 28.064,
+   "mac_red_pct": 28.542,
+   "metric": {
+    "none": 0.3673,
+    "mean_shift": 0.5545,
+    "mean_var": 0.8013,
+    "full": 0.8789,
+    "full_var": 0.8771
+   },
+   "loss_pp": {
+    "none": 55.10999999999999,
+    "mean_shift": 36.39,
+    "mean_var": 11.709999999999997,
+    "full": 3.949999999999998,
+    "full_var": 4.130000000000001
+   },
+   "recovered_pct": {
+    "none": 0.0,
+    "mean_shift": 33.96842678279804,
+    "mean_var": 78.75158773362367,
+    "full": 92.83251678461261,
+    "full_var": 92.50589729631648
+   },
+   "missing": []
+  },
+  {
+   "model": "yolo_nas_pose_n",
+   "display_name": "YOLO-NAS-Pose-N",
+   "measure": "OKS average precision",
+   "cell": "budget_5.0",
+   "rule": "under_5pp",
+   "n_instances": 1,
+   "dense": 0.60078,
+   "dense_min": 0.60078,
+   "dense_max": 0.60078,
+   "param_red_pct": 30.327,
+   "mac_red_pct": 13.338,
+   "metric": {
+    "none": 0.238848,
+    "mean_shift": 0.250023,
+    "mean_var": 0.404579,
+    "full": 0.566413,
+    "full_var": 0.569127
+   },
+   "loss_pp": {
+    "none": 36.1932,
+    "mean_shift": 35.0757,
+    "mean_var": 19.620099999999997,
+    "full": 3.4366999999999925,
+    "full_var": 3.165299999999993
+   },
+   "recovered_pct": {
+    "none": 0.0,
+    "mean_shift": 3.087596565100624,
+    "mean_var": 45.790645756661476,
+    "full": 90.50456991921136,
+    "full_var": 91.25443453466399
+   },
+   "missing": []
+  },
+  {
+   "model": "rfdetr_large",
+   "display_name": "RF-DETR-Large",
+   "measure": "box average precision",
+   "cell": "budget_1.5",
+   "rule": "under_5pp",
+   "n_instances": 1,
+   "dense": 0.56517,
+   "dense_min": 0.56517,
+   "dense_max": 0.56517,
+   "param_red_pct": 15.961,
+   "mac_red_pct": 11.566,
+   "metric": {
+    "none": 0.38198,
+    "mean_shift": 0.390497,
+    "mean_var": 0.426484,
+    "full": 0.526549,
+    "full_var": 0.526721
+   },
+   "loss_pp": {
+    "none": 18.318999999999996,
+    "mean_shift": 17.467299999999998,
+    "mean_var": 13.868599999999997,
+    "full": 3.8620999999999905,
+    "full_var": 3.8448999999999955
+   },
+   "recovered_pct": {
+    "none": 0.0,
+    "mean_shift": 4.6492712484305905,
+    "mean_var": 24.29390250559528,
+    "full": 78.91751733173213,
+    "full_var": 79.01140891970087
+   },
+   "missing": []
+  }
+ ]
+}

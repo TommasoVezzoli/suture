@@ -1,0 +1,304 @@
+\section{Related work}
+\label{ch:related}
+
+The repair studied here belongs to one line of work: second-order pruning, which
+first derived how the surviving weights should move when others are deleted,
+and the layer-wise reconstruction methods that made that update computable.
+This chapter follows the line to the structured closed-form repairs the thesis
+builds on, then turns to how detectors are compressed, and ends with what is
+inherited and where each precedent stops.
+
+\subsection{From second-order pruning to a layer-wise objective}
+\label{sec:rw-lineage}
+
+Optimal Brain Surgeon \eqref{eq:bg-obs} gives the cost of deleting a weight
+and the update that compensates for it, and both are written through $H^{-1}$, a
+matrix with one row and one column per weight. The methods that followed differ in
+how they avoid forming it (Figure~\ref{fig:rw-lineage}).
+
+The first route keeps the loss of the whole network and approximates the matrix.
+Fisher pruning keeps only its diagonal, estimated from squared gradients~\cite{theis2018fisher};
+WoodFisher keeps blocks along the diagonal and builds
+their inverse one gradient at a time~\cite{singh2020woodfisher}; and CHITA~\cite{benbaki2023chita}
+also estimates the matrix from gradients, then chooses
+which weights to keep and their new values together, in a single search. The
+approximation limits the repair. Optimal Brain Surgeon moves a surviving weight
+only through the entry of $H^{-1}$ that links it to the deleted one, so with a
+diagonal matrix a deletion still receives a cost but no other weight moves, and
+with a block-diagonal one only the weights in the same block move.
+
+The second route, followed here, replaces the loss by an objective defined one
+layer at a time: the squared difference between a layer's original output and the
+output of its modified weights, on the same inputs, gathered over a small set of
+unlabelled \emph{calibration} images. It needs no labels, because its target is the
+network's own output, and no backward pass, because that target comes from a
+forward pass. It is exactly quadratic in the weights, with the matrix $2XX\T$ in
+place of the Hessian, where $X$ holds the layer's inputs on the calibration
+images; that matrix is the same for every output channel, so the Optimal Brain
+Surgeon update is exact for it rather than approximate~\cite{frantar2022obc}.
+Like a block-diagonal approximation, this route compensates only inside one block,
+here a layer; its matrix is exact, but for a proxy of the loss rather than the
+loss itself. The methods that minimise this objective fall into three groups. With
+the removed weights fixed, one linear solve gives the surviving weights in closed
+form: the route of OSSCAR~\cite{meng2024osscar}, GRAIL~\cite{tang2026grail}, CORP~\cite{zhang2026corp}
+and DVBP~\cite{lee2026dvbp}, and of this thesis. Optimal
+Brain Compression~\cite{frantar2022obc} removes one weight at a time, applies the
+exact update after each removal and updates the inverse instead of recomputing it,
+and SparseGPT~\cite{frantar2023sparsegpt} adapts that procedure to language
+models. Iterative methods minimise the same objective, or a wider one, by gradient
+descent~\cite{hubara2021adaprune,luo2025icp} or by Newton steps~\cite{lucas2025snows}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{rw_lineage.pdf}
+\caption{Two routes around forming $H^{-1}$. The first keeps the loss of the whole
+network and approximates the matrix; the second replaces the loss by an objective
+defined one layer at a time, minimised in closed form, by removing one weight at a
+time, or iteratively. This thesis follows the closed form.}
+\label{fig:rw-lineage}
+\end{figure}
+
+The layer-wise objective was applied to whole filters before these methods.
+Channel pruning~\cite{he2017channelpruning} chooses which input
+channels of a layer to drop by a sparsity penalty, then re-fits by least squares
+all the weights that read the surviving channels: the same kind of repair as in
+this thesis. ThiNet~\cite{luo2017thinet} drops the channels whose removal least
+changes the next layer's output, but its least-squares step fits only one scale
+factor per surviving channel, shared by every filter of the next layer, as a
+starting point for the fine-tuning that follows each pruned layer. Both remove
+filters physically; channel pruning reports its pruned classifiers both without
+and with fine-tuning.
+
+The layer-wise objective stands in for the task score and differs from it in three
+ways. It holds the rest of the network fixed, so it neither charges extra for an
+error that the following layers amplify nor discounts one they absorb. It measures
+the error in the units of each layer's output, so the errors of two layers cannot
+be compared. And a change in a layer's output may leave the task score unchanged,
+because accuracy and average precision read the network's output through
+thresholds and a ranking (Section~\ref{sec:bg-detection}); a recovered task score
+is therefore not, on its own, evidence that the layers' outputs were recovered.
+SNOWS~\cite{lucas2025snows} and ICP~\cite{luo2025icp} address the first difference
+by widening the target to several layers downstream or to a block. Past one layer
+the target depends on the weights through non-linear functions, the objective is
+no longer quadratic, and the closed form is lost.
+
+\subsection{Closed-form repair after structured removal}
+\label{sec:rw-structured}
+
+When a layer is pruned, every layer that reads its output loses the input channels
+that the removed filters computed. Following GRAIL~\cite{tang2026grail}, the
+pruned layer is called the \emph{producer} and each layer that reads it a
+\emph{consumer}; the consumer's remaining weights were fitted with the removed
+channels present, and they are what the repair re-solves. Because whole filters
+are removed, every filter of a consumer loses the same inputs, so the
+least-squares problems of all its filters share one matrix, built from the
+consumer's surviving inputs, and one linear solve repairs the whole layer. OSSCAR~\cite{meng2024osscar}
+builds its formulation on this, for convolutional and linear
+layers, and Chapter~\ref{ch:method} uses it in the same form
+(Section~\ref{sec:m-sharedmask}). Under unstructured pruning each filter keeps a
+different set of inputs and needs its own inverse, which Optimal Brain Compression
+avoids recomputing by removing one weight at a time~\cite{frantar2022obc}.
+
+The structured closed-form repairs differ in how they set up the solve and where
+they apply it. The three closest to this thesis remove filters physically and need
+no fine-tuning. OSSCAR searches for the channels to remove and their re-solved
+weights together, a few channels at a time, on convolutional classifiers and
+language models. GRAIL computes the repair as a ridge regression, a least-squares
+fit with a small penalty on the size of the weights, from statistics of the
+consumer's input on unlabelled calibration images, and folds the result into the
+consumer's weights. It states the repair for one producer and one consumer, and
+does not say how the cut is constrained when the producer's output is added to
+another layer's output or concatenated with the outputs of other producers; its
+networks are residual classifiers, vision transformers and a language model.
+CORP~\cite{zhang2026corp} writes the same repair in a different form: it predicts
+the removed channels from the surviving ones by an affine map, a linear map plus a
+constant, and adds the prediction to the consumer's weights
+(Section~\ref{sec:m-predictive}). It is evaluated on vision transformers, among
+them DINOv2 backbones, the family RF-DETR-Large is built on, applied to depth
+estimation and segmentation, and on a language model. CORP also expresses the
+error left after the repair through the part of the removed channels that the
+surviving ones cannot predict, and splits what the repair gains into two terms,
+one due to the mean of the removed channels and one due to their correlation with
+the surviving ones (Section~\ref{sec:m-twoterms}).
+
+Variance-based pruning removes the units with the least activation variance and
+corrects only the mean they contributed~\cite{berisha2025vbp}. DVBP~\cite{lee2026dvbp}
+builds that correction into the layer-wise objective as a
+fitted bias, which makes the objective's matrix the covariance of the activations,
+and removes sampling noise from that covariance before using it both to choose the
+units and to repair the survivors, on vision transformers, ConvNeXt and a language
+model. OBSPA~\cite{wang2024spa} applies a closed-form update in the manner of
+SparseGPT~\cite{frantar2023sparsegpt} after removing groups of channels that must
+go together, in residual networks and grouped convolutions, on classifiers and a
+language model, and concurrent work folds a ridge repair into the following
+convolution and re-estimates the normalisation statistics, on classifiers~\cite{shu2026urg}.
+DVBP, OBSPA and this concurrent repair also need no
+fine-tuning. None of the repairs in this section, from OSSCAR on, is evaluated on
+a detector.
+
+\label{sec:rw-ranking}%
+These methods share the view that what happens to the survivors matters more than
+which units are removed. CORP makes it its organising claim, and GRAIL repairs even
+randomly chosen channel sets. Published evidence across closed-form and gradient-based repairs~\cite{meng2024osscar,chen2025obcon}
+indicates that the choice of criterion
+contributes little at mild compression and more as the cut deepens; that trend is
+measured on classification and language modelling. The one comparison on a
+detector, YOLOv7, is made without a closed-form repair, and there the criteria
+differ widely~\cite{chen2025obcon}.
+
+\subsection{Repairing a whole network}
+\label{sec:rw-network}
+
+A repair derived for one layer is applied to many, and the order of application
+is part of the method. OSSCAR~\cite{meng2024osscar} and SparseGPT~\cite{frantar2023sparsegpt}
+both work forwards, layer by layer, and give each
+layer the input that the already-pruned layers before it deliver. They differ in
+the target. OSSCAR fits each layer to the original network's output at that
+layer, so the layer also tries to undo the errors left upstream; SparseGPT fits it
+to what its own original weights compute from the input it now receives.
+Calibrating every layer on the original network and applying all the repairs at
+the end would fit each repair to an input the layer never receives. Chapter~\ref{ch:method} keeps SparseGPT's order and target
+(Section~\ref{sec:m-sequential}). Optimal Brain Compression adds a
+network-wide step: it records the mean and standard deviation of the activations
+after each normalisation, in the original and in the compressed network, and
+rescales and re-centres the second to match the first. Its authors call it
+critical to apply each correction already while the compressed network's
+statistics are gathered, so that shifts compounding through the network are
+accounted for~\cite{frantar2022obc}. Optimal Brain Compression applies it to YOLOv5 and
+BERT, and on YOLOv5 found it more effective than re-estimating the
+batch-normalisation statistics. Section~\ref{sec:m-varcorr} corrects the same
+quantity, the spread of a repaired output, inside each repaired layer instead.
+
+\subsection{Compressing detectors}
+\label{sec:rw-detectors}
+
+The detector literature divides by what it removes and by how it recovers.
+
+\emph{Unstructured and semi-structured pruning.} Methods of the kind traced in
+Section~\ref{sec:rw-lineage} have been applied to detectors in these two forms
+(Section~\ref{sec:bg-families}): Optimal Brain Compression and SPDY prune YOLOv5
+on COCO~\cite{frantar2022obc,frantar2022spdy}, and CAP prunes a detection
+transformer~\cite{kuznedelev2022cap}. Both forms set weights to zero and keep
+every layer at its original size, so no layer loses an input and the connections
+between layers never need to be traced.
+
+\emph{Structured removal followed by training.} Most detector pruning removes
+filters physically and recovers by training with labels. Channel pruning prunes a
+classifier and then trains a detector on it~\cite{he2017channelpruning};
+localisation-aware channel pruning selects the channels of SSD, a single-shot detector, with an auxiliary
+localisation loss, minimises a reconstruction loss by gradient descent and
+fine-tunes after each layer~\cite{xie2020lcp}; a subspace method merges the filters of a pose
+network, re-fits the next layer by gradient descent and fine-tunes~\cite{wang2018subspace};
+Optimal Brain Connection removes filters of YOLOv7 by a
+Jacobian criterion and reports the score before and after one epoch of
+fine-tuning, with no closed-form repair~\cite{chen2025obcon}. Other pipelines
+retrain for hundreds of epochs~\cite{yang2024rgp,ishino2025yoloxprune}, prune
+coupled groups and fine-tune~\cite{guan2025dcodp}, train for sparsity~\cite{sun2023prunedetr}
+or distil~\cite{song2025yolov8comp,li2021acp}, and a recent
+survey of pruning for real-time detectors describes recovery by training throughout~\cite{zhou2026detpruningsurvey}.
+DepGraph~\cite{fang2023depgraph} supplies what a
+branching network needs before any filter is cut, an automatic trace of the
+parameters that must be removed together, and repairs nothing at the cut: its
+pruned networks are fine-tuned.
+
+\emph{Closed-form repair of detectors.} Three works remove filters from trained COCO
+detectors and repair them in closed form with no fine-tuning. Two compute the
+repair from the stored parameters alone, with no data. LBYL~\cite{lee2025lbyl}
+approximates each removed filter by a combination of the kept filters of the same
+layer, with coefficients chosen so that the filters' weights match, not their
+outputs; it cuts only convolutions inside the backbone whose output is read by a
+single layer. AutoDFP~\cite{li2026autodfp} treats each removed channel as a scaled
+copy of a similar kept channel: in the consumer, the weights that read the removed
+channel are multiplied by a factor computed from the two filters' weights and
+normalisation parameters, and added to the weights that read the kept one. It is
+evaluated on four detectors built on a ResNet-50 backbone and cuts only the
+backbone; how much each layer loses is chosen by reinforcement learning. The
+third, NuWa~\cite{wei2026nuwa}, prunes the Swin-T backbone of Fast and Mask R-CNN
+with no retraining after the cut. It first removes feed-forward neurons with masks
+trained on the task loss. Then, in each feed-forward block, it keeps the neurons
+of highest mean activation and re-solves the block's second layer by least squares
+on 128 calibration images, and in each attention layer it shortens the weight
+matrices by a singular value decomposition of the weights alone. Its detection
+results are scored on one randomly chosen class.
+
+\emph{Without data.} More generally, a network with batch normalisation learns a
+scale and a shift for every channel (Section~\ref{sec:bg-norm}). BNFI reads them as
+the standard deviation and mean of the channel's output and scores filters from
+them~\cite{oh2022bnfi}, and data-free quantisation corrects a perturbed layer's bias
+with the mean they imply~\cite{nagel2019dfq}, which for removed channels is the
+mean-shift correction of Section~\ref{sec:m-datafree}. These statistics describe
+each channel separately and say nothing about how channels vary together; without
+that, the layer-wise objective allows only a correction of the bias
+(Section~\ref{sec:m-datafree}).
+
+\subsection{Positioning with respect to prior work}
+\label{sec:rw-positioning}
+
+Most of the method of Chapter~\ref{ch:method} comes from the work reviewed here.
+The layer-wise objective, its closed-form solution over the surviving weights and
+the single solve shared by a layer's filters come from the line of
+Section~\ref{sec:rw-lineage}~\cite{frantar2022obc,meng2024osscar}; the producer
+and consumer from GRAIL; the view of the repair as a prediction of the removed
+channels, with its two-term split, from CORP; the order in which layers are
+repaired, and the target each is fitted to, from SparseGPT. Filters are chosen by
+the group form of Optimal Brain Surgeon as ZipLM applies it~\cite{kurtic2023ziplm},
+and how much each layer loses is chosen by the dynamic
+program of SPDY~\cite{frantar2022spdy}. Chapter~\ref{ch:method} credits each part
+where it is stated, and Table~\ref{tab:m-attribution} in
+Appendix~\ref{app:attribution} collects them. Tracing which layers must be cut
+together is not new either: DepGraph does it automatically, and this thesis
+implements a restricted form, accepting a cut only where it leaves the remaining
+inputs of every layer reading it unchanged (Section~\ref{sec:m-graph}). What this thesis adds is their combination into one
+procedure that runs on whole trained detectors, through their branches, heads and
+attention, and the measurement of what it recovers.
+
+Table~\ref{tab:rw-precedents} sets the closest prior work against this thesis. The
+unstructured and semi-structured pruning of detectors keeps every layer at its
+original size. Methods that remove filters from detectors recover by training.
+The structured closed-form repairs are evaluated on classifiers, transformers and
+language models. The closed-form repairs of detectors cut only inside the
+backbone, and two of them use no calibration images. No work reviewed here removes
+filters from a trained detector beyond its backbone, in the heads and the
+transformer's decoder, repairs every layer that reads a pruned one by the
+least-squares solve on calibration images without fine-tuning, and scores the
+result with the full COCO measure.
+
+\begin{table}[t]
+\centering
+\begin{spacing}{1.0}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth} >{\raggedright\arraybackslash}p{0.23\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.20\textwidth}@{}}
+\toprule
+\textbf{Work} & \textbf{Repair} & \textbf{Removed, and evaluated on} & \textbf{Differs from this thesis} \\
+\midrule
+Optimal Brain Compression~\cite{frantar2022obc} & exact update, one weight at a time & single weights; classifiers, YOLOv5, BERT & no filter removed \\ \addlinespace[1.5pt]
+SPDY~\cite{frantar2022spdy} & layer-wise fit by gradient descent & single weights; classifiers, YOLOv5, BERT & no filter removed \\ \addlinespace[1.5pt]
+CAP~\cite{kuznedelev2022cap} & second-order update & single weights; classifiers, DETR & no filter removed \\
+\midrule
+Channel pruning~\cite{he2017channelpruning} & least squares after channel selection & filters; a classifier, then a detector trained on it & detector trained after pruning \\ \addlinespace[1.5pt]
+ThiNet~\cite{luo2017thinet} & one least-squares scale per channel & filters; classifiers & classifiers only; fine-tuned \\ \addlinespace[1.5pt]
+Localisation-aware pruning~\cite{xie2020lcp} & layer-wise fit by gradient descent & filters; SSD & gradient descent; fine-tuned \\ \addlinespace[1.5pt]
+Subspace method~\cite{wang2018subspace} & least squares by gradient descent & filters; classifiers, a detector and a pose network & gradient descent; fine-tuned \\ \addlinespace[1.5pt]
+Optimal Brain Connection~\cite{chen2025obcon} & fine-tuning only & filters; classifiers, YOLOv7, a language model & no closed-form repair \\
+\midrule
+OSSCAR~\cite{meng2024osscar} & closed form, channels chosen by search & filters and units; classifiers, language models & no detector \\ \addlinespace[1.5pt]
+GRAIL~\cite{tang2026grail} & closed-form ridge, folded into the consumer & filters and units; classifiers, transformers, a language model & no detector \\ \addlinespace[1.5pt]
+CORP~\cite{zhang2026corp} & closed form, removed activations predicted & units; vision transformers, DINOv2 backbones for depth and segmentation, a language model & no detector \\ \addlinespace[1.5pt]
+DVBP~\cite{lee2026dvbp} & closed form, covariance cleaned of noise & units; transformers, ConvNeXt, a language model & no detector \\ \addlinespace[1.5pt]
+OBSPA~\cite{wang2024spa} & closed form after group removal & channel groups; classifiers, a language model & no detector \\
+\midrule
+LBYL~\cite{lee2025lbyl} & data-free; removed filters rebuilt from kept ones & filters inside backbone blocks; SSD & no calibration images; backbone only \\ \addlinespace[1.5pt]
+AutoDFP~\cite{li2026autodfp} & data-free; removed channel added, scaled, to a similar kept one & backbone filters; four detectors on a ResNet-50 backbone & no calibration images; backbone only \\ \addlinespace[1.5pt]
+NuWa~\cite{wei2026nuwa} & least squares on calibration images; SVD for attention & units of a Swin-T backbone; Fast and Mask R-CNN & backbone only; one class scored \\
+\bottomrule
+\end{tabular}
+\end{spacing}
+\caption{The closest prior work. Groups, top to bottom: unstructured and
+semi-structured pruning, which keep every layer's size; removal of filters
+followed by training; closed-form repairs after structured removal, not evaluated
+on detectors; closed-form repairs of detectors, inside the backbone. The last
+column gives what separates each work from the setting of this thesis.}
+\label{tab:rw-precedents}
+\end{table}
+

@@ -1,0 +1,20 @@
+{
+ "model": "yolo_nas_pose_n",
+ "network": "params/budget_2.0",
+ "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+ "plan_sha256": "d52408fbd8af",
+ "arm": "full",
+ "metric": 0.588492626696825,
+ "recomputed_from_records": 0.588492626696825,
+ "committed": 0.588493,
+ "params": 5339096,
+ "n_images": 5000,
+ "gates": {
+  "records_reproduce_metric": true,
+  "metric_reproduces_committed": true,
+  "params_match": true
+ },
+ "seconds": 155.2,
+ "device": "cuda",
+ "smoke": false
+}

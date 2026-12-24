@@ -1,0 +1,74 @@
+{
+ "_produced_by": "scripts/reachable_mass.py",
+ "_command": "python scripts/reachable_mass.py --out results_final/cross_model/derived_tables/reachable_mass.json",
+ "_produced": "2026-12-24",
+ "_columns": {
+  "producer_share_pct": "parameters in the admitted producers, over total parameters - the share whose layer widths the method can reduce. The figure chapter 5 quotes",
+  "consumer_share_pct": "parameters in the consumer modules the admitted producers feed, over total parameters - the mass whose surviving values the solve rewrites. A producer's own surviving weights are not rewritten, only fewer",
+  "resized_norm_share_pct": "parameters in the normalisation of each admitted producer, which surgery rebuilds at the new width, carrying weight, bias and both running buffers",
+  "reachable_share_pct": "the union of producers and consumers, over total parameters. It leaves out the normalisation, which the method also changes, and is checked against the admission record",
+  "modified_share_pct": "producers, consumers and their resized normalisation, over total parameters - what surgery modifies. Not a compression figure: it counts each consumer module whole, while surgery deletes only the input columns belonging to the pruned producer"
+ },
+ "networks": {
+  "simplecnn": {
+   "wiring": "results_final/simplecnn/sensitivity/prunable_simplecnn.json",
+   "params_total": 552714,
+   "n_admitted": 4,
+   "producer_mass_params": 552064,
+   "producer_share_pct": 99.88,
+   "consumer_mass_params": 551818,
+   "consumer_share_pct": 99.84,
+   "resized_norm_mass_params": 0,
+   "resized_norm_share_pct": 0.0,
+   "reachable_mass_params": 552714,
+   "reachable_share_pct": 100.0,
+   "modified_mass_params": 552714,
+   "modified_share_pct": 100.0
+  },
+  "resnet20": {
+   "wiring": "pipeline/rung2_resnet20/prunable_resnet20.json",
+   "params_total": 272474,
+   "n_admitted": 9,
+   "producer_mass_params": 122112,
+   "producer_share_pct": 44.82,
+   "consumer_mass_params": 145152,
+   "consumer_share_pct": 53.27,
+   "resized_norm_mass_params": 672,
+   "resized_norm_share_pct": 0.25,
+   "reachable_mass_params": 267264,
+   "reachable_share_pct": 98.09,
+   "modified_mass_params": 267936,
+   "modified_share_pct": 98.33
+  },
+  "yolo_nas_pose_n": {
+   "wiring": "pipeline/rung3_yolo_nas_pose/prunable_yolo_nas_pose_n.json",
+   "params_total": 6856107,
+   "n_admitted": 70,
+   "producer_mass_params": 5726704,
+   "producer_share_pct": 83.53,
+   "consumer_mass_params": 5562616,
+   "consumer_share_pct": 81.13,
+   "resized_norm_mass_params": 15504,
+   "resized_norm_share_pct": 0.23,
+   "reachable_mass_params": 6754536,
+   "reachable_share_pct": 98.52,
+   "modified_mass_params": 6770040,
+   "modified_share_pct": 98.74
+  },
+  "rfdetr_large": {
+   "wiring": "pipeline/rung4_rfdetr_large/prunable_rfdetr_large.json",
+   "params_total": 33933218,
+   "n_admitted": 37,
+   "producer_mass_params": 11633408,
+   "producer_share_pct": 34.28,
+   "consumer_mass_params": 11417352,
+   "consumer_share_pct": 33.65,
+   "resized_norm_mass_params": 0,
+   "resized_norm_share_pct": 0.0,
+   "reachable_mass_params": 22919176,
+   "reachable_share_pct": 67.54,
+   "modified_mass_params": 22919176,
+   "modified_share_pct": 67.54
+  }
+ }
+}

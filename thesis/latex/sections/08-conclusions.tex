@@ -1,0 +1,101 @@
+\section{Conclusions}
+\label{ch:conclusions}
+
+\subsection{Summary of findings}
+\label{sec:con-summary}
+
+This thesis asked how much of the task score a closed-form repair recovers when
+whole filters are physically removed from trained object detectors, and where that
+recovery falls short. The repair comes from prior work: it recomputes the
+surviving weights of each layer that reads a pruned layer, in one least-squares
+step, so that the layer reproduces the output its unpruned version gives on the
+same input, as closely as it can on a small set of unlabelled images, without any
+training. This thesis applied it to two
+image classifiers, SimpleCNN and ResNet-20, a pose detector, YOLO-NAS-Pose-N, and a
+transformer detector, RF-DETR-Large, inside one automatic procedure that also
+chooses which filters to remove and how many from each layer, and scored each
+network against its own unpruned version.
+
+\paragraph{Where the repair applies.} The same least-squares problem repairs every
+layer that reads a cut one, from the convolutions of a small classifier to the
+attention of a transformer detector. From one network to the next only the
+bookkeeping changes: finding every layer a cut reaches, also where paths split and
+merge or pass through attention, and which of its inputs the cut removes. A layer
+is cut only if the inputs that survive in the layers reading it stay as they were,
+the condition the repair relies on; a test checks this for each layer before any
+score is measured. How much of a network can be cut depends on its structure:
+almost all of SimpleCNN's parameters lie in layers that can be cut, but only about
+a third of RF-DETR-Large's (Table~\ref{tab:exp-reachable}).
+
+\paragraph{How much it recovers.} On all four networks the repaired network scores
+above the unrepaired one at every plan measured, including plans at which the
+unrepaired detector scores close to zero. At the most compressed plan of each
+network that the repair brings within $5\pp$ of the original score, a plan
+removing between $16$ and $45\,\%$ of the parameters, it returns between $79$ and
+$93\,\%$ of the score the cut took (Table~\ref{tab:res-representative}). On
+YOLO-NAS-Pose-N, for example, a plan that removes $30\,\%$ of the parameters lowers
+OKS average precision from $0.60$ to $0.24$, and the repair returns it to $0.57$.
+
+\paragraph{Which variant recovers most.} On the same cuts the repair was compared
+with two simpler corrections: the mean-shift correction, which restores only the
+average of each channel, and the mean-and-variance correction, which also restores
+its spread. The repair scores above both at every plan but one, at which the cut
+costs almost nothing, and with every set of calibration images tried. Its margin
+tends to grow as more is removed, and what it adds over them comes from
+re-fitting the surviving weights. Every plan was built for the repair; on plans
+built instead for no repair or for the mean-shift correction, it still scores
+above that variant. Following the repair with a rescaling of each output channel's spread
+changes the score little: by at most $0.23\pp$ at the median on every network,
+and by more at the more compressed plans, up to $3.62\pp$.
+
+\paragraph{Where it falls short.} The repair returns the whole score only at
+YOLO-NAS-Pose-N's least compressed plans. The loss it leaves grows as more is
+removed, and at each network's most compressed plan it still loses between $10$
+and $15\pp$. Under a plan, what the repairs leave builds up: traced through a plan
+of YOLO-NAS-Pose-N, the difference between each layer's output and the original
+network's grows in the backbone and stays large up to the outputs, though smaller
+than without the repair (Section~\ref{sec:res-trace}). On three of the four
+networks, the sum of the drops of a plan's layers cut one at a time misjudges what
+the cuts lose together, mostly from below, so every plan was chosen by measuring
+candidate plans (Section~\ref{sec:res-allocator}).
+
+\paragraph{What the plans save.} What the allocator maximises, the parameters
+removed or the arithmetic, counted in multiply-accumulate operations, decides what
+a plan saves. On YOLO-NAS-Pose-N, plans built to remove parameters take them where
+they carry little arithmetic, mostly from the backbone: the plan quoted above
+removes $30\,\%$ of the parameters but only $13\,\%$ of the arithmetic, and on both
+detectors plans built to remove arithmetic do better on that count. For the
+arithmetic alone, running the unpruned detector on a smaller input image, also
+without training, does better than most plans, but it removes no parameter; on
+YOLO-NAS-Pose-N a mild plan adds to it without lowering the score, while on
+RF-DETR-Large every plan costs score. Timed on one GPU and one CPU, the time per
+image fell almost in proportion to the arithmetic removed on the CPU, by less than
+half as much on the GPU processing 32 images at once, and hardly at all on the GPU
+processing one image at a time.
+
+\paragraph{Where the repair adds most.} Measured with one layer cut at a time, the
+repair tends to add most over the mean-shift correction at the layers whose removed
+channels the surviving ones predict best. How well they predict them is read from
+one pass of unlabelled images through the original network, before any score is
+measured, as the coefficient of determination of prior work~\cite{zhang2026corp}.
+Across the layers of ResNet-20 and of each detector, its rank correlation with the
+share of the drop left by the mean-shift correction that the repair removes is
+between $+0.73$ and $+0.90$ with half of each layer's filters removed, and positive
+at every fraction measured, though at its weakest it cannot be told apart from
+zero. On YOLO-NAS-Pose-N part of it is a difference between the head and the rest
+of the network. It describes the layers of one network at a time and is not a rule
+for deciding where to cut.
+
+\subsection{Closing remarks}
+\label{sec:con-closing}
+
+Like the repair, the rule for choosing filters and the allocator come from prior
+work. This thesis joined the three into one procedure for whole trained detectors,
+with the bookkeeping that lets the repair follow a cut through branches, joins and
+attention, and measured on four networks what the result recovers, where it falls
+short and what it saves. On these measurements the repair itself is cheap: it needs
+no labels and no training and takes between $9$ seconds and $5$ minutes for a whole
+plan. It recovers much of the score a cut takes, and what
+a plan saves depends on what it was built to remove. Whether the repair can replace
+part of the fine-tuning that pruning normally needs, or shorten it, is the first
+comparison this work leaves open (Section~\ref{sec:lim-future}).

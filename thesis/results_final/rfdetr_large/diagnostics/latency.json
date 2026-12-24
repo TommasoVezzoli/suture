@@ -1,0 +1,3204 @@
+{
+ "_produced_by": "scripts/latency.py",
+ "_warning": "MEASURED on the device named per network; re-run to regenerate, never edit",
+ "protocol": {
+  "batch": 1,
+  "precision": "fp32, TensorFloat-32 off in every runtime",
+  "gpu_warmup_timed": [
+   50,
+   300
+  ],
+  "cpu_warmup_timed": [
+   5,
+   30
+  ],
+  "reported": "median of single-call latencies, synchronised",
+  "eager": "PyTorch, cudnn.benchmark on, the deployed form (ModelSpec.deploy), input on the device",
+  "onnx": "opset 17, TorchScript exporter, constant folding; ONNX Runtime with all graph optimisations; on the GPU the CUDA provider with input and outputs bound on the device",
+  "images": "the first 8 images of the protocol calibration draw (training pool); no score is read",
+  "preprocess": "read, decode, resize and normalise one image on the CPU, 32 images",
+  "postprocess": "the evaluation's decoding on the network's outputs on the device, 8 images x 20",
+  "tolerance_rel": 0.001,
+  "gate": "graph_matches: the deployed form matches the evaluated forward, and each ONNX Runtime provider matches PyTorch on the CPU, positionally or after a one-to-one matching of query rows, on every image; on a network that selects its queries by a top-k (ModelSpec.selection_boundary) on at least a quarter, and at least two, of the images after the traced one, the others counted as selection changes; a network failing it is read by no table"
+ },
+ "networks": {
+  "dense": {
+   "objective": null,
+   "cell": null,
+   "plan_sha256": null,
+   "param_red_pct": 0.0,
+   "mac_red_pct": 0.0,
+   "params": 33933218,
+   "t_repair_s": null,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     1.2987222975228625e-07,
+     1.5922811306087704e-07,
+     1.4917052981046242e-07,
+     1.526267949006472e-07,
+     1.3931663934551272e-07,
+     1.558580899622247e-07,
+     1.4667224510105534e-07,
+     1.467818806575241e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 1.5922811306087704e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.859938058070838,
+    "mean_ms": 9.829966067627538,
+    "p10_ms": 8.574383100494742,
+    "p90_ms": 11.451909085735679,
+    "min_ms": 8.222558069974184
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6492299726232886,
+    "mean_ms": 0.8446450723567978,
+    "p10_ms": 0.6288699805736542,
+    "p90_ms": 0.6652199663221836,
+    "min_ms": 0.6253800820559263
+   },
+   "onnx": {
+    "bytes": 121750855,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.76695508044213,
+    "mean_ms": 22.830435043821733,
+    "p10_ms": 22.690892918035388,
+    "p90_ms": 22.975508123636246,
+    "min_ms": 22.563761100172997,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0005037979574275884,
+      0.8821183124968114,
+      0.5722823355839605,
+      0.00017514496929874263,
+      0.00015977090547270126,
+      0.00036117095311707367,
+      0.00012877722551947918,
+      0.00013126276692175808
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0005037979574275884,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.53800897859037,
+    "mean_ms": 17.542714503748964,
+    "p10_ms": 17.513131955638528,
+    "p90_ms": 17.580815125256777,
+    "min_ms": 17.49114296399057
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0016370762050513493,
+      0.00025081757049922,
+      0.5722805303040065,
+      0.000289705678474344,
+      0.00022595628769227157,
+      0.00022835064846928515,
+      0.0002945605412691323,
+      0.34652165684671216
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0002945605412691323,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 827.527982997708,
+    "mean_ms": 827.678777781936,
+    "p10_ms": 814.8938110098243,
+    "p90_ms": 841.7815200518817,
+    "min_ms": 812.8545999061316
+   },
+   "graph_matches": true
+  },
+  "params/budget_0.05": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_0.05",
+   "plan_sha256": "d91039308909",
+   "param_red_pct": 6.432,
+   "mac_red_pct": 7.27,
+   "params": 31750658,
+   "t_repair_s": 212.30656406306662,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     5.324640364915353e-07,
+     3.6333191351295576e-07,
+     4.2628104487622547e-07,
+     3.424953894412325e-07,
+     4.3440944154168437e-07,
+     3.7744013870170215e-07,
+     3.5459201570067985e-07,
+     2.918395059118253e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 5.324640364915353e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 10.148127446882427,
+    "mean_ms": 10.03992587357061,
+    "p10_ms": 8.519003866240382,
+    "p90_ms": 11.317467084154487,
+    "min_ms": 8.180838078260422
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6373650394380093,
+    "mean_ms": 0.8898998843505979,
+    "p10_ms": 0.6325501017272472,
+    "p90_ms": 0.6521111354231834,
+    "min_ms": 0.6302699912339449
+   },
+   "onnx": {
+    "bytes": 113020582,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.466245340183377,
+    "mean_ms": 22.533215950243175,
+    "p10_ms": 22.390440106391907,
+    "p90_ms": 22.682693786919117,
+    "min_ms": 22.285576909780502,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0004614223729455612,
+      0.0003547420384949135,
+      0.00041262969603476853,
+      0.00013386507547325324,
+      0.3493061179093806,
+      0.0004751481113648363,
+      0.00019029888602750282,
+      9.721090255268053e-05
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0004751481113648363,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.105811974033713,
+    "mean_ms": 17.110555306232225,
+    "p10_ms": 17.084356164559722,
+    "p90_ms": 17.138076946139336,
+    "min_ms": 17.061375081539154
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.000354881695734044,
+      0.00026607161913996574,
+      0.0004974559089105533,
+      0.00010555719412055143,
+      0.25084044540200096,
+      0.00038904328730775934,
+      0.0003478069478057894,
+      9.066536844746671e-05
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0004974559089105533,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 30,
+    "median_ms": 775.9451799793169,
+    "mean_ms": 778.0062032863498,
+    "p10_ms": 766.8902340810746,
+    "p90_ms": 789.6879191976041,
+    "min_ms": 759.4616969581693
+   },
+   "graph_matches": true
+  },
+  "params/budget_0.3": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_0.3",
+   "plan_sha256": "02ad3900e744",
+   "param_red_pct": 10.036,
+   "mac_red_pct": 7.875,
+   "params": 30527522,
+   "t_repair_s": 233.05243244604208,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     4.7445352443056086e-07,
+     4.065056702895226e-07,
+     4.294680351236138e-07,
+     3.6861383617553504e-07,
+     4.2240392396349205e-07,
+     6.533829555908673e-07,
+     2.8671234504033993e-07,
+     4.575471121554515e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 6.533829555908673e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.776357444934547,
+    "mean_ms": 9.760357745108195,
+    "p10_ms": 8.555762935429811,
+    "p90_ms": 11.139592854306102,
+    "min_ms": 8.315609069541097
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6332501070573926,
+    "mean_ms": 0.7251145187183283,
+    "p10_ms": 0.6268699653446674,
+    "p90_ms": 0.6730009336024523,
+    "min_ms": 0.6189001724123955
+   },
+   "onnx": {
+    "bytes": 108128027,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.40575454197824,
+    "mean_ms": 22.474041047195595,
+    "p10_ms": 22.333518136292696,
+    "p90_ms": 22.647713776677847,
+    "min_ms": 22.219876991584897,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.00042732749833561634,
+      0.00037779721530229403,
+      0.0014200713204680524,
+      0.00012478810868712972,
+      0.44443542615288784,
+      0.0009069114062601764,
+      4.447720323646039e-05,
+      0.0009988211289313634
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0009988211289313634,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.05680158920586,
+    "mean_ms": 17.06357588681082,
+    "p10_ms": 17.031535040587187,
+    "p90_ms": 17.100505996495485,
+    "min_ms": 16.997826052829623
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0011484042125101904,
+      0.00012913971767661308,
+      0.0007792344098888799,
+      0.00015112612985693542,
+      0.18154610629726609,
+      0.0016534727485615446,
+      9.357941894118356e-05,
+      0.0006664212402447895
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0007792344098888799,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 770.2635410241783,
+    "mean_ms": 843.0567574997743,
+    "p10_ms": 760.2360800374299,
+    "p90_ms": 1204.386912053451,
+    "min_ms": 756.7796849180013
+   },
+   "graph_matches": true
+  },
+  "params/budget_0.75": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_0.75",
+   "plan_sha256": "fe92c224bb03",
+   "param_red_pct": 12.624,
+   "mac_red_pct": 8.272,
+   "params": 29649410,
+   "t_repair_s": 241.03296356089413,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     3.53366338534611e-07,
+     3.737011549234193e-07,
+     5.916510097496479e-07,
+     3.450303609466115e-07,
+     3.351217837717946e-07,
+     3.3209767694828425e-07,
+     5.538716319412231e-07,
+     3.2126992604430555e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 5.916510097496479e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.701393079012632,
+    "mean_ms": 9.723845098051243,
+    "p10_ms": 8.410552982240915,
+    "p90_ms": 10.963692096993327,
+    "min_ms": 8.209028979763389
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6473950343206525,
+    "mean_ms": 0.848340337688569,
+    "p10_ms": 0.633639981970191,
+    "p90_ms": 0.6652399897575378,
+    "min_ms": 0.6212589796632528
+   },
+   "onnx": {
+    "bytes": 104615578,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.402607137337327,
+    "mean_ms": 22.47340034538259,
+    "p10_ms": 22.334809880703688,
+    "p90_ms": 22.60437491349876,
+    "min_ms": 22.213908843696117,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0006810772751857856,
+      0.0001164732768505055,
+      0.0006418634721505454,
+      0.00014956820383634522,
+      0.5028907978281577,
+      0.00045372936615996004,
+      0.00010908544897946261,
+      0.00013731408261796402
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0006810772751857856,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.044252483174205,
+    "mean_ms": 17.048906734368455,
+    "p10_ms": 17.01360708102584,
+    "p90_ms": 17.0866169501096,
+    "min_ms": 16.99445699341595
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0005723244231525676,
+      0.00014741388037271857,
+      0.0008594588451368179,
+      0.00011384493578693071,
+      0.13544108042892491,
+      0.0007787062458468397,
+      0.00031369689717229547,
+      0.0001249012315192376
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0008594588451368179,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 30,
+    "median_ms": 777.1658580750227,
+    "mean_ms": 841.4505610552927,
+    "p10_ms": 760.8768627978861,
+    "p90_ms": 971.9670659396797,
+    "min_ms": 755.6316300760955
+   },
+   "graph_matches": true
+  },
+  "params/budget_1.0": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_1.0",
+   "plan_sha256": "de3e015ef343",
+   "param_red_pct": 13.809,
+   "mac_red_pct": 9.655,
+   "params": 29247362,
+   "t_repair_s": 268.9249575850554,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     4.083603259508787e-07,
+     3.629507167369279e-07,
+     4.0412310640541187e-07,
+     4.544802779419588e-07,
+     4.089204357374379e-07,
+     5.911539553224419e-07,
+     2.1114354393247884e-07,
+     2.821548140577203e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 5.911539553224419e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.704195545054972,
+    "mean_ms": 9.691422594187316,
+    "p10_ms": 8.526992052793503,
+    "p90_ms": 10.99785091355443,
+    "min_ms": 8.095575962215662
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6496949354186654,
+    "mean_ms": 0.8515977635397576,
+    "p10_ms": 0.6333400961011648,
+    "p90_ms": 0.6693799514323473,
+    "min_ms": 0.6283298134803772
+   },
+   "onnx": {
+    "bytes": 103007379,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.33482210431248,
+    "mean_ms": 22.453497427826125,
+    "p10_ms": 22.2697660792619,
+    "p90_ms": 22.683433024212718,
+    "min_ms": 22.10488310083747,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.001996151507997041,
+      0.00018389894534300087,
+      0.00033473985349633857,
+      0.5868939767389375,
+      0.32506903824601374,
+      0.0005657644898190369,
+      0.0002045100098649709,
+      0.00039616694809981896
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0005657644898190369,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.954598599113524,
+    "mean_ms": 16.96101841904844,
+    "p10_ms": 16.931333113461733,
+    "p90_ms": 16.99299388565123,
+    "min_ms": 16.90411288291216
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0016249417702014883,
+      0.00023303840070061126,
+      0.0004855007729151362,
+      3.9143612105156235e-05,
+      0.32506898868695555,
+      0.0009260976209031402,
+      0.00013783565330006316,
+      9.904878224739214e-05
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0009260976209031402,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 762.2610125690699,
+    "mean_ms": 779.4305136970555,
+    "p10_ms": 748.1568439397961,
+    "p90_ms": 828.2351698726416,
+    "min_ms": 747.2374190110713
+   },
+   "graph_matches": true
+  },
+  "params/budget_1.5": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+   "plan_sha256": "56966d4051bc",
+   "param_red_pct": 15.961,
+   "mac_red_pct": 11.566,
+   "params": 28517090,
+   "t_repair_s": 296.3145519620739,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     3.583803145038126e-07,
+     3.2860524162403164e-07,
+     4.690784098570261e-07,
+     4.7506023204847984e-07,
+     3.884024795170404e-07,
+     5.033797419252604e-07,
+     3.5225113721344223e-07,
+     4.280970817157061e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 5.033797419252604e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.683755575679243,
+    "mean_ms": 9.719733308884315,
+    "p10_ms": 8.432460948824883,
+    "p90_ms": 10.871289065107703,
+    "min_ms": 8.23109783232212
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6368248723447323,
+    "mean_ms": 0.71561649965588,
+    "p10_ms": 0.6293400656431913,
+    "p90_ms": 0.6576108280569315,
+    "min_ms": 0.6253898609429598
+   },
+   "onnx": {
+    "bytes": 100086287,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.27246086113155,
+    "mean_ms": 22.944738771766424,
+    "p10_ms": 22.156253922730684,
+    "p90_ms": 25.13702097348869,
+    "min_ms": 22.004042053595185,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0013103662245625275,
+      0.00027132298167551285,
+      0.001027634138106652,
+      0.0004588836561935025,
+      0.00016845219804164895,
+      0.0008130374192105584,
+      0.00016399038568854063,
+      0.24979439884716964
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0008130374192105584,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.766950488090515,
+    "mean_ms": 16.772703767443698,
+    "p10_ms": 16.742469975724816,
+    "p90_ms": 16.806561034172773,
+    "min_ms": 16.718149883672595
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0005692185285024246,
+      0.00012583617356113486,
+      0.6503068003395719,
+      0.00024359495992017172,
+      0.00022393815558666825,
+      0.000112850774954589,
+      6.11081348918053e-05,
+      0.00011747625418157363
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0005692185285024246,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 30,
+    "median_ms": 739.2403190024197,
+    "mean_ms": 767.7507917319114,
+    "p10_ms": 723.7005829811096,
+    "p90_ms": 793.9399748574942,
+    "min_ms": 720.7811479456723
+   },
+   "graph_matches": true
+  },
+  "params/budget_3.0": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_3.0",
+   "plan_sha256": "03ccb84df6c7",
+   "param_red_pct": 20.262,
+   "mac_red_pct": 15.764,
+   "params": 27057682,
+   "t_repair_s": 358.42536940891296,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     5.260263088902233e-07,
+     4.692152562525279e-07,
+     2.876906713077693e-07,
+     2.581803586021909e-07,
+     3.3679355026879495e-07,
+     3.768968275086441e-07,
+     1.7298721589877064e-07,
+     3.8435921905125154e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 5.260263088902233e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.85072844196111,
+    "mean_ms": 11.013902316335589,
+    "p10_ms": 8.379129925742745,
+    "p90_ms": 14.468636130914092,
+    "min_ms": 8.261538809165359
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6417299155145884,
+    "mean_ms": 0.8651049472973682,
+    "p10_ms": 0.6284990813583136,
+    "p90_ms": 0.8186730556190014,
+    "min_ms": 0.6210100837051868
+   },
+   "onnx": {
+    "bytes": 94248644,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.01253909152001,
+    "mean_ms": 22.10606642921145,
+    "p10_ms": 21.955912932753563,
+    "p90_ms": 22.252497961744666,
+    "min_ms": 21.76822000183165,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0001330106177873306,
+      0.00010611233258328611,
+      0.0003394788944344359,
+      0.7070400978300267,
+      0.0009248557602500148,
+      0.38092701548431956,
+      0.0001954266659089433,
+      0.33827958596129504
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0009248557602500148,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.537547344341874,
+    "mean_ms": 16.53892697223152,
+    "p10_ms": 16.510108020156622,
+    "p90_ms": 16.562609001994133,
+    "min_ms": 16.491477843374014
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.00019239550565943746,
+      0.00013605978954655558,
+      0.0007249618001351892,
+      0.707037003745092,
+      0.0004560751005432267,
+      0.00040421512100208214,
+      0.0003076390692992141,
+      3.7472592454482225e-05
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0007249618001351892,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 30,
+    "median_ms": 711.2805924843997,
+    "mean_ms": 712.0386544304589,
+    "p10_ms": 696.9479729887098,
+    "p90_ms": 718.2157160714269,
+    "min_ms": 694.8137909639627
+   },
+   "graph_matches": true
+  },
+  "params/budget_5.0": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_5.0",
+   "plan_sha256": "82d5e3742383",
+   "param_red_pct": 24.336,
+   "mac_red_pct": 19.137,
+   "params": 25675234,
+   "t_repair_s": 383.92326927999966,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     3.270057910941935e-07,
+     3.547451179976861e-07,
+     3.4060185255618286e-07,
+     3.2509361883488396e-07,
+     5.029113032433454e-07,
+     3.206935189763976e-07,
+     2.4055906407609413e-07,
+     8.18896554530542e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 8.18896554530542e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 13.805585913360119,
+    "mean_ms": 13.639686127135064,
+    "p10_ms": 12.482834979891777,
+    "p90_ms": 14.926953008398414,
+    "min_ms": 9.814674034714699
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6532500265166163,
+    "mean_ms": 0.7290968584129587,
+    "p10_ms": 0.6423499435186386,
+    "p90_ms": 0.6702409591525793,
+    "min_ms": 0.6242790259420872
+   },
+   "onnx": {
+    "bytes": 88718848,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 21.835855673998594,
+    "mean_ms": 22.02534225769341,
+    "p10_ms": 21.76110097207129,
+    "p90_ms": 22.397910011932254,
+    "min_ms": 21.613218123093247,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0005549446021190784,
+      0.00019566276194146726,
+      0.5842219093551398,
+      0.07955639430856028,
+      0.00039316156715327535,
+      0.00018407997053781287,
+      0.00012438018051020598,
+      6.707484352500922e-05
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0005549446021190784,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.238308511674404,
+    "mean_ms": 16.242653767112643,
+    "p10_ms": 16.215454088523984,
+    "p90_ms": 16.276923939585686,
+    "min_ms": 16.180493170395494
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0005010962822553368,
+      0.00011904188205514479,
+      0.5842212658498284,
+      0.07955789250644225,
+      0.0004497435998320015,
+      0.00033117958985151157,
+      0.0001288373472222012,
+      4.916423498677288e-05
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0005010962822553368,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 686.2141828751191,
+    "mean_ms": 687.4120886359984,
+    "p10_ms": 673.5891429707408,
+    "p90_ms": 701.4386591035873,
+    "min_ms": 665.8209098968655
+   },
+   "graph_matches": true
+  },
+  "params/budget_7.5": {
+   "objective": "params",
+   "cell": "results_final/rfdetr_large/allocated/budget_7.5",
+   "plan_sha256": "1417d0d70db2",
+   "param_red_pct": 28.177,
+   "mac_red_pct": 23.801,
+   "params": 24371842,
+   "t_repair_s": 425.2172245190013,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     4.1418299859260616e-07,
+     1.893355430053439e-07,
+     3.9582945043491477e-07,
+     3.2188109025846194e-07,
+     3.6653300735109435e-07,
+     2.78619300939716e-07,
+     1.8452271446936712e-07,
+     2.43896207773716e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 4.1418299859260616e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.485800634138286,
+    "mean_ms": 9.477082254306879,
+    "p10_ms": 8.34876298904419,
+    "p90_ms": 10.75313100591302,
+    "min_ms": 7.9907269682735205
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.8086429443210363,
+    "mean_ms": 0.8595444000093266,
+    "p10_ms": 0.6591801065951586,
+    "p90_ms": 0.8808441925793886,
+    "min_ms": 0.6341598927974701
+   },
+   "onnx": {
+    "bytes": 83505273,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 21.693524671718478,
+    "mean_ms": 22.268381405932207,
+    "p10_ms": 21.538581931963563,
+    "p90_ms": 24.244755040854216,
+    "min_ms": 21.460389019921422,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0002566768114559013,
+      0.00010220248774369547,
+      0.0005780226928609411,
+      0.00036116431893274363,
+      0.001657699481780624,
+      0.7823539923214851,
+      0.0001459389972691352,
+      5.7699074921906696e-05
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0005780226928609411,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 15.979602932929993,
+    "mean_ms": 15.991116014774889,
+    "p10_ms": 15.954162925481796,
+    "p90_ms": 16.02505287155509,
+    "min_ms": 15.93248313292861
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.8567401534776347,
+      0.00020069455459232761,
+      0.0008233290505863306,
+      0.00019120129456212713,
+      0.00026475194249291653,
+      0.0005884398825338981,
+      0.00014881407601754213,
+      5.895340263760032e-05
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0008233290505863306,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 30,
+    "median_ms": 651.6823960701004,
+    "mean_ms": 659.9552845737586,
+    "p10_ms": 640.9301990643144,
+    "p90_ms": 671.6081381309777,
+    "min_ms": 637.1048889122903
+   },
+   "graph_matches": true
+  },
+  "macs/budget_0.02": {
+   "objective": "macs",
+   "cell": "results_final/rfdetr_large/allocated_macs/budget_0.02",
+   "plan_sha256": "f3d8788ad8ad",
+   "param_red_pct": 5.852,
+   "mac_red_pct": 6.791,
+   "params": 31947522,
+   "t_repair_s": 189.53586316597648,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     2.691502656961706e-07,
+     4.904944625627649e-07,
+     3.8105109133032557e-07,
+     3.3916202108909447e-07,
+     3.8970427853729376e-07,
+     5.471602927964158e-07,
+     2.8971570101687316e-07,
+     5.120401767204262e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 5.471602927964158e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.765872382558882,
+    "mean_ms": 9.705666001536883,
+    "p10_ms": 8.475482929497957,
+    "p90_ms": 11.079553980380297,
+    "min_ms": 8.04673507809639
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6490400992333889,
+    "mean_ms": 0.7237928875838406,
+    "p10_ms": 0.6368900649249554,
+    "p90_ms": 0.6609701085835695,
+    "min_ms": 0.6339398678392172
+   },
+   "onnx": {
+    "bytes": 113808045,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.520345984958112,
+    "mean_ms": 22.58788700448349,
+    "p10_ms": 22.4486889783293,
+    "p90_ms": 22.734433878213167,
+    "min_ms": 22.154805017635226,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 8,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0009048144892844011,
+      6.165296219344818e-05,
+      0.00047861177319931847,
+      9.075370710223251e-05,
+      0.00018816341183261224,
+      0.0003866791697040774,
+      4.943939612169866e-05,
+      0.00030239313469181275
+     ],
+     "selection_changes": 0,
+     "max_rel_diff_agreeing": 0.0009048144892844011,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.189447418786585,
+    "mean_ms": 17.196079417287063,
+    "p10_ms": 17.167297890409827,
+    "p90_ms": 17.23180804401636,
+    "min_ms": 17.149218125268817
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.001185632291512446,
+      0.00018439161961585277,
+      0.4800320139252093,
+      0.00010287584806281693,
+      0.0002613252298240395,
+      0.732151260898723,
+      0.0002754053457343819,
+      0.0003177695991840522
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0003177695991840522,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 786.7190560791641,
+    "mean_ms": 811.7052239210656,
+    "p10_ms": 770.9412600379437,
+    "p90_ms": 862.453306093812,
+    "min_ms": 766.2544359918684
+   },
+   "graph_matches": true
+  },
+  "macs/budget_0.3": {
+   "objective": "macs",
+   "cell": "results_final/rfdetr_large/allocated_macs/budget_0.3",
+   "plan_sha256": "a00f806ac89b",
+   "param_red_pct": 6.964,
+   "mac_red_pct": 9.035,
+   "params": 31570050,
+   "t_repair_s": 242.87910031690262,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     3.109276776003348e-07,
+     3.837529622776742e-07,
+     4.1317850550973535e-07,
+     4.5623549598843533e-07,
+     4.207088017750546e-07,
+     3.7202636997315646e-07,
+     2.1983020095448076e-07,
+     3.640307443157923e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 4.5623549598843533e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.548289119265974,
+    "mean_ms": 9.521817846689373,
+    "p10_ms": 8.355259895324707,
+    "p90_ms": 10.859238915145397,
+    "min_ms": 8.161807199940085
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6290249293670058,
+    "mean_ms": 0.7035817965515889,
+    "p10_ms": 0.6202899385243654,
+    "p90_ms": 0.6405999884009361,
+    "min_ms": 0.6142491474747658
+   },
+   "onnx": {
+    "bytes": 112298153,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.409750032238662,
+    "mean_ms": 22.459011480677873,
+    "p10_ms": 22.34237897209823,
+    "p90_ms": 22.617003181949258,
+    "min_ms": 22.231946932151914,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0009085989060764118,
+      0.0006480908630331846,
+      0.36747274903546695,
+      0.0003347515110606013,
+      0.0002936480968048112,
+      0.0003665790897899759,
+      0.000172507795053035,
+      6.669478056407518e-05
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0009085989060764118,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.092922003939748,
+    "mean_ms": 17.098887121149648,
+    "p10_ms": 17.068407032638788,
+    "p90_ms": 17.133628018200397,
+    "min_ms": 17.049875110387802
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0005904195777022361,
+      0.000154730704027748,
+      0.0003179763398875099,
+      0.0002806426317465042,
+      0.00037501188148622333,
+      0.13479458629441596,
+      0.00010325789337525526,
+      9.242752285488214e-05
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.0005904195777022361,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 763.0402270006016,
+    "mean_ms": 788.9569755255555,
+    "p10_ms": 749.7252288740128,
+    "p90_ms": 775.8406868670136,
+    "min_ms": 741.7120728641748
+   },
+   "graph_matches": true
+  },
+  "macs/budget_0.5": {
+   "objective": "macs",
+   "cell": "results_final/rfdetr_large/allocated_macs/budget_0.5",
+   "plan_sha256": "dc35bae7c029",
+   "param_red_pct": 7.291,
+   "mac_red_pct": 10.24,
+   "params": 31459314,
+   "t_repair_s": 251.0540459670592,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     2.98573291412847e-07,
+     3.2909101113632016e-07,
+     4.6712322512151335e-07,
+     4.4962416478096167e-07,
+     4.111396647608288e-07,
+     4.1879523708364815e-07,
+     3.246573477808608e-07,
+     3.4150322891302935e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 4.6712322512151335e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 13.82945233490318,
+    "mean_ms": 13.865497588994913,
+    "p10_ms": 12.620919151231647,
+    "p90_ms": 15.55849495343864,
+    "min_ms": 12.173390947282314
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6344651337713003,
+    "mean_ms": 0.8362435823073611,
+    "p10_ms": 0.6300599779933691,
+    "p90_ms": 0.6553798448294401,
+    "min_ms": 0.6263700779527426
+   },
+   "onnx": {
+    "bytes": 111855209,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.39715214818716,
+    "mean_ms": 22.49748870342349,
+    "p10_ms": 22.33460103161633,
+    "p90_ms": 22.701316978782415,
+    "min_ms": 22.19742792658508,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0007268899698066972,
+      0.00030694957166267433,
+      0.0001935013394704121,
+      0.0009935502492201464,
+      0.07792725913450464,
+      0.0010314261788490352,
+      0.2942328419913429,
+      0.00012511138195431807
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0009935502492201464,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.100578639656305,
+    "mean_ms": 17.104001615662128,
+    "p10_ms": 17.07326900213957,
+    "p90_ms": 17.13255001232028,
+    "min_ms": 17.038788180798292
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0008731621269648206,
+      0.0005441798860809287,
+      0.00027649543729484056,
+      0.00017982681799532348,
+      0.0779432566162655,
+      0.0008686918101748779,
+      0.29423273182827075,
+      9.782611714616772e-05
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0008731621269648206,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 763.1361635867506,
+    "mean_ms": 859.3587010866031,
+    "p10_ms": 741.8345580808818,
+    "p90_ms": 1268.2942419778556,
+    "min_ms": 741.095197154209
+   },
+   "graph_matches": true
+  },
+  "macs/budget_1.0": {
+   "objective": "macs",
+   "cell": "results_final/rfdetr_large/allocated_macs/budget_1.0",
+   "plan_sha256": "639e876d84cd",
+   "param_red_pct": 10.276,
+   "mac_red_pct": 12.914,
+   "params": 30446178,
+   "t_repair_s": 274.57276289188303,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     3.3050759356219283e-07,
+     5.110387783038827e-07,
+     6.296698766770557e-07,
+     4.6985288175390026e-07,
+     4.518850327656189e-07,
+     5.372994470114091e-07,
+     2.2345242714584996e-07,
+     3.305998933424635e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 6.296698766770557e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.590335888788104,
+    "mean_ms": 9.557339566526935,
+    "p10_ms": 8.391982177272439,
+    "p90_ms": 10.853979969397187,
+    "min_ms": 8.215559180825949
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.8481534896418452,
+    "mean_ms": 0.9429265206563286,
+    "p10_ms": 0.8331630378961563,
+    "p90_ms": 0.9110739920288324,
+    "min_ms": 0.7761321030557156
+   },
+   "onnx": {
+    "bytes": 107802654,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.16380857862532,
+    "mean_ms": 22.42065487119059,
+    "p10_ms": 22.08923688158393,
+    "p90_ms": 23.106953129172325,
+    "min_ms": 21.950424881651998,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 8,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0008794400912063418,
+      8.511327343604511e-05,
+      0.00036524365719032214,
+      0.0001867049142515151,
+      0.000264887563008655,
+      0.0006683528262158058,
+      0.00021660355489842438,
+      0.00028438782090481536
+     ],
+     "selection_changes": 0,
+     "max_rel_diff_agreeing": 0.0008794400912063418,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.860184958204627,
+    "mean_ms": 16.865845409532387,
+    "p10_ms": 16.836684197187424,
+    "p90_ms": 16.897595953196287,
+    "min_ms": 16.801713965833187
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 7,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.00048276055411974043,
+      5.6180775540117404e-05,
+      0.00020865326340301695,
+      7.921139794056805e-05,
+      0.00037756139732995713,
+      0.686252044661276,
+      0.00016911823843798648,
+      0.00020680750326122887
+     ],
+     "selection_changes": 1,
+     "max_rel_diff_agreeing": 0.00048276055411974043,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 30,
+    "median_ms": 732.4786874232814,
+    "mean_ms": 734.9735218410691,
+    "p10_ms": 720.3856538981199,
+    "p90_ms": 746.8216971028596,
+    "min_ms": 712.4118979554623
+   },
+   "graph_matches": true
+  },
+  "macs/budget_2.0": {
+   "objective": "macs",
+   "cell": "results_final/rfdetr_large/allocated_macs/budget_2.0",
+   "plan_sha256": "f628be14be3a",
+   "param_red_pct": 12.645,
+   "mac_red_pct": 16.793,
+   "params": 29642402,
+   "t_repair_s": 310.81552439182997,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     4.142496678013557e-07,
+     3.3148773019261363e-07,
+     8.312159837846386e-07,
+     3.827837433712792e-07,
+     4.250995795765158e-07,
+     4.779444184097498e-07,
+     2.3159376693167555e-07,
+     5.942740720707502e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 8.312159837846386e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.620214579626918,
+    "mean_ms": 9.694471998955123,
+    "p10_ms": 8.510353974997997,
+    "p90_ms": 10.769797954708338,
+    "min_ms": 7.911593886092305
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6307548610493541,
+    "mean_ms": 0.8350565782166086,
+    "p10_ms": 0.6239099893718958,
+    "p90_ms": 0.6605801172554493,
+    "min_ms": 0.6207798141986132
+   },
+   "onnx": {
+    "bytes": 104587543,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 21.926607936620712,
+    "mean_ms": 21.981411513406783,
+    "p10_ms": 21.856670966371894,
+    "p90_ms": 22.140646120533347,
+    "min_ms": 21.541865076869726,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.00036336481626111173,
+      0.0002665734064378934,
+      0.7719927185094394,
+      0.5528052514788276,
+      0.0005023721443718065,
+      0.0028591424513388563,
+      0.0008463086040033585,
+      0.00017923381191490347
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0008463086040033585,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.589439008384943,
+    "mean_ms": 16.597178511631984,
+    "p10_ms": 16.566959209740162,
+    "p90_ms": 16.629039077088237,
+    "min_ms": 16.538587165996432
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 4,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0003898188176406301,
+      9.453280522017737e-05,
+      0.7719930113716036,
+      0.552804827768731,
+      0.0010927753196247612,
+      0.002435155682678825,
+      0.00017424420533804208,
+      0.0007702927999602329
+     ],
+     "selection_changes": 4,
+     "max_rel_diff_agreeing": 0.0007702927999602329,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 704.120762529783,
+    "mean_ms": 705.9149666378895,
+    "p10_ms": 694.5981639437377,
+    "p90_ms": 720.3806471079588,
+    "min_ms": 686.0221808310598
+   },
+   "graph_matches": true
+  },
+  "macs/budget_3.0": {
+   "objective": "macs",
+   "cell": "results_final/rfdetr_large/allocated_macs/budget_3.0",
+   "plan_sha256": "8444888f2989",
+   "param_red_pct": 17.203,
+   "mac_red_pct": 19.24,
+   "params": 28095602,
+   "t_repair_s": 359.2159998281859,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     3.5603465688821436e-07,
+     3.257626874497733e-07,
+     3.1532466852676686e-07,
+     5.206147835856406e-07,
+     4.4301856458219416e-07,
+     4.1753259945417754e-07,
+     2.1791650681582906e-07,
+     4.481283439577095e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 5.206147835856406e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 13.043174520134926,
+    "mean_ms": 12.51794337440515,
+    "p10_ms": 9.822073858231306,
+    "p90_ms": 14.350514858961105,
+    "min_ms": 8.265750017017126
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6297449581325054,
+    "mean_ms": 0.706443443777971,
+    "p10_ms": 0.6249998696148396,
+    "p90_ms": 0.6444300524890423,
+    "min_ms": 0.6237691268324852
+   },
+   "onnx": {
+    "bytes": 98400331,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 21.758471964858472,
+    "mean_ms": 21.816406627185643,
+    "p10_ms": 21.674999967217445,
+    "p90_ms": 22.036236012354493,
+    "min_ms": 21.51042688637972,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.00047892560744425305,
+      6.0466892624982115e-05,
+      0.000175752701658857,
+      0.0002200639588037629,
+      0.7585652102056566,
+      0.00042543106266081424,
+      9.342960139998237e-05,
+      0.009677718795533054
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.00047892560744425305,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      2
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.4507320150733,
+    "mean_ms": 16.456944362726063,
+    "p10_ms": 16.426597954705358,
+    "p90_ms": 16.491707880049944,
+    "min_ms": 16.400257125496864
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0007489682574056772,
+      0.00012744893077236993,
+      0.00020401245583024898,
+      0.24213448729497777,
+      0.7585655933865826,
+      0.00016687483911470132,
+      7.107116696253584e-05,
+      5.381192021705358e-05
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0007489682574056772,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 30,
+    "median_ms": 689.0268690185621,
+    "mean_ms": 698.1448307245349,
+    "p10_ms": 671.0772181395441,
+    "p90_ms": 699.429881060496,
+    "min_ms": 667.6587539259344
+   },
+   "graph_matches": true
+  },
+  "macs/budget_5.0": {
+   "objective": "macs",
+   "cell": "results_final/rfdetr_large/allocated_macs/budget_5.0",
+   "plan_sha256": "70269e93ba5b",
+   "param_red_pct": 21.313,
+   "mac_red_pct": 22.93,
+   "params": 26700866,
+   "t_repair_s": 388.0416385240387,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     3.6437367248861054e-07,
+     2.387991839754285e-07,
+     2.778789565934174e-07,
+     2.179436113622548e-07,
+     2.910225029076058e-07,
+     3.4181303100654365e-07,
+     2.691080869940331e-07,
+     2.0021206461884427e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 3.6437367248861054e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.798998478800058,
+    "mean_ms": 9.769009193405509,
+    "p10_ms": 8.532313164323568,
+    "p90_ms": 11.0656030010432,
+    "min_ms": 8.3203399553895
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6318801315501332,
+    "mean_ms": 0.8337335952091962,
+    "p10_ms": 0.6254890467971563,
+    "p90_ms": 0.6535099819302559,
+    "min_ms": 0.6168100517243147
+   },
+   "onnx": {
+    "bytes": 92821387,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 21.6377085307613,
+    "mean_ms": 21.771685217196744,
+    "p10_ms": 21.570277167484164,
+    "p90_ms": 22.023243829607964,
+    "min_ms": 21.399754099547863,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0012614608732329459,
+      0.38436732582366134,
+      0.0004353172956740885,
+      0.00018752144276392053,
+      0.0006598100964177069,
+      0.00025627381562689844,
+      0.22953476021117306,
+      9.927226913385956e-05
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0006598100964177069,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 300,
+    "median_ms": 16.113866586238146,
+    "mean_ms": 16.118173278712977,
+    "p10_ms": 16.090051969513297,
+    "p90_ms": 16.14512293599546,
+    "min_ms": 16.065950971096754
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 3,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.37970216375037913,
+      0.3843686200273384,
+      0.0005897234250899231,
+      0.07021175587565576,
+      0.0006645168937316472,
+      0.0015530204410660812,
+      0.229535093273679,
+      0.00013313391099163002
+     ],
+     "selection_changes": 5,
+     "max_rel_diff_agreeing": 0.0006645168937316472,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      2,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 658.6421465035528,
+    "mean_ms": 664.0515795055156,
+    "p10_ms": 647.1094710286707,
+    "p90_ms": 676.9088860601187,
+    "min_ms": 643.0799879599363
+   },
+   "graph_matches": true
+  },
+  "dense_repeat": {
+   "objective": null,
+   "cell": null,
+   "plan_sha256": null,
+   "param_red_pct": 0.0,
+   "mac_red_pct": 0.0,
+   "params": 33933218,
+   "t_repair_s": null,
+   "deploy": {
+    "matches": true,
+    "tolerance_rel": 0.001,
+    "images": 8,
+    "images_agreeing": 8,
+    "required": "2 of the 7 images after the traced one",
+    "per_image_max_rel": [
+     1.2987222975228625e-07,
+     1.5922811306087704e-07,
+     1.4917052981046242e-07,
+     1.526267949006472e-07,
+     1.3931663934551272e-07,
+     1.558580899622247e-07,
+     1.4667224510105534e-07,
+     1.467818806575241e-07
+    ],
+    "selection_changes": 0,
+    "max_rel_diff_agreeing": 1.5922811306087704e-07,
+    "rows_moved": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "how": [
+     "positional"
+    ]
+   },
+   "preprocess": {
+    "n": 32,
+    "median_ms": 9.793073520995677,
+    "mean_ms": 9.77977312868461,
+    "p10_ms": 8.502381853759289,
+    "p90_ms": 11.117043206468225,
+    "min_ms": 8.195187896490097
+   },
+   "postprocess": {
+    "n": 160,
+    "median_ms": 0.6308594020083547,
+    "mean_ms": 0.830902744201012,
+    "p10_ms": 0.6265889387577772,
+    "p90_ms": 0.6468300707638264,
+    "min_ms": 0.6248599383980036
+   },
+   "onnx": {
+    "bytes": 121750855,
+    "outputs": 2
+   },
+   "environment": {
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "gpu_and_driver": "NVIDIA A10G, 595.58.03",
+    "python": "3.10.20",
+    "torch_version": "2.5.1+cu121",
+    "device": "cuda",
+    "gpu": "NVIDIA A10G",
+    "cuda_version": "12.1",
+    "cudnn_version": 90100
+   },
+   "eager_gpu": {
+    "n": 300,
+    "median_ms": 22.74621499236673,
+    "mean_ms": 22.777494256539892,
+    "p10_ms": 22.667194018140435,
+    "p90_ms": 22.93099812231958,
+    "min_ms": 22.461819928139448,
+    "device": "cuda",
+    "cudnn_benchmark": true,
+    "cudnn_allow_tf32": false,
+    "matmul_allow_tf32": false
+   },
+   "ort_gpu": {
+    "provider": "CUDAExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": true,
+    "tf32": "0",
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": {
+     "nodes": {
+      "CUDAExecutionProvider": 848
+     },
+     "cpu_op_types": {}
+    },
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 6,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0005037979574275884,
+      0.8821183124968114,
+      0.5722823355839605,
+      0.00017514496929874263,
+      0.00015977090547270126,
+      0.00036117095311707367,
+      0.00012877722551947918,
+      0.00013126276692175808
+     ],
+     "selection_changes": 2,
+     "max_rel_diff_agreeing": 0.0005037979574275884,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching"
+     ]
+    },
+    "n": 300,
+    "median_ms": 17.57939998060465,
+    "mean_ms": 17.715449744525056,
+    "p10_ms": 17.551854951307178,
+    "p90_ms": 17.763847019523382,
+    "min_ms": 17.51680299639702
+   },
+   "ort_cpu": {
+    "provider": "CPUExecutionProvider",
+    "ort_version": "1.23.2",
+    "graph_optimization": "ORT_ENABLE_ALL",
+    "io_binding": false,
+    "tf32": null,
+    "intra_op_threads": "default (one per physical core)",
+    "node_placement": null,
+    "validation": {
+     "matches": true,
+     "tolerance_rel": 0.001,
+     "images": 8,
+     "images_agreeing": 5,
+     "required": "2 of the 7 images after the traced one",
+     "per_image_max_rel": [
+      0.0016370762050513493,
+      0.00025081757049922,
+      0.5722805303040065,
+      0.000289705678474344,
+      0.00022595628769227157,
+      0.00022835064846928515,
+      0.0002945605412691323,
+      0.34652165684671216
+     ],
+     "selection_changes": 3,
+     "max_rel_diff_agreeing": 0.0002945605412691323,
+     "rows_moved": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "how": [
+      "positional",
+      "positional; no one-to-one row matching",
+      "rows matched"
+     ]
+    },
+    "n": 30,
+    "median_ms": 830.3050835384056,
+    "mean_ms": 831.2527300945172,
+    "p10_ms": 812.5801458954811,
+    "p90_ms": 844.3732529412955,
+    "min_ms": 804.4853410683572
+   },
+   "graph_matches": true
+  }
+ }
+}

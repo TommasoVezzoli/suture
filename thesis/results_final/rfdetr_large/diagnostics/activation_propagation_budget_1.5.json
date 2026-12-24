@@ -1,0 +1,2096 @@
+{
+ "model": "rfdetr_large",
+ "display_name": "RF-DETR-Large",
+ "seed": null,
+ "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+ "plan": "results_final/rfdetr_large/plans/plan_tau5.json",
+ "param_red_pct_cell": 15.961,
+ "ridge": {
+  "l2": 0.001,
+  "ridge_form": "relative"
+ },
+ "hook_scope": "operators",
+ "stopped_at": "transformer.decoder.ref_point_head.layers.0",
+ "stopped_why": "a selection made from the data inside the forward pass: past it the compressed network's activations index different objects from the dense one's",
+ "probe": {
+  "n_images": 512,
+  "n_batches": 256,
+  "source": "the tail of the adapter's fixed calibration order, past the 512 images the repair was fitted on; disjoint by construction",
+  "calibration_images_skipped": 512,
+  "seed": 0
+ },
+ "quantity": "||A_variant - A_dense||_F / ||A_dense||_F at every weighted layer, both networks seeing the identical batches in the identical order",
+ "note": "a layer whose output width changed has no paired counterpart and is recorded with paired=false; those are the cut producers and are marked, never dropped",
+ "series": {
+  "none": [
+   {
+    "index": 0,
+    "layer": "backbone.0.encoder.encoder.embeddings.patch_embeddings.projection",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 1,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 2,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 3,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 4,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 5,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 6,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.28460935844595664,
+    "paired": true
+   },
+   {
+    "index": 7,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2462573240343914,
+    "paired": true
+   },
+   {
+    "index": 8,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.12458834205105106,
+    "paired": true
+   },
+   {
+    "index": 9,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 10,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5277998856295761,
+    "paired": true
+   },
+   {
+    "index": 11,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 12,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5381320095835131,
+    "paired": true
+   },
+   {
+    "index": 13,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3458659130427295,
+    "paired": true
+   },
+   {
+    "index": 14,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2769327233921613,
+    "paired": true
+   },
+   {
+    "index": 15,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 16,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7611742899019911,
+    "paired": true
+   },
+   {
+    "index": 17,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4840693690701825,
+    "paired": true
+   },
+   {
+    "index": 18,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7701369762727353,
+    "paired": true
+   },
+   {
+    "index": 19,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3898079711243813,
+    "paired": true
+   },
+   {
+    "index": 20,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.09497429875296552,
+    "paired": true
+   },
+   {
+    "index": 21,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6971639575111075,
+    "paired": true
+   },
+   {
+    "index": 22,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.8162097414411783,
+    "paired": true
+   },
+   {
+    "index": 23,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 24,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7516319078112642,
+    "paired": true
+   },
+   {
+    "index": 25,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4096594385004696,
+    "paired": true
+   },
+   {
+    "index": 26,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.437354139087143,
+    "paired": true
+   },
+   {
+    "index": 27,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 28,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7343663745792729,
+    "paired": true
+   },
+   {
+    "index": 29,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 30,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.765408040166094,
+    "paired": true
+   },
+   {
+    "index": 31,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.46123556929686627,
+    "paired": true
+   },
+   {
+    "index": 32,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.43376596474934326,
+    "paired": true
+   },
+   {
+    "index": 33,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 34,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7426866049155069,
+    "paired": true
+   },
+   {
+    "index": 35,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.453474712891057,
+    "paired": true
+   },
+   {
+    "index": 36,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6296833131098392,
+    "paired": true
+   },
+   {
+    "index": 37,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4746879528102837,
+    "paired": true
+   },
+   {
+    "index": 38,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.43761323115706396,
+    "paired": true
+   },
+   {
+    "index": 39,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6892751286867274,
+    "paired": true
+   },
+   {
+    "index": 40,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6662854125040814,
+    "paired": true
+   },
+   {
+    "index": 41,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 42,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.709984124884445,
+    "paired": true
+   },
+   {
+    "index": 43,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4403710899117229,
+    "paired": true
+   },
+   {
+    "index": 44,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4159741368457752,
+    "paired": true
+   },
+   {
+    "index": 45,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 46,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5431240864459901,
+    "paired": true
+   },
+   {
+    "index": 47,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.37924463040422457,
+    "paired": true
+   },
+   {
+    "index": 48,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6362427365574211,
+    "paired": true
+   },
+   {
+    "index": 49,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5128160027555208,
+    "paired": true
+   },
+   {
+    "index": 50,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4568993046379948,
+    "paired": true
+   },
+   {
+    "index": 51,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7313563607667208,
+    "paired": true
+   },
+   {
+    "index": 52,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5004540806568241,
+    "paired": true
+   },
+   {
+    "index": 53,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 54,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5636719970927383,
+    "paired": true
+   },
+   {
+    "index": 55,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.45932314067626395,
+    "paired": true
+   },
+   {
+    "index": 56,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.38268921206695833,
+    "paired": true
+   },
+   {
+    "index": 57,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6678606621382805,
+    "paired": true
+   },
+   {
+    "index": 58,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5445984823438765,
+    "paired": true
+   },
+   {
+    "index": 59,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.35719558701046783,
+    "paired": true
+   },
+   {
+    "index": 60,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5986656627529635,
+    "paired": true
+   },
+   {
+    "index": 61,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4691898558964028,
+    "paired": true
+   },
+   {
+    "index": 62,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.48068758987144244,
+    "paired": true
+   },
+   {
+    "index": 63,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6907884738039571,
+    "paired": true
+   },
+   {
+    "index": 64,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6064552694204386,
+    "paired": true
+   },
+   {
+    "index": 65,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 66,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4843222020859773,
+    "paired": true
+   },
+   {
+    "index": 67,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5062825184386994,
+    "paired": true
+   },
+   {
+    "index": 68,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.29057750371872615,
+    "paired": true
+   },
+   {
+    "index": 69,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6617718816399769,
+    "paired": true
+   },
+   {
+    "index": 70,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3135185292549671,
+    "paired": true
+   },
+   {
+    "index": 71,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 72,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.47461300770409487,
+    "paired": true
+   },
+   {
+    "index": 73,
+    "layer": "backbone.0.projector.stages.0.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.25331838244791477,
+    "paired": true
+   },
+   {
+    "index": 74,
+    "layer": "backbone.0.projector.stages.0.0.m.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.25015217860055855,
+    "paired": true
+   },
+   {
+    "index": 75,
+    "layer": "backbone.0.projector.stages.0.0.m.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.24847447610114234,
+    "paired": true
+   },
+   {
+    "index": 76,
+    "layer": "backbone.0.projector.stages.0.0.m.1.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.3262117324646691,
+    "paired": true
+   },
+   {
+    "index": 77,
+    "layer": "backbone.0.projector.stages.0.0.m.1.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.24017325672104242,
+    "paired": true
+   },
+   {
+    "index": 78,
+    "layer": "backbone.0.projector.stages.0.0.m.2.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.36753530577432664,
+    "paired": true
+   },
+   {
+    "index": 79,
+    "layer": "backbone.0.projector.stages.0.0.m.2.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.3341104311326105,
+    "paired": true
+   },
+   {
+    "index": 80,
+    "layer": "backbone.0.projector.stages.0.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.11404186904709893,
+    "paired": true
+   },
+   {
+    "index": 81,
+    "layer": "transformer.enc_output.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.21948974120855375,
+    "paired": true
+   },
+   {
+    "index": 82,
+    "layer": "transformer.enc_out_class_embed.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.08304875669164452,
+    "paired": true
+   },
+   {
+    "index": 83,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.34931698169859626,
+    "paired": true
+   },
+   {
+    "index": 84,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.1",
+    "kind": "linear",
+    "section": "head",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 85,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.2",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.467603952934013,
+    "paired": true
+   }
+  ],
+  "mean_shift": [
+   {
+    "index": 0,
+    "layer": "backbone.0.encoder.encoder.embeddings.patch_embeddings.projection",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 1,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 2,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 3,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 4,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 5,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 6,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.19890525734832157,
+    "paired": true
+   },
+   {
+    "index": 7,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.1498175472663661,
+    "paired": true
+   },
+   {
+    "index": 8,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.07395182463594455,
+    "paired": true
+   },
+   {
+    "index": 9,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 10,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4440756754652022,
+    "paired": true
+   },
+   {
+    "index": 11,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 12,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.48875852208226783,
+    "paired": true
+   },
+   {
+    "index": 13,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.30205979415897677,
+    "paired": true
+   },
+   {
+    "index": 14,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2408908360915415,
+    "paired": true
+   },
+   {
+    "index": 15,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 16,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7077631863613514,
+    "paired": true
+   },
+   {
+    "index": 17,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.43633936212998553,
+    "paired": true
+   },
+   {
+    "index": 18,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7201449734441149,
+    "paired": true
+   },
+   {
+    "index": 19,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3608841711597052,
+    "paired": true
+   },
+   {
+    "index": 20,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.08380541264014446,
+    "paired": true
+   },
+   {
+    "index": 21,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6424281860007622,
+    "paired": true
+   },
+   {
+    "index": 22,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7497139796687122,
+    "paired": true
+   },
+   {
+    "index": 23,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 24,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6898715142025232,
+    "paired": true
+   },
+   {
+    "index": 25,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.38290016084245404,
+    "paired": true
+   },
+   {
+    "index": 26,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3905571518019119,
+    "paired": true
+   },
+   {
+    "index": 27,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 28,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7171234148577467,
+    "paired": true
+   },
+   {
+    "index": 29,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 30,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.7090808640154395,
+    "paired": true
+   },
+   {
+    "index": 31,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4354987448237036,
+    "paired": true
+   },
+   {
+    "index": 32,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4070492710699396,
+    "paired": true
+   },
+   {
+    "index": 33,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 34,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6826351831492005,
+    "paired": true
+   },
+   {
+    "index": 35,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4227535648017934,
+    "paired": true
+   },
+   {
+    "index": 36,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6013947874133353,
+    "paired": true
+   },
+   {
+    "index": 37,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.44468419719036695,
+    "paired": true
+   },
+   {
+    "index": 38,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.40832059177337593,
+    "paired": true
+   },
+   {
+    "index": 39,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6460804179714933,
+    "paired": true
+   },
+   {
+    "index": 40,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6029575437678785,
+    "paired": true
+   },
+   {
+    "index": 41,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 42,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6624704441042745,
+    "paired": true
+   },
+   {
+    "index": 43,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.41484314660159544,
+    "paired": true
+   },
+   {
+    "index": 44,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3920239860726755,
+    "paired": true
+   },
+   {
+    "index": 45,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 46,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.49118019683005815,
+    "paired": true
+   },
+   {
+    "index": 47,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3490616837317668,
+    "paired": true
+   },
+   {
+    "index": 48,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5901628940492298,
+    "paired": true
+   },
+   {
+    "index": 49,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.47438111436826064,
+    "paired": true
+   },
+   {
+    "index": 50,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4192444430274861,
+    "paired": true
+   },
+   {
+    "index": 51,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6750619468160659,
+    "paired": true
+   },
+   {
+    "index": 52,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.44202479905849495,
+    "paired": true
+   },
+   {
+    "index": 53,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 54,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5097506976076025,
+    "paired": true
+   },
+   {
+    "index": 55,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4168915713769252,
+    "paired": true
+   },
+   {
+    "index": 56,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.34771784255878596,
+    "paired": true
+   },
+   {
+    "index": 57,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6055296611903047,
+    "paired": true
+   },
+   {
+    "index": 58,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4783145976660911,
+    "paired": true
+   },
+   {
+    "index": 59,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3175163573627667,
+    "paired": true
+   },
+   {
+    "index": 60,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5378643146545816,
+    "paired": true
+   },
+   {
+    "index": 61,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.42246287711048824,
+    "paired": true
+   },
+   {
+    "index": 62,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.432392826506027,
+    "paired": true
+   },
+   {
+    "index": 63,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.6210983826236035,
+    "paired": true
+   },
+   {
+    "index": 64,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5345604923399685,
+    "paired": true
+   },
+   {
+    "index": 65,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 66,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.43996143789922637,
+    "paired": true
+   },
+   {
+    "index": 67,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.45421521897709927,
+    "paired": true
+   },
+   {
+    "index": 68,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2602891113131768,
+    "paired": true
+   },
+   {
+    "index": 69,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.5931955848767416,
+    "paired": true
+   },
+   {
+    "index": 70,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2741271654691675,
+    "paired": true
+   },
+   {
+    "index": 71,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 72,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3878338571628411,
+    "paired": true
+   },
+   {
+    "index": 73,
+    "layer": "backbone.0.projector.stages.0.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.21028030389104807,
+    "paired": true
+   },
+   {
+    "index": 74,
+    "layer": "backbone.0.projector.stages.0.0.m.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.2194672544737115,
+    "paired": true
+   },
+   {
+    "index": 75,
+    "layer": "backbone.0.projector.stages.0.0.m.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.21913188011540966,
+    "paired": true
+   },
+   {
+    "index": 76,
+    "layer": "backbone.0.projector.stages.0.0.m.1.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.2864222081524279,
+    "paired": true
+   },
+   {
+    "index": 77,
+    "layer": "backbone.0.projector.stages.0.0.m.1.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.21414427424174456,
+    "paired": true
+   },
+   {
+    "index": 78,
+    "layer": "backbone.0.projector.stages.0.0.m.2.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.3252495645991309,
+    "paired": true
+   },
+   {
+    "index": 79,
+    "layer": "backbone.0.projector.stages.0.0.m.2.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.3087995181455446,
+    "paired": true
+   },
+   {
+    "index": 80,
+    "layer": "backbone.0.projector.stages.0.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.09263974491463046,
+    "paired": true
+   },
+   {
+    "index": 81,
+    "layer": "transformer.enc_output.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.19327062598587705,
+    "paired": true
+   },
+   {
+    "index": 82,
+    "layer": "transformer.enc_out_class_embed.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.0744881669142627,
+    "paired": true
+   },
+   {
+    "index": 83,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.3152726917074523,
+    "paired": true
+   },
+   {
+    "index": 84,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.1",
+    "kind": "linear",
+    "section": "head",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 85,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.2",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.4085320005178743,
+    "paired": true
+   }
+  ],
+  "full": [
+   {
+    "index": 0,
+    "layer": "backbone.0.encoder.encoder.embeddings.patch_embeddings.projection",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 1,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 2,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 3,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 4,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 5,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 6,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.06975983371171844,
+    "paired": true
+   },
+   {
+    "index": 7,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.04427094565876588,
+    "paired": true
+   },
+   {
+    "index": 8,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.021877283540109385,
+    "paired": true
+   },
+   {
+    "index": 9,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 10,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.24437526726191913,
+    "paired": true
+   },
+   {
+    "index": 11,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 12,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.1.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.28634006939226514,
+    "paired": true
+   },
+   {
+    "index": 13,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.13943478197817089,
+    "paired": true
+   },
+   {
+    "index": 14,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.10931738039054838,
+    "paired": true
+   },
+   {
+    "index": 15,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 16,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.42757871361742233,
+    "paired": true
+   },
+   {
+    "index": 17,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.23758999452147847,
+    "paired": true
+   },
+   {
+    "index": 18,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.2.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3791168283930969,
+    "paired": true
+   },
+   {
+    "index": 19,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.16472869985640873,
+    "paired": true
+   },
+   {
+    "index": 20,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.03814694109731636,
+    "paired": true
+   },
+   {
+    "index": 21,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2999879755960075,
+    "paired": true
+   },
+   {
+    "index": 22,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.28951334318978894,
+    "paired": true
+   },
+   {
+    "index": 23,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 24,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.3.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.36751134580646605,
+    "paired": true
+   },
+   {
+    "index": 25,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.19722148303079437,
+    "paired": true
+   },
+   {
+    "index": 26,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.20048710500008834,
+    "paired": true
+   },
+   {
+    "index": 27,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 28,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.37622084295527625,
+    "paired": true
+   },
+   {
+    "index": 29,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 30,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.4177891627790585,
+    "paired": true
+   },
+   {
+    "index": 31,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.24185544816414525,
+    "paired": true
+   },
+   {
+    "index": 32,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2184305371186053,
+    "paired": true
+   },
+   {
+    "index": 33,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 34,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3759724182248332,
+    "paired": true
+   },
+   {
+    "index": 35,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.23257059672613936,
+    "paired": true
+   },
+   {
+    "index": 36,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.5.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.33728272825115246,
+    "paired": true
+   },
+   {
+    "index": 37,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.242977411195467,
+    "paired": true
+   },
+   {
+    "index": 38,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.21965890187109022,
+    "paired": true
+   },
+   {
+    "index": 39,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3641340156949564,
+    "paired": true
+   },
+   {
+    "index": 40,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2866138415330717,
+    "paired": true
+   },
+   {
+    "index": 41,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 42,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.6.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.38193938600656885,
+    "paired": true
+   },
+   {
+    "index": 43,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.23082922179576473,
+    "paired": true
+   },
+   {
+    "index": 44,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.21162976935852487,
+    "paired": true
+   },
+   {
+    "index": 45,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 46,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2577089133089418,
+    "paired": true
+   },
+   {
+    "index": 47,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.18893977060220798,
+    "paired": true
+   },
+   {
+    "index": 48,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.7.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3347760826958919,
+    "paired": true
+   },
+   {
+    "index": 49,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.26504290312462236,
+    "paired": true
+   },
+   {
+    "index": 50,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2314860885763153,
+    "paired": true
+   },
+   {
+    "index": 51,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3825314930726219,
+    "paired": true
+   },
+   {
+    "index": 52,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.23549546899976023,
+    "paired": true
+   },
+   {
+    "index": 53,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 54,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.8.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.29571300702543524,
+    "paired": true
+   },
+   {
+    "index": 55,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.23536582917456433,
+    "paired": true
+   },
+   {
+    "index": 56,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.19507457312734233,
+    "paired": true
+   },
+   {
+    "index": 57,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.34830404201132337,
+    "paired": true
+   },
+   {
+    "index": 58,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2529455801688664,
+    "paired": true
+   },
+   {
+    "index": 59,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.17539813245780414,
+    "paired": true
+   },
+   {
+    "index": 60,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.9.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3111734230277224,
+    "paired": true
+   },
+   {
+    "index": 61,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.23850684364995967,
+    "paired": true
+   },
+   {
+    "index": 62,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2441663261932829,
+    "paired": true
+   },
+   {
+    "index": 63,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.35592149873160206,
+    "paired": true
+   },
+   {
+    "index": 64,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.28769965647932366,
+    "paired": true
+   },
+   {
+    "index": 65,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 66,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.10.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.26515340080323874,
+    "paired": true
+   },
+   {
+    "index": 67,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.query",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2648042443111827,
+    "paired": true
+   },
+   {
+    "index": 68,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.key",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.15104803073500608,
+    "paired": true
+   },
+   {
+    "index": 69,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.attention.value",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.3517578188675977,
+    "paired": true
+   },
+   {
+    "index": 70,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.attention.output.dense",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.15495628343657608,
+    "paired": true
+   },
+   {
+    "index": 71,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc1",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 72,
+    "layer": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc2",
+    "kind": "linear",
+    "section": "backbone",
+    "deviation": 0.2438931086416922,
+    "paired": true
+   },
+   {
+    "index": 73,
+    "layer": "backbone.0.projector.stages.0.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.1231984311048734,
+    "paired": true
+   },
+   {
+    "index": 74,
+    "layer": "backbone.0.projector.stages.0.0.m.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.12815820342571052,
+    "paired": true
+   },
+   {
+    "index": 75,
+    "layer": "backbone.0.projector.stages.0.0.m.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.12627483161932926,
+    "paired": true
+   },
+   {
+    "index": 76,
+    "layer": "backbone.0.projector.stages.0.0.m.1.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.1648885291175519,
+    "paired": true
+   },
+   {
+    "index": 77,
+    "layer": "backbone.0.projector.stages.0.0.m.1.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.12119929776732567,
+    "paired": true
+   },
+   {
+    "index": 78,
+    "layer": "backbone.0.projector.stages.0.0.m.2.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.18749359463033122,
+    "paired": true
+   },
+   {
+    "index": 79,
+    "layer": "backbone.0.projector.stages.0.0.m.2.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.18276789817745015,
+    "paired": true
+   },
+   {
+    "index": 80,
+    "layer": "backbone.0.projector.stages.0.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.05322822121066739,
+    "paired": true
+   },
+   {
+    "index": 81,
+    "layer": "transformer.enc_output.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.11767607208559173,
+    "paired": true
+   },
+   {
+    "index": 82,
+    "layer": "transformer.enc_out_class_embed.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.0453358947918496,
+    "paired": true
+   },
+   {
+    "index": 83,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.0",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.19304180671370422,
+    "paired": true
+   },
+   {
+    "index": 84,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.1",
+    "kind": "linear",
+    "section": "head",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 85,
+    "layer": "transformer.enc_out_bbox_embed.0.layers.2",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.2445420913095897,
+    "paired": true
+   }
+  ]
+ }
+}

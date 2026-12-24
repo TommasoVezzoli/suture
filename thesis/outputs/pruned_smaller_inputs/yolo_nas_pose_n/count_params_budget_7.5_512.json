@@ -1,0 +1,16 @@
+{
+ "model": "yolo_nas_pose_n",
+ "objective": "params",
+ "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+ "plan_sha256": "60b050b47e6a",
+ "input_px": 512,
+ "input_size": [
+  1,
+  3,
+  512,
+  512
+ ],
+ "macs": 4850275840,
+ "params": 4362509,
+ "param_red_pct": 36.346
+}

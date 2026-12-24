@@ -1,0 +1,644 @@
+{
+ "_produced_by": "scripts/bn_reestimation.py summary",
+ "_warning": "MEASURED; re-run to regenerate, never edit",
+ "quantity": "evaluation-split OKS AP of each committed network after every BatchNorm's running statistics are re-estimated on the cell's calibration draw (cumulative average, one pass), beside the committed score of the same arm without re-estimation",
+ "model": "yolo_nas_pose_n",
+ "control": {
+  "network": "params/budget_5.0",
+  "arm": "full",
+  "metric": 0.5664127208292484,
+  "committed": 0.566413
+ },
+ "reproduction_tolerance": 0.001,
+ "rows": [
+  {
+   "network": "dense",
+   "cell": null,
+   "plan_sha256": null,
+   "arm": "dense",
+   "param_red_pct": 0.0,
+   "mac_red_pct": 0.0,
+   "metric": 0.3613076385396198,
+   "committed": 0.60078,
+   "params": 6856107,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.26516368985176086
+   }
+  },
+  {
+   "network": "params/budget_0.3",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+   "plan_sha256": "7db347312264",
+   "arm": "none",
+   "param_red_pct": 11.5,
+   "mac_red_pct": 6.221,
+   "metric": 0.3210157423036435,
+   "committed": 0.342884,
+   "params": 6066485,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 2.453380823135376
+   }
+  },
+  {
+   "network": "params/budget_0.3",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+   "plan_sha256": "7db347312264",
+   "arm": "full",
+   "param_red_pct": 11.5,
+   "mac_red_pct": 6.221,
+   "metric": 0.37743043128357384,
+   "committed": 0.600897,
+   "params": 6067627,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.2566734850406647
+   }
+  },
+  {
+   "network": "params/budget_0.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.5",
+   "plan_sha256": "4c574aff5edd",
+   "arm": "none",
+   "param_red_pct": 14.194,
+   "mac_red_pct": 6.818,
+   "metric": 0.3140758894085593,
+   "committed": 0.334657,
+   "params": 5881825,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 1.6949858665466309
+   }
+  },
+  {
+   "network": "params/budget_0.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.5",
+   "plan_sha256": "4c574aff5edd",
+   "arm": "full",
+   "param_red_pct": 14.194,
+   "mac_red_pct": 6.818,
+   "metric": 0.37296837398807836,
+   "committed": 0.600403,
+   "params": 5882935,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.2654493451118469
+   }
+  },
+  {
+   "network": "params/budget_0.75",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+   "plan_sha256": "8a10fbd1540e",
+   "arm": "none",
+   "param_red_pct": 15.842,
+   "mac_red_pct": 7.776,
+   "metric": 0.30004639484977813,
+   "committed": 0.32753,
+   "params": 5768737,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 2.4539124965667725
+   }
+  },
+  {
+   "network": "params/budget_0.75",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+   "plan_sha256": "8a10fbd1540e",
+   "arm": "full",
+   "param_red_pct": 15.842,
+   "mac_red_pct": 7.776,
+   "metric": 0.37234621506595433,
+   "committed": 0.598376,
+   "params": 5769942,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.27457156777381897
+   }
+  },
+  {
+   "network": "params/budget_1.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+   "plan_sha256": "d6d841f72a0b",
+   "arm": "none",
+   "param_red_pct": 17.954,
+   "mac_red_pct": 8.213,
+   "metric": 0.3143978301202878,
+   "committed": 0.309627,
+   "params": 5623921,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 2.4526147842407227
+   }
+  },
+  {
+   "network": "params/budget_1.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+   "plan_sha256": "d6d841f72a0b",
+   "arm": "full",
+   "param_red_pct": 17.954,
+   "mac_red_pct": 8.213,
+   "metric": 0.3796590235107942,
+   "committed": 0.595739,
+   "params": 5625138,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.3020666241645813
+   }
+  },
+  {
+   "network": "params/budget_1.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+   "plan_sha256": "482965e01f71",
+   "arm": "none",
+   "param_red_pct": 20.828,
+   "mac_red_pct": 9.054,
+   "metric": 0.20482850106127443,
+   "committed": 0.271059,
+   "params": 5426867,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 2.451930284500122
+   }
+  },
+  {
+   "network": "params/budget_1.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+   "plan_sha256": "482965e01f71",
+   "arm": "full",
+   "param_red_pct": 20.828,
+   "mac_red_pct": 9.054,
+   "metric": 0.3834205085617214,
+   "committed": 0.591501,
+   "params": 5428116,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.2856433391571045
+   }
+  },
+  {
+   "network": "params/budget_2.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+   "plan_sha256": "d52408fbd8af",
+   "arm": "none",
+   "param_red_pct": 22.126,
+   "mac_red_pct": 9.718,
+   "metric": 0.19640379005832073,
+   "committed": 0.258915,
+   "params": 5337891,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 2.450847864151001
+   }
+  },
+  {
+   "network": "params/budget_2.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+   "plan_sha256": "d52408fbd8af",
+   "arm": "full",
+   "param_red_pct": 22.126,
+   "mac_red_pct": 9.718,
+   "metric": 0.3758555515167245,
+   "committed": 0.588493,
+   "params": 5339096,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.29399797320365906
+   }
+  },
+  {
+   "network": "params/budget_3.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+   "plan_sha256": "6c8e7878c8e4",
+   "arm": "none",
+   "param_red_pct": 25.215,
+   "mac_red_pct": 11.229,
+   "metric": 0.09271529912366532,
+   "committed": 0.233763,
+   "params": 5125839,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 9.49384880065918
+   }
+  },
+  {
+   "network": "params/budget_3.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+   "plan_sha256": "6c8e7878c8e4",
+   "arm": "full",
+   "param_red_pct": 25.215,
+   "mac_red_pct": 11.229,
+   "metric": 0.3938136873338408,
+   "committed": 0.582501,
+   "params": 5127352,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.32083943486213684
+   }
+  },
+  {
+   "network": "params/budget_5.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+   "plan_sha256": "1da97f6958c0",
+   "arm": "none",
+   "param_red_pct": 30.327,
+   "mac_red_pct": 13.338,
+   "metric": 0.009479074052342185,
+   "committed": 0.238848,
+   "params": 4775303,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 9.492515563964844
+   }
+  },
+  {
+   "network": "params/budget_5.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+   "plan_sha256": "1da97f6958c0",
+   "arm": "full",
+   "param_red_pct": 30.327,
+   "mac_red_pct": 13.338,
+   "metric": 0.3970127223725285,
+   "committed": 0.566413,
+   "params": 4776826,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.3750222623348236
+   }
+  },
+  {
+   "network": "params/budget_7.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+   "plan_sha256": "60b050b47e6a",
+   "arm": "none",
+   "param_red_pct": 36.346,
+   "mac_red_pct": 19.109,
+   "metric": 0.002226425013031985,
+   "committed": 0.007483,
+   "params": 4362509,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 9.493040084838867
+   }
+  },
+  {
+   "network": "params/budget_7.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+   "plan_sha256": "60b050b47e6a",
+   "arm": "full",
+   "param_red_pct": 36.346,
+   "mac_red_pct": 19.109,
+   "metric": 0.39134465482493397,
+   "committed": 0.541886,
+   "params": 4364216,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.4558480381965637
+   }
+  },
+  {
+   "network": "params/budget_10.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+   "plan_sha256": "efac9dd69147",
+   "arm": "none",
+   "param_red_pct": 39.604,
+   "mac_red_pct": 21.079,
+   "metric": 0.0005052193148230799,
+   "committed": 0.003383,
+   "params": 4138873,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.7665205001831055
+   }
+  },
+  {
+   "network": "params/budget_10.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+   "plan_sha256": "efac9dd69147",
+   "arm": "full",
+   "param_red_pct": 39.604,
+   "mac_red_pct": 21.079,
+   "metric": 0.3815185400777409,
+   "committed": 0.519841,
+   "params": 4140781,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.43356233835220337
+   }
+  },
+  {
+   "network": "params/budget_15.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+   "plan_sha256": "f1eb4b9e4898",
+   "arm": "none",
+   "param_red_pct": 46.439,
+   "mac_red_pct": 26.523,
+   "metric": 0.0006734274932497896,
+   "committed": 2e-06,
+   "params": 3669932,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.764711856842041
+   }
+  },
+  {
+   "network": "params/budget_15.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+   "plan_sha256": "f1eb4b9e4898",
+   "arm": "full",
+   "param_red_pct": 46.439,
+   "mac_red_pct": 26.523,
+   "metric": 0.36299506461436976,
+   "committed": 0.453107,
+   "params": 3672224,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.4237991273403168
+   }
+  },
+  {
+   "network": "macs/budget_1.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0",
+   "plan_sha256": "5c85cbd84efd",
+   "arm": "none",
+   "param_red_pct": 11.859,
+   "mac_red_pct": 9.496,
+   "metric": 0.32173375126003523,
+   "committed": 0.342901,
+   "params": 6041945,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.7951724529266357
+   }
+  },
+  {
+   "network": "macs/budget_1.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0",
+   "plan_sha256": "5c85cbd84efd",
+   "arm": "full",
+   "param_red_pct": 11.859,
+   "mac_red_pct": 9.496,
+   "metric": 0.3760707206945881,
+   "committed": 0.600779,
+   "params": 6043048,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.3725503385066986
+   }
+  },
+  {
+   "network": "macs/budget_1.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5",
+   "plan_sha256": "786f73ce37ad",
+   "arm": "none",
+   "param_red_pct": 13.755,
+   "mac_red_pct": 11.59,
+   "metric": 0.3009957700589439,
+   "committed": 0.325256,
+   "params": 5911703,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.795637607574463
+   }
+  },
+  {
+   "network": "macs/budget_1.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5",
+   "plan_sha256": "786f73ce37ad",
+   "arm": "full",
+   "param_red_pct": 13.755,
+   "mac_red_pct": 11.59,
+   "metric": 0.3680107307673097,
+   "committed": 0.592883,
+   "params": 5913062,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.3719971776008606
+   }
+  },
+  {
+   "network": "macs/budget_2.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0",
+   "plan_sha256": "2085b1b1e19c",
+   "arm": "none",
+   "param_red_pct": 16.93,
+   "mac_red_pct": 13.429,
+   "metric": 0.28441866207213023,
+   "committed": 0.312571,
+   "params": 5693939,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.794696092605591
+   }
+  },
+  {
+   "network": "macs/budget_2.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0",
+   "plan_sha256": "2085b1b1e19c",
+   "arm": "full",
+   "param_red_pct": 16.93,
+   "mac_red_pct": 13.429,
+   "metric": 0.3712573695842366,
+   "committed": 0.590845,
+   "params": 5695341,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.4773252606391907
+   }
+  },
+  {
+   "network": "macs/budget_3.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0",
+   "plan_sha256": "456ceea60c5b",
+   "arm": "none",
+   "param_red_pct": 18.358,
+   "mac_red_pct": 15.925,
+   "metric": 0.25102984184704835,
+   "committed": 0.300608,
+   "params": 5595909,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.7945008277893066
+   }
+  },
+  {
+   "network": "macs/budget_3.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0",
+   "plan_sha256": "456ceea60c5b",
+   "arm": "full",
+   "param_red_pct": 18.358,
+   "mac_red_pct": 15.925,
+   "metric": 0.3600681037785762,
+   "committed": 0.583733,
+   "params": 5597453,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.47403842210769653
+   }
+  },
+  {
+   "network": "macs/budget_5.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0",
+   "plan_sha256": "17b425f7c968",
+   "arm": "none",
+   "param_red_pct": 20.384,
+   "mac_red_pct": 21.171,
+   "metric": 0.2237325147143565,
+   "committed": 0.184416,
+   "params": 5456875,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.7956154346466064
+   }
+  },
+  {
+   "network": "macs/budget_5.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0",
+   "plan_sha256": "17b425f7c968",
+   "arm": "full",
+   "param_red_pct": 20.384,
+   "mac_red_pct": 21.171,
+   "metric": 0.43496326124004553,
+   "committed": 0.559025,
+   "params": 5458552,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.4885026514530182
+   }
+  },
+  {
+   "network": "macs/budget_7.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+   "plan_sha256": "31bd4ac66617",
+   "arm": "none",
+   "param_red_pct": 24.843,
+   "mac_red_pct": 26.623,
+   "metric": 0.1255914650988416,
+   "committed": 0.064688,
+   "params": 5150795,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.7956552505493164
+   }
+  },
+  {
+   "network": "macs/budget_7.5",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+   "plan_sha256": "31bd4ac66617",
+   "arm": "full",
+   "param_red_pct": 24.843,
+   "mac_red_pct": 26.623,
+   "metric": 0.4533775111311115,
+   "committed": 0.51385,
+   "params": 5152840,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.4412350654602051
+   }
+  },
+  {
+   "network": "macs/budget_10.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0",
+   "plan_sha256": "7f0b3ceb162d",
+   "arm": "none",
+   "param_red_pct": 27.064,
+   "mac_red_pct": 31.219,
+   "metric": 0.015400531751765811,
+   "committed": 0.006273,
+   "params": 4998222,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 3.7939274311065674
+   }
+  },
+  {
+   "network": "macs/budget_10.0",
+   "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0",
+   "plan_sha256": "7f0b3ceb162d",
+   "arm": "full",
+   "param_red_pct": 27.064,
+   "mac_red_pct": 31.219,
+   "metric": 0.39851407748647033,
+   "committed": 0.466041,
+   "params": 5000563,
+   "reestimation": {
+    "n_norms": 100,
+    "n_images": 256,
+    "n_batches": 16,
+    "max_mean_shift_in_old_std": 0.4163857400417328
+   }
+  }
+ ]
+}

@@ -1,0 +1,161 @@
+\section{Limitations and future research directions}
+\label{ch:limitations}
+
+This chapter discusses the limitations of the thesis, which concern how the
+measurements were made, the method itself and the scope of the study. The last
+section proposes the research directions that follow from them.
+
+\subsection{Conditions of the measurements}
+\label{sec:lim-validity}
+
+\paragraph{Few calibration draws.} Every allocated operating point was repaired
+again with one or two further calibration draws
+(Section~\ref{sec:exp-calibration}). How much a result depends on the
+calibration images is therefore known from two or three draws only, too few to
+say how far it could move with other images.
+
+\paragraph{Images from one dataset.} Each network is repaired on calibration
+images taken from its training data and scored on the evaluation split of the
+same dataset, so the repair has been tested only on images like those it was
+fitted on. A deployed network can meet different images, taken with other
+cameras, in other scenes or under other conditions, where a fit made by least
+squares on the calibration images may hold less well. In language models, a
+least-squares compensation fitted on one corpus has been reported to generalise
+worse to other tasks than one constrained to a rotation~\cite{haruta2026rcpu}.
+How this repair behaves on images unlike its calibration images is not measured.
+
+\paragraph{Latency.} Running time was measured only as a check, on one GPU and
+one CPU and in single precision: it shows how much of the computation removed
+shortens the time per image on those devices (Section~\ref{sec:res-savings}). A
+deployed network is often run at a lower numerical precision, in a runtime that
+compiles it for one particular device, and neither was tried here. How much time
+a plan saves on a deployed network is therefore not known.
+
+\subsection{Limits of the method}
+\label{sec:lim-method}
+
+\paragraph{What the repair leaves.} Each repair fits one consumer so that, on the
+input it now receives, it reproduces what its weights before the cut compute from
+that input (Section~\ref{sec:m-sequential}). The objective does not refer to the
+task explicitly: the task enters only through the behaviour being imitated, which
+the network learnt in training, and every output value counts by its squared
+error, whatever its effect on the score. Each repair also corrects its own cut
+only, and passes on whatever earlier cuts changed in its input. Under
+YOLO-NAS-Pose-N's plan in Table~\ref{tab:res-representative}, the deviation the
+solve leaves rises in the backbone and stays high up to the outputs
+(Section~\ref{sec:res-trace}). At each network's most compressed plan the
+solve still loses between $10$ and $15\pp$, and how much of that loss the
+deviation accounts for is not measured.
+
+\paragraph{Structures the method does not cut.} Some layers are left uncut: those
+that would have to be cut together with others, such as the layers writing into
+one residual sum; the queries and keys of attention; layers followed by a
+normalisation across channels; the prediction layers; and a few structures the
+implementation does not handle. Table~\ref{tab:m-reach} and
+Section~\ref{sec:m-linear} give the reason for each. On ResNet-20 and
+RF-DETR-Large these layers hold most of the parameters
+(Table~\ref{tab:exp-reachable}).
+
+\paragraph{The ridge.} The ridge that keeps the solve stable pulls the repaired
+weights towards zero, not towards their values before the repair, so on a
+consumer with almost nothing to recover the repair can fit the calibration images
+worse than no repair. This happens on one RF-DETR-Large consumer, whose error,
+with the repair or without, stays below $0.1\,\%$ of its output
+(Appendix~\ref{sec:app-calib}).
+
+\subsection{Limits of scope}
+\label{sec:lim-scope}
+
+\paragraph{One network of each kind, trained once.} The four networks were chosen
+to test whether the method carries over across architectures and three vision
+tasks, not to compare them with one another, which their many differences would
+not allow (Section~\ref{sec:exp-ladder}). Each is the only network of its kind in
+the study, and each is one set of trained weights. A result holds for that network
+as trained; whether it holds for other networks of the same kind, such as other
+pose or transformer detectors, or for the same network trained again, is not
+measured.
+
+\paragraph{One rule for choosing filters.} Every cut keeps the filters chosen by
+the one rule of Section~\ref{sec:m-selection}, and no other rule is compared.
+Published comparisons on classifiers and language models indicate that, once the
+surviving weights are repaired, the choice of rule matters little at mild
+compression and more as the cut deepens (Section~\ref{sec:rw-ranking}); whether
+the same holds on a repaired detector is not measured.
+
+\paragraph{The allocator.} The allocator adapts an established method
+(Section~\ref{sec:m-allocation}). It finds exactly the plan that removes the most
+within its budget, but under a model in which single cuts add up; on
+three of the four networks that sum mostly underestimates what the cuts lose
+together (Section~\ref{sec:res-allocator}). No plan is therefore claimed to be the
+best attainable at its cost, and the comparison between the two objectives holds
+between the plans measured.
+
+\paragraph{The association.} The association of Section~\ref{sec:res-mechanism}
+is measured on the planning images with one layer cut at a time, whereas a plan
+cuts many layers at once, and the drops of several cuts do not simply add
+(Section~\ref{sec:res-allocator}). Whether the statistic also describes what the
+solve adds under a whole plan is therefore not known. The statistic has not been
+tested as a rule for deciding where to apply the solve
+(Section~\ref{sec:lim-future}), and the association is not carried beyond the
+three networks on which it was measured.
+
+\paragraph{Fine-tuning.} No fine-tuning was run, so the repair is not compared
+with the usual way of recovering a pruned network, in score or in cost
+(Section~\ref{sec:lim-future}). The method's own cost was recorded: compressing a
+network to one target under the parameter objective took about half an hour on
+the CPU of a laptop for each classifier, and about $6.5$ and $11$ hours on one
+NVIDIA A10G GPU for YOLO-NAS-Pose-N and RF-DETR-Large, most of it spent measuring
+the single-layer table. Repairing the chosen plan took between $9$ seconds and
+$5$ minutes, almost all of it the forward passes over the calibration images.
+
+\subsection{Future research directions}
+\label{sec:lim-future}
+
+\paragraph{Fine-tuning from the repaired network.} The first comparison to make is
+with fine-tuning. A short fine-tune started from the repaired network, set against
+the same fine-tune started from the unrepaired one, would show how much of the
+remaining loss training closes, how quickly, and whether the repair shortens the
+training needed. Timed on the same hardware as the method, it would show where the
+repair belongs in a compression pipeline that does train.
+
+\paragraph{Absorbing the drift of earlier cuts.} The alternative target of
+Section~\ref{sec:m-sequential} is the original network's output at each layer, as
+in channel pruning~\cite{he2017channelpruning} and OSSCAR~\cite{meng2024osscar}:
+it asks each consumer to also make up for what earlier cuts changed in its input.
+Compared with the present target on the same plans, it would show whether a
+repair without training can reduce the deviation that builds up across a plan,
+and the loss at the most compressed plans.
+
+\paragraph{Reaching the coupled structures.} Two extensions would reach some of
+the structures of Section~\ref{sec:lim-method}.
+Whole attention heads can be removed: each head has its own
+softmax, so removing one leaves the other heads' outputs as they were, and the
+layer that reads them is re-solved as now; the deformable cross-attention's value
+channels, cut equally in every head, behave the same way. Layers that write into
+one residual sum can be cut together, as DepGraph traces such groups~\cite{fang2023depgraph},
+with every layer that reads the sum re-solved. Where a
+normalisation across channels reads the group, as in RF-DETR-Large's residual
+stream, removing a channel changes the survivors, so that case needs a different
+correction.
+
+\paragraph{An allocator that models interactions and measured cost.} SPDY replaces
+the sum of single-layer drops with a model whose per-layer coefficients are tuned
+by scoring candidate plans~\cite{frantar2022spdy}; the same search over the
+measured single-layer table would keep the measured prices and correct how they
+add. What the allocator maximises can change as well: the multiply-accumulate
+objective already builds different plans from the parameter objective, and an
+objective priced in time measured on the target device, as SPDY's budget is, would
+aim the plans directly at the running time on that device.
+
+\paragraph{A plan chosen without annotations.} The repair reads no annotations,
+but the table that prices each layer does. Replacing the table with an unlabelled
+measure of how far a cut moves the network's outputs would make the plan
+label-free. Because an allocator reads a price per layer and fraction, such a
+measure would have to be calibrated against the task drop.
+
+\paragraph{The statistic as a rule, tested in advance.} Section~\ref{sec:res-mechanism}
+finds that, across the layers of a network, the solve tends to gain most over the
+mean shift where the survivors predict the removed channels best. The next step is
+to use that statistic before any score is read, to decide where re-fitting the
+survivors is worth more than a bias correction, and to test the decision on
+held-out images and on whole plans rather than on single layers.

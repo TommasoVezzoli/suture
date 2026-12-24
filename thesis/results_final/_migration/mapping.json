@@ -1,0 +1,3819 @@
+{
+ "n_files": 632,
+ "n_moving": 631,
+ "rows": [
+  {
+   "src": "RESULTS.md",
+   "dst": "RESULTS.md",
+   "moves": false,
+   "sha256": "7adfe5d506e883a65828d14a8aa8614fc20432ec0b0e6ea5ade4c0b1e3aa69aa"
+  },
+  {
+   "src": "conditional_covariance/recovery_table_rung2.json",
+   "dst": "cross_model/conditional_predictability/recovery_table_resnet20.json",
+   "moves": true,
+   "sha256": "4093fd63e603395a38a5d83ceb54488cafcd331c91a155422ee017060bde1f4d"
+  },
+  {
+   "src": "conditional_covariance/recovery_table_rung2.md",
+   "dst": "cross_model/conditional_predictability/recovery_table_resnet20.md",
+   "moves": true,
+   "sha256": "8c7d12cf77a90e2b0472d34a53c175da57b9cfd4fba462f750960ec63fef6876"
+  },
+  {
+   "src": "conditional_covariance/recovery_table_rung3.json",
+   "dst": "cross_model/conditional_predictability/recovery_table_yolo_nas_pose_n.json",
+   "moves": true,
+   "sha256": "ce55b0fa6d7528e276141d4b7bc460e16ed0d93b0ff3fdb3f73586f3c410c846"
+  },
+  {
+   "src": "conditional_covariance/recovery_table_rung3.md",
+   "dst": "cross_model/conditional_predictability/recovery_table_yolo_nas_pose_n.md",
+   "moves": true,
+   "sha256": "e3be8c8e6635034f5d18842d1e79190f7c101d575ee33ef5d05f0888e4de7337"
+  },
+  {
+   "src": "conditional_covariance/rung2_seed0.json",
+   "dst": "resnet20/diagnostics/conditional_covariance_seed0.json",
+   "moves": true,
+   "sha256": "4164844c1217cb1264e06290b736a836fe7521986d8b3218fa93df3f60e0527f"
+  },
+  {
+   "src": "conditional_covariance/rung2_seed42.json",
+   "dst": "resnet20/diagnostics/conditional_covariance_seed42.json",
+   "moves": true,
+   "sha256": "0515bc3a7c3e973fbbc334b0a8eddfb09d222819642879f965feeea2d56249a5"
+  },
+  {
+   "src": "conditional_covariance/rung2_seed7.json",
+   "dst": "resnet20/diagnostics/conditional_covariance_seed7.json",
+   "moves": true,
+   "sha256": "3c5798fcefdd5ce779e5c0df276ae60ab5c888d4b32feb970b645e804e6cf42f"
+  },
+  {
+   "src": "conditional_covariance/rung3.json",
+   "dst": "yolo_nas_pose_n/diagnostics/conditional_covariance.json",
+   "moves": true,
+   "sha256": "5001d300ea414d3a6d1ab0f481d6903fce390ec06d335395dad32edf4ef59954"
+  },
+  {
+   "src": "evaluation_drift_control/rung2.json",
+   "dst": "cross_model/evaluation_drift/resnet20.json",
+   "moves": true,
+   "sha256": "ee8b89d9d678df950a8e9b4fcd2fab52f89def7cf96b374b4ac3c20fd1b695e9"
+  },
+  {
+   "src": "evaluation_drift_control/rung3.json",
+   "dst": "cross_model/evaluation_drift/yolo_nas_pose_n.json",
+   "moves": true,
+   "sha256": "fd7c4a92e939d51786865c533acf6022bf27fd7a614d0a82fc7ef396a33870a9"
+  },
+  {
+   "src": "evaluation_drift_control/rung4.json",
+   "dst": "cross_model/evaluation_drift/rfdetr_large.json",
+   "moves": true,
+   "sha256": "bee039ff698ea57eea6656108206ca8d5de7f8b7951601bb9c672eb2b148af38"
+  },
+  {
+   "src": "k3_table_rung2.json",
+   "dst": "cross_model/derived_tables/analytic_moments_resnet20.json",
+   "moves": true,
+   "sha256": "c23e891dbb4ff9a2e32f5c68daf6a082fa15ea4305d0d146dec8605e4d6c3092"
+  },
+  {
+   "src": "k3_table_rung3.json",
+   "dst": "cross_model/derived_tables/analytic_moments_yolo_nas_pose_n.json",
+   "moves": true,
+   "sha256": "581e1aa95ba59b00362176ea26d1ef661d3c9605e92a8d81dac7c5a56b1e86b0"
+  },
+  {
+   "src": "reachable_mass.json",
+   "dst": "cross_model/derived_tables/reachable_mass.json",
+   "moves": true,
+   "sha256": "bc77f74634b288d8d5965a21de71d9fe93842b06af03ea8e8838828189b875f9"
+  },
+  {
+   "src": "reproduction_check/rung1_simplecnn_conv2/cell.json",
+   "dst": "cross_model/reproduction/rung1_simplecnn_conv2/cell.json",
+   "moves": true,
+   "sha256": "eff67246c834b002382fdc4a72312f657c1e988cf641f40a31393507318d3f4a"
+  },
+  {
+   "src": "reproduction_check/rung1_simplecnn_conv2/dense_simplecnn.json",
+   "dst": "cross_model/reproduction/rung1_simplecnn_conv2/dense_simplecnn.json",
+   "moves": true,
+   "sha256": "65a0c1094534f5eb87b361e52d5b3197fc6497316933eada7abd000872d6751c"
+  },
+  {
+   "src": "reproduction_check/rung1_simplecnn_conv2/prunable_simplecnn.json",
+   "dst": "cross_model/reproduction/rung1_simplecnn_conv2/prunable_simplecnn.json",
+   "moves": true,
+   "sha256": "be8b6ea4b34a408aa51cbd258877088fbc18d8c2890ac0add8abd43428020efb"
+  },
+  {
+   "src": "reproduction_check/rung1_simplecnn_conv2/sensitivity_simplecnn.csv",
+   "dst": "cross_model/reproduction/rung1_simplecnn_conv2/sensitivity_simplecnn.csv",
+   "moves": true,
+   "sha256": "10d13de19a473f011174f621b44b4b605cca2f25ef12b601e0e18b80732b12bf"
+  },
+  {
+   "src": "reproduction_check/rung3_tau1.0pp/cell.json",
+   "dst": "cross_model/reproduction/rung3_tau1.0pp/cell.json",
+   "moves": true,
+   "sha256": "f4f9ff40cda44355b3a6cb339edf7c6bff053c2a7cfe7912c602db459e627303"
+  },
+  {
+   "src": "reproduction_check/rung3_tau1.0pp/consumers_allocated_full.json",
+   "dst": "cross_model/reproduction/rung3_tau1.0pp/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "c4693f33af8410759a99e36cd439b91b39aa72da56b3f3327db006bd3a3edb96"
+  },
+  {
+   "src": "reproduction_check/rung3_tau1.0pp/consumers_allocated_none.json",
+   "dst": "cross_model/reproduction/rung3_tau1.0pp/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "reproduction_check/rung3_tau1.0pp/ladder_yolo_nas_pose_n.csv",
+   "dst": "cross_model/reproduction/rung3_tau1.0pp/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "359b1d34658ddf263b10c2323fad93b139a45c2ae0af62f2ca4067bac1a409e2"
+  },
+  {
+   "src": "reproduction_check/rung3_tau5.0pp/cell.json",
+   "dst": "cross_model/reproduction/rung3_tau5.0pp/cell.json",
+   "moves": true,
+   "sha256": "f4f9ff40cda44355b3a6cb339edf7c6bff053c2a7cfe7912c602db459e627303"
+  },
+  {
+   "src": "reproduction_check/rung3_tau5.0pp/consumers_allocated_full.json",
+   "dst": "cross_model/reproduction/rung3_tau5.0pp/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "1dc8010dab3f386a41153a34905bbfaa5734f432ec15751045b9c22a34b8ce31"
+  },
+  {
+   "src": "reproduction_check/rung3_tau5.0pp/consumers_allocated_none.json",
+   "dst": "cross_model/reproduction/rung3_tau5.0pp/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "reproduction_check/rung3_tau5.0pp/ladder_yolo_nas_pose_n.csv",
+   "dst": "cross_model/reproduction/rung3_tau5.0pp/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "0971dab3e3848a7a738302c259541d6087afabdefa3dcd24880b9f2a07d2dd10"
+  },
+  {
+   "src": "reproduction_check/rung4_tau1.0pp/cell.json",
+   "dst": "cross_model/reproduction/rung4_tau1.0pp/cell.json",
+   "moves": true,
+   "sha256": "1de9ee4c3294f5a7d04c1097f608fb42000a67ffbbc0326c39a7e144ded1ef16"
+  },
+  {
+   "src": "reproduction_check/rung4_tau1.0pp/consumers_allocated_full.json",
+   "dst": "cross_model/reproduction/rung4_tau1.0pp/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "94fc5fdfdd4cad769d86c1f00d25d59c367a7f682d8fa7273a7aabf00b42fdbf"
+  },
+  {
+   "src": "reproduction_check/rung4_tau1.0pp/consumers_allocated_none.json",
+   "dst": "cross_model/reproduction/rung4_tau1.0pp/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "reproduction_check/rung4_tau1.0pp/ladder_rfdetr_large.csv",
+   "dst": "cross_model/reproduction/rung4_tau1.0pp/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "6b9a6eb9bd23797a8421fd1efbb74c4c0af8ffac49b142edd774e638710f5f78"
+  },
+  {
+   "src": "reproduction_check/rung4_tau5.0pp/cell.json",
+   "dst": "cross_model/reproduction/rung4_tau5.0pp/cell.json",
+   "moves": true,
+   "sha256": "1de9ee4c3294f5a7d04c1097f608fb42000a67ffbbc0326c39a7e144ded1ef16"
+  },
+  {
+   "src": "reproduction_check/rung4_tau5.0pp/consumers_allocated_full.json",
+   "dst": "cross_model/reproduction/rung4_tau5.0pp/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "42a7429310d2becc201e4286005712f412ae1eebab6750b829b90cd064f912d1"
+  },
+  {
+   "src": "reproduction_check/rung4_tau5.0pp/consumers_allocated_none.json",
+   "dst": "cross_model/reproduction/rung4_tau5.0pp/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "reproduction_check/rung4_tau5.0pp/ladder_rfdetr_large.csv",
+   "dst": "cross_model/reproduction/rung4_tau5.0pp/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "e140aed428f11c499016907dafa9d6517a3e2f6f7f21fc389f439dc371a1dc78"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.2/cell.json",
+   "dst": "simplecnn/allocated/budget_0.2/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.2/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_0.2/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "3300ef01fa0d6ed79246db6ba6e81b421ac60e5b4f33934509f44d751fa16687"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.2/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_0.2/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "dd36746261568bca52fc0a72921ec3e491fa702ddad13e432f3670f5c147b0a8"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.2/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_0.2/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.2/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_0.2/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "c67f00e14f11faf7ad32c6d51f139883b439f69166e2e31c0189e9881c1196bd"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.5/cell.json",
+   "dst": "simplecnn/allocated/budget_0.5/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.5/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_0.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "08ee2a4aa1a143c1decf8a1b1b203fc4904c28ba2451bd37a9662e7620ee7896"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.5/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_0.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "1a4124104ae13f0d81e59ff4218249cf68ef06b19267ea2d6ecf2534c929a7ef"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.5/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_0.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_0.5/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_0.5/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "b7cdf7a9d3d8618dfadf76e0a2a4613a9bf9b3abce2c9987f666073624c5371f"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.0/cell.json",
+   "dst": "simplecnn/allocated/budget_1.0/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.0/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_1.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "9e066ef1b11967b7d8b63f25ebf32dc4d76046366612cb4805c0ee0f1648aaef"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.0/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_1.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "9a108b30e7ab53876712f48d80a2edd4d4741e9dab180a93b87fe8e61e2840c9"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.0/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_1.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.0/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_1.0/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "8a12597f1b0247f10275c72e5ab75d4150bc348b8ed614824b4616aa0622e1d0"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.5/cell.json",
+   "dst": "simplecnn/allocated/budget_1.5/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.5/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_1.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "6e0dcf744adfeb893d7d34f75e5f5f664a0b2fcd413827df0023f7b188d4c00d"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.5/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_1.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "845b39ad889059c8fb14b9fed3655cd260ea5f8a9342cef8700aec769741a6db"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.5/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_1.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_1.5/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_1.5/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "b4cd7fc1d2a54c8687a81fadb126ed609968effb523b15621e6d5c2197df0bb6"
+  },
+  {
+   "src": "rung1_simplecnn/budget_10.0/cell.json",
+   "dst": "simplecnn/allocated/budget_10.0/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_10.0/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_10.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "80a0bbca27c6512f76ce97df8d0d64142e60654daa804341bbe10920fc5545ee"
+  },
+  {
+   "src": "rung1_simplecnn/budget_10.0/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_10.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "904919d2eca2aac2dfd70066d10b14cb2d4d24f6401ece1f918b87b009091c66"
+  },
+  {
+   "src": "rung1_simplecnn/budget_10.0/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_10.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_10.0/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_10.0/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "4ef87bcceb9ec4f4808a6c0f0d2dc4f95480ac12ea61e0e038598eecb1db5f8f"
+  },
+  {
+   "src": "rung1_simplecnn/budget_15.0/cell.json",
+   "dst": "simplecnn/allocated/budget_15.0/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_15.0/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_15.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "57c78b2069e094c47de360322bd454a44a171df03099175d187de225ed462df5"
+  },
+  {
+   "src": "rung1_simplecnn/budget_15.0/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_15.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "3b1f743dcbb5ab1e75d2f6adbf4f24aaaa698bc48df967f94b054bd53145194d"
+  },
+  {
+   "src": "rung1_simplecnn/budget_15.0/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_15.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_15.0/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_15.0/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "bbac41b9640fa24b405430db9a77b2097dd8d2756cdf4df249ea3b7e356baed9"
+  },
+  {
+   "src": "rung1_simplecnn/budget_2.0/cell.json",
+   "dst": "simplecnn/allocated/budget_2.0/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_2.0/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_2.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "149766ecd99b64fd442a7dbd166755ae7a3a66b9380142198818d47784bd4173"
+  },
+  {
+   "src": "rung1_simplecnn/budget_2.0/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_2.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "7605bf9c2b89541d210628a89ccf997b3ebcd343e21d011bce9e317cc4543cb0"
+  },
+  {
+   "src": "rung1_simplecnn/budget_2.0/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_2.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_2.0/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_2.0/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "3acb89910b2923cd8a29e7920ed6553a75c2fac07a91e8a661495c5f6c4796d4"
+  },
+  {
+   "src": "rung1_simplecnn/budget_3.0/cell.json",
+   "dst": "simplecnn/allocated/budget_3.0/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_3.0/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_3.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "c86398475052480720a6845d91f039d463c10a6b91c9eb46827b6543f2bac19f"
+  },
+  {
+   "src": "rung1_simplecnn/budget_3.0/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_3.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "c7c75a6094d59f8ca15210c6e4e710c5e157cce6223c7e12b27455e4930cb7b5"
+  },
+  {
+   "src": "rung1_simplecnn/budget_3.0/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_3.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_3.0/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_3.0/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "3434b27592778d74faeb540ee314f302ceb838b34ce4ab719c28194dd6f05060"
+  },
+  {
+   "src": "rung1_simplecnn/budget_5.0/cell.json",
+   "dst": "simplecnn/allocated/budget_5.0/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_5.0/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_5.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "c1685aff962a9b3a6c9cd63224680c44b080b1fe0739a0ffbe849e715099653c"
+  },
+  {
+   "src": "rung1_simplecnn/budget_5.0/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_5.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "30d2c4ee714431190e1244b3d26f54537f31cf843e8b5300d8513fd4fe97bea1"
+  },
+  {
+   "src": "rung1_simplecnn/budget_5.0/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_5.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_5.0/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_5.0/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "befe0bd47e2db92943bb9c96ad8b4b194dbc47cbb4a8c97d13abb139668945f0"
+  },
+  {
+   "src": "rung1_simplecnn/budget_7.5/cell.json",
+   "dst": "simplecnn/allocated/budget_7.5/cell.json",
+   "moves": true,
+   "sha256": "67061d82dd987e61c077eece4a843968a2f286fc7a24709a0ab3b12f47ded729"
+  },
+  {
+   "src": "rung1_simplecnn/budget_7.5/consumers_allocated_full.json",
+   "dst": "simplecnn/allocated/budget_7.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "74a37dc943647529748f460dac665f60977ae7ffdd124126892c38dbaa78c0da"
+  },
+  {
+   "src": "rung1_simplecnn/budget_7.5/consumers_allocated_full_var.json",
+   "dst": "simplecnn/allocated/budget_7.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "69debd4937073aa02b49533912a0cde72e2eb5d1ce07109fc5af40c90a47203c"
+  },
+  {
+   "src": "rung1_simplecnn/budget_7.5/consumers_allocated_none.json",
+   "dst": "simplecnn/allocated/budget_7.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/budget_7.5/ladder_simplecnn.csv",
+   "dst": "simplecnn/allocated/budget_7.5/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "b414837969128ed56ab0c3274161a89442d0412ef18447965343faf2c5029066"
+  },
+  {
+   "src": "rung1_simplecnn/candidates.json",
+   "dst": "simplecnn/plans/candidates.json",
+   "moves": true,
+   "sha256": "ac25348609990fb0218b202096397434e06ef4acd4478dea86e23d09e693dd2c"
+  },
+  {
+   "src": "rung1_simplecnn/plan_ladderprobe.json",
+   "dst": "simplecnn/plans/plan_ladderprobe.json",
+   "moves": true,
+   "sha256": "62b263528ee1f636a973fd0491984be16f9a647dee97a2bc0cad63962bbd2ac2"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau0.25.json",
+   "dst": "simplecnn/plans/plan_tau0.25.json",
+   "moves": true,
+   "sha256": "63ae39c8bb57d4e4b17f07ce46e92dc791e67f7e20af577ae19fcccfea84d6ab"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau0.5.json",
+   "dst": "simplecnn/plans/plan_tau0.5.json",
+   "moves": true,
+   "sha256": "e1c5ab88b385b6a1447ceaa08f8026d3e4d0d6fc158973cd631d06544cdba7d5"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau1.5.json",
+   "dst": "simplecnn/plans/plan_tau1.5.json",
+   "moves": true,
+   "sha256": "0eae2c8aee01e8fe9dcba9eb93fb39e4a2287d40a71bcdf097e77c9a621bb4bd"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau1.json",
+   "dst": "simplecnn/plans/plan_tau1.json",
+   "moves": true,
+   "sha256": "f24a38048883a4e381584b094965c8a6d76eb0e4b21241b633b0897d46734514"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau10.json",
+   "dst": "simplecnn/plans/plan_tau10.json",
+   "moves": true,
+   "sha256": "65ae4e0b9dda43839b819ad533ca1bf67499e6da5f83178b78fac478769a5178"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau15.json",
+   "dst": "simplecnn/plans/plan_tau15.json",
+   "moves": true,
+   "sha256": "afd9cca2024c55b371825a30666a8ca9e6732e70d50c3ced8421acb6b9141aad"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau2.json",
+   "dst": "simplecnn/plans/plan_tau2.json",
+   "moves": true,
+   "sha256": "57cbfd9411bd072ce5b3622cb1402f64c65012f12b1354d8fef75d0814cc72d2"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau20.json",
+   "dst": "simplecnn/plans/plan_tau20.json",
+   "moves": true,
+   "sha256": "62b263528ee1f636a973fd0491984be16f9a647dee97a2bc0cad63962bbd2ac2"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau3.json",
+   "dst": "simplecnn/plans/plan_tau3.json",
+   "moves": true,
+   "sha256": "61aa0d751a7f931044e4b97d74229d8190efd6077c6d17be221adefd413498a1"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau4.json",
+   "dst": "simplecnn/plans/plan_tau4.json",
+   "moves": true,
+   "sha256": "4fbd1f8e5831edc42365da3a8fcd5e6ede8b85b06b9ee01788ef0a9e097abbc2"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau5.json",
+   "dst": "simplecnn/plans/plan_tau5.json",
+   "moves": true,
+   "sha256": "8b390cbf442315660f3576e2d67f2e324a255bf09fc6732820d0ee697945498f"
+  },
+  {
+   "src": "rung1_simplecnn/plan_tau7.5.json",
+   "dst": "simplecnn/plans/plan_tau7.5.json",
+   "moves": true,
+   "sha256": "7ea84527d95b4ee51581b1b2b6c5d72b95aac03288bac7e30dce0af7fa85f650"
+  },
+  {
+   "src": "rung1_simplecnn/sensitivity/cell.json",
+   "dst": "simplecnn/sensitivity/cell.json",
+   "moves": true,
+   "sha256": "e8714c110ee7cc0fb0eab3e39429ad2f1f70e0ab62d1742d3128305fb8993d1d"
+  },
+  {
+   "src": "rung1_simplecnn/sensitivity/dense_simplecnn.json",
+   "dst": "simplecnn/sensitivity/dense_simplecnn.json",
+   "moves": true,
+   "sha256": "78c1ae6b9568c9da81ea29b607d32ca39393f9c1226d407f978098c767d9461a"
+  },
+  {
+   "src": "rung1_simplecnn/sensitivity/filter_scores_simplecnn.json",
+   "dst": "simplecnn/sensitivity/filter_scores_simplecnn.json",
+   "moves": true,
+   "sha256": "338b3ff56030114a35df66d314f168b7aa229f3ade0b2ce1a17eb8d41b268d61"
+  },
+  {
+   "src": "rung1_simplecnn/sensitivity/prunable_simplecnn.json",
+   "dst": "simplecnn/sensitivity/prunable_simplecnn.json",
+   "moves": true,
+   "sha256": "be8b6ea4b34a408aa51cbd258877088fbc18d8c2890ac0add8abd43428020efb"
+  },
+  {
+   "src": "rung1_simplecnn/sensitivity/sensitivity_simplecnn.csv",
+   "dst": "simplecnn/sensitivity/sensitivity_simplecnn.csv",
+   "moves": true,
+   "sha256": "2508d1136f147712483344df6cb31c532abcd248edef4cabc27c9a3cf1360e3c"
+  },
+  {
+   "src": "rung1_simplecnn/tau_curve_manifest.json",
+   "dst": "simplecnn/plans/tau_curve_manifest.json",
+   "moves": true,
+   "sha256": "f50c724d82481eddce0e6dc1d9d39192722acd87e7d7c45fa8bb9a1bb7c4c791"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/cell.json",
+   "dst": "simplecnn/uniform/cell.json",
+   "moves": true,
+   "sha256": "c2e993f4155d996152c9d2846d5bddaed0fc13491c9f8e2b45fae72b4f06a775"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform12_full.json",
+   "dst": "simplecnn/uniform/consumers_uniform12_full.json",
+   "moves": true,
+   "sha256": "f4cda3a374eb9ddf8054039b8016e17476e9bb4f9f69da899ee537451fa92d80"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform12_full_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform12_full_var.json",
+   "moves": true,
+   "sha256": "227687d76c30292e85edac600dd2f7a829a68986dada45ef93cc942ecd97d997"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform12_mean_shift.json",
+   "dst": "simplecnn/uniform/consumers_uniform12_mean_shift.json",
+   "moves": true,
+   "sha256": "71987a4d53e611ddd3fd20f71a59a36757ae22eb36d671f5d84c7b2fd1d02d45"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform12_mean_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform12_mean_var.json",
+   "moves": true,
+   "sha256": "c1e3dd2dc7587e861dfd1625454551dedfdf8cd5d6b12a8346cd342e2a6671c5"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform12_none.json",
+   "dst": "simplecnn/uniform/consumers_uniform12_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform25_full.json",
+   "dst": "simplecnn/uniform/consumers_uniform25_full.json",
+   "moves": true,
+   "sha256": "ad21cfc998cbedf817f339e3ede70279fcf3dc853b7cb3013ceeec1defb01a8b"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform25_full_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform25_full_var.json",
+   "moves": true,
+   "sha256": "0e32c42326e9dc95f222b7960adc57c2553ee81a6df9046094d7cefe56baa691"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform25_mean_shift.json",
+   "dst": "simplecnn/uniform/consumers_uniform25_mean_shift.json",
+   "moves": true,
+   "sha256": "0e2eec3aae79062f9733d616b32e0a7c8013e0d66eada76b759b68dd3fc6e41e"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform25_mean_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform25_mean_var.json",
+   "moves": true,
+   "sha256": "f2503f4a58b945ac8d164ee97cc61037990c3b66fd8f950e7da10ded18429a26"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform25_none.json",
+   "dst": "simplecnn/uniform/consumers_uniform25_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform37_full.json",
+   "dst": "simplecnn/uniform/consumers_uniform37_full.json",
+   "moves": true,
+   "sha256": "a6bdc93b4a6d95b51e92bc9eba09801d6df975a7250afb8b9460f5a868d71a7c"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform37_full_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform37_full_var.json",
+   "moves": true,
+   "sha256": "fd39f5f13046a3ce912155727738a5aef8fde4680c407e747a8a17a930c31aa5"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform37_mean_shift.json",
+   "dst": "simplecnn/uniform/consumers_uniform37_mean_shift.json",
+   "moves": true,
+   "sha256": "abc2f8ca81a55307bdeb66e2327eb6d1954d7c02e609fcde5e5040b640bece2f"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform37_mean_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform37_mean_var.json",
+   "moves": true,
+   "sha256": "812fa040ea197a68c9570939f72d249ce8016e85ea7460b9217476371e05f03e"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform37_none.json",
+   "dst": "simplecnn/uniform/consumers_uniform37_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform50_full.json",
+   "dst": "simplecnn/uniform/consumers_uniform50_full.json",
+   "moves": true,
+   "sha256": "b19ebcdd268d22d2bfb2ce4601628f225b7a8196c24c26bc046d5b27aabb8d66"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform50_full_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform50_full_var.json",
+   "moves": true,
+   "sha256": "524c5a7561d9733140502d3a6c27743460b366122da32e92d119831c5ae54222"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform50_mean_shift.json",
+   "dst": "simplecnn/uniform/consumers_uniform50_mean_shift.json",
+   "moves": true,
+   "sha256": "7c0d70d2980bf8377b3d1ad7f523cf422318375684dfe4b95fdf5fa0b34a3a7c"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform50_mean_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform50_mean_var.json",
+   "moves": true,
+   "sha256": "8816d0e8c701f4a95be05535ef4fe828faa6f0ff41370488d3ff7684b6de5e23"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform50_none.json",
+   "dst": "simplecnn/uniform/consumers_uniform50_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform62_full.json",
+   "dst": "simplecnn/uniform/consumers_uniform62_full.json",
+   "moves": true,
+   "sha256": "34e764d9f1942ea8f7f0a5a5d262be638fcf8966ac43b2fb85a02f085134fa65"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform62_full_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform62_full_var.json",
+   "moves": true,
+   "sha256": "c5d33d7f207281ad36ce02db9e5cf6a79e421c22c922aef7e1b0e1088e8608c6"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform62_mean_shift.json",
+   "dst": "simplecnn/uniform/consumers_uniform62_mean_shift.json",
+   "moves": true,
+   "sha256": "edd25b1642e8d451c7cf9c079b13fa10303a93f015327c18e02de0ed6eb61b00"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform62_mean_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform62_mean_var.json",
+   "moves": true,
+   "sha256": "b976256e364eb58406a61a5538f0e28a99a0b5c692559516fadaa3babcefc1b0"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform62_none.json",
+   "dst": "simplecnn/uniform/consumers_uniform62_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform75_full.json",
+   "dst": "simplecnn/uniform/consumers_uniform75_full.json",
+   "moves": true,
+   "sha256": "7d36c64bf3e07745fa04ea2a6dc340ae2af597d3d2dc594b02f549cf24931ae9"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform75_full_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform75_full_var.json",
+   "moves": true,
+   "sha256": "ecd2101ff5858ba50effd376164ac8513b311068915e7c115caf3f3d9854d3f4"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform75_mean_shift.json",
+   "dst": "simplecnn/uniform/consumers_uniform75_mean_shift.json",
+   "moves": true,
+   "sha256": "b96637f39e56ce5d9c84c8986028505b3b8e115fe9b695c85908484fa49449b6"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform75_mean_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform75_mean_var.json",
+   "moves": true,
+   "sha256": "c20a65ee1b14808dfbed53d68a9309a2c17cbab42fee02a40d620b7d9c185d9d"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform75_none.json",
+   "dst": "simplecnn/uniform/consumers_uniform75_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform87_full.json",
+   "dst": "simplecnn/uniform/consumers_uniform87_full.json",
+   "moves": true,
+   "sha256": "99c9dadf8c653cf681fdce6e563b372440350c42c90d4524956b95697d4a12cb"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform87_full_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform87_full_var.json",
+   "moves": true,
+   "sha256": "386519f4bfd13d53d4574a70425f2277b1601d4333830fedbadf031bf4612890"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform87_mean_shift.json",
+   "dst": "simplecnn/uniform/consumers_uniform87_mean_shift.json",
+   "moves": true,
+   "sha256": "dd827a6bf2d6d05f4533612c5c5a96884f1488d929cf584e7efaa0103f24ee4f"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform87_mean_var.json",
+   "dst": "simplecnn/uniform/consumers_uniform87_mean_var.json",
+   "moves": true,
+   "sha256": "79032c1e8848a7ef6ad135fe7eef1902a2f686994624046cacd4f56143af8690"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/consumers_uniform87_none.json",
+   "dst": "simplecnn/uniform/consumers_uniform87_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung1_simplecnn/uniform/ladder_simplecnn.csv",
+   "dst": "simplecnn/uniform/ladder_simplecnn.csv",
+   "moves": true,
+   "sha256": "9a3ccf81085c8389feaa06f4abc2d14ecaf0d2d55964131bbf3a9ddf8c0312e9"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/cell.json",
+   "dst": "resnet20/allocated/budget_0.1/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "064974b23908970f14a7ae4ce4b22ed0a8f5cdcebadc6bab013f84348dd16594"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "56912d444313f29ebc0da8ed2d06407b0dc3ebd220f2828cfaf9b1c28bd25c3a"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "870d801a840f902d01b370440edc2097bea252bb4d2af72219d8df74d9974602"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "a79b14f570a28d83ff78cb0dc53b22990007b2697f07b737d052ac8b2e058fd6"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "c40748c0076b4bde2d73448b3b3d3450f33cb8c6d5a0c9440b3cba45d54ac936"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "a95e2203cac4795e3e1ad5b3f9972e53eb4e4036b759b212efa36fa5f1402e47"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_0.1/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.1/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_0.1/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "476a00735a339e0d5d9c844b201555b4efacf7d05bb65dad86ed6e6b2d9e29b3"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/cell.json",
+   "dst": "resnet20/allocated/budget_0.15/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "72413d3f2f08f2c71fed25a88712d434518aca65b7a7225de396a48bc9805dd0"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "f229ff1945387da9f9ff5081b4335a2a731e3fb4f946527273622924e2b10b2d"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "b39f699547a786fbebf09e69d9bb4efb43bb5993fd7570cc311f8c344042205e"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "242153c2d4b15e60332c52b5bcd56316a58c70bcb78556c43f2a53a961c0b842"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "32b5f2f2f938634f15ddff0ff5a105ec9a7495a330d461dc500449fdc00cb496"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "e5029263a4820b4eb5a19be7ca22848de1a7aaa5faeb5bb7639b879b0758e832"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_0.15/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.15/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_0.15/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "ebbfe696062b24f2c54bcbf77541c52789a716bca184ff1f5e777aacbedfb2ba"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/cell.json",
+   "dst": "resnet20/allocated/budget_0.3/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "73d607f4a30839813a36ba93042fcc0eaec9e9e644e74577d3b79f0b7285ce7e"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "8559fa7a6579e4b6a00c2b051fc4bd908beffd66b39c8bc0b67859a38f677ca5"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "a6ce3d508f9f0f3024c045eff1c1691b52f873ad28244a2d8809ff041a29ffb1"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "009ae4f73498741d01f44701e5f36bf06becaf36a412fe933df55ace27d434cc"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "8554dff149ab849c6afa0305a5f8dd5101e1b667284278c5835cb0bd913d1a75"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "29e535bba8b0df1ebf6f943dbb083f4d4f06841ac3e7af37304aeaa6aed433f3"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_0.3/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.3/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_0.3/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "03d23164c306e468ebc8948d5c189ad691d761f6bf0095d45a1762254bd7c1cd"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/cell.json",
+   "dst": "resnet20/allocated/budget_0.5/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "d8b81e284ed8178262dd2772a2dcc1a67c2666c3d7fb1fbb285117e6a3def837"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "4acf2539411522c173143559d4f33e6d8115b1c35df8fa9dba95627b58913a90"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "f16a5583078c87f71fc230ec9269817eed806c0b3681db8dce7103b8dd4edce9"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "3deeaf7b1ced787279804a3f32ae9ef3deeb5c6bd0f82674bfc773fee9760d36"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "137b4df1a6d151c1c05429f6f0d4bf9431d035e021d010d55ad65820433aed17"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "507d176dc2c56451c41f33eec7289f3cd09f2deb2aaf355b63d0956a8c62b652"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_0.5/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_0.5/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_0.5/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "3de077db4711ad4ed475ab165e907827be7e73a1bc689f3c5179ee1ac272a280"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/cell.json",
+   "dst": "resnet20/allocated/budget_1.0/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "8bd135514f11c9329d0274fb0e7d5c16cf6717c0d279cde29a46eceef1e836f3"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "049c4d22f3d352b232544f8a862bdff71e9a79c6563633d535adcfcdd9889c44"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "163b5de6d8e1958a6b8f20476fd063a29592a94bf72d4d60b7ff8b235c7989ae"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "366fb213d21ef24d5ef24dc6578f05eaaebc275948d797417638eee182d7493b"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "1a0d8312e8ef695ab9476b458a35a086946f77ff9174e91759a0077cab698064"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "24ffab82d803f2fadc66e1cb69f124e8999d8131366f9b4e1fe138c5043362c2"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_1.0/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.0/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_1.0/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "c09773d6d4a9740f6512ceb8a883c3390d79ae1beffc93bd89007e3390863a12"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/cell.json",
+   "dst": "resnet20/allocated/budget_1.5/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "0c6c642009c555b2d3561c12766dbf8c0b8aa28559dbe3f516b84b22fd68a1da"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "e9ca1f72d9dfea056981fa8b9acca9fcd88e41854db89b644a172c5ca5ea7aa1"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "a34cdb5c14a440092c43b98677ed7f523608391b73b2fa7d9aa40f92da867d75"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "20c422c77ae6d0dab5b902cbdfbe2a78c98e1da7c2ea7e220403a7ba8d82dd93"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "6937ea08ee25a59b165361175b8795cdd76aac87a61f8fa6da754e8005330454"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "7c11c5ac055974334b79431cd72febcdedec62aeb9d1789ae30bbfabce3f0626"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_1.5/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_1.5/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_1.5/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "327f3f62781a48509d8026d34483054d73a3677d066b13481d55cd4422007b6e"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/cell.json",
+   "dst": "resnet20/allocated/budget_2.0/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "a68d425570744eb3d92b5859139af6d719c298ebdcb59c408d8f28ff90a67bc7"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "93aa248c3f5a8c7f776b729b23ce21527b899088fdfcf7233b37ef42e5b3c557"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "f9dd2328ab793b444baf818d2e99426ccd1346e061e5c9b2b040ac66a0841f99"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "4a304bdfa753eab60a04eefde86400055b41271bf9c1ca9afbe64f7213b66362"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "eeb6b209d613930e3281d3c3ed84e0c041cf53e6cede30054a4d73049fa02342"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "ea951189cf334bf937b4e0813bf70a4e60bae96845869af0f9a2477e20a7258c"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_2.0/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_2.0/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_2.0/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "d31a2226e88f1c8628e12bda49fbb7fdc04d65dad790236721c25b130c717b79"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/cell.json",
+   "dst": "resnet20/allocated/budget_3.0/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "6269dee3d68452d1369c00f13bbeef48d40f177f4a7bf9a8af82d8ce3c720488"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "d1007f05769736a87f33e6e64a645886d4af75a79cda7467501870e946d440a6"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "decd62b0ddf1124f21621a4b622077d61e1abfa27d90233d25c535bec4d38251"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "2c2aa442b30233c5f86a43f7e9df9a6dccaf84798be77d47bbfe7cb30488902f"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "567f03ff20acfb6b6b51b570a9ecd1e454efa02470fb18cb9714dcc5a3c63ae2"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "0ce30496b6050a5494ce2ac462e74d59d7987eb7908ebe5ae7b330cb0ca771e4"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_3.0/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_3.0/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_3.0/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "ade2c0307745edb03ce8ba5c18f70f61418b7d15e99b4b116b864e3760c60031"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/cell.json",
+   "dst": "resnet20/allocated/budget_5.0/cell.json",
+   "moves": true,
+   "sha256": "064aec98c96a8de4925a3760a8276e2481ea6537a2db26e7c8c89e1cba686161"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_full_seed0.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_full_seed0.json",
+   "moves": true,
+   "sha256": "150986ad5db1da7de70529b9a7eac83c1861b9708d906d9817c2192d2c08a330"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_full_seed42.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_full_seed42.json",
+   "moves": true,
+   "sha256": "7ac2b519ec32d3deef4e5cdfb14ee0ad58f244f0d29d7ca97a908f31852d3e86"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_full_seed7.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_full_seed7.json",
+   "moves": true,
+   "sha256": "05bed71289c6945fc6f23645f60a2954bf308a048c1f6028f0e62a046f7cabdb"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_full_var_seed0.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_full_var_seed0.json",
+   "moves": true,
+   "sha256": "bb23a0b5f65e71b1c5184ef518e475c3f21be8a923c88bdfcd65dbea844e0ace"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_full_var_seed42.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_full_var_seed42.json",
+   "moves": true,
+   "sha256": "1d6594804d01fa67f8379741bc86588c58c40c1a3ff7076709fc7da6f9617416"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_full_var_seed7.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_full_var_seed7.json",
+   "moves": true,
+   "sha256": "15b7032e30a96bcfbfae8377d35747908b03a8bb66418c0281ec86cabb5d02a4"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_none_seed0.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_none_seed42.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/consumers_allocated_none_seed7.json",
+   "dst": "resnet20/allocated/budget_5.0/consumers_allocated_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/budget_5.0/ladder_resnet20.csv",
+   "dst": "resnet20/allocated/budget_5.0/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "bb4468a61675357c134af6419e81b4f412e0c9803439e73ae0eb5fc6cb249392"
+  },
+  {
+   "src": "rung2_resnet20/candidates.json",
+   "dst": "resnet20/plans/candidates.json",
+   "moves": true,
+   "sha256": "5a416d480f6160730d2f9ff25f3b2454507ce5fd3c7798d4138cc6878807c566"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau0.25_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau0.25_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "6dc7122ab98cf6f80320ce3da510ef9432bee41da8ccfa3eb677131f137037fb"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau0.25_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau0.25_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "7163cd646209928997b50ba83a269ddd6a00566794365dc950a75081709dbe03"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau0.25_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau0.25_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "47fe6e2c043cc8e1cf7cd5948e4ea71a036321701d351a2b3150ebf1271208e9"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau0.5_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau0.5_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "c3be6979ff651b8c12eb60fea8a9b7ab3f6280ea3be64e35e838bcb9013e21b6"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau0.5_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau0.5_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "33b3ce899a22165295f10bcdeaebaab9a28aae3d6f41da7595b838374683d24e"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau0.5_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau0.5_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "f3b0b89927c0e9f98c24c5d004c4b07835b0094b6c86ff429f9040ab552689fa"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau10_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau10_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "2a92873836cf5a0c7d64afcd04b939fc09b033d8406121d80b49b28ae4480111"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau10_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau10_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "4f49701dcc9c80ed643b2a954f0c24e5bd834fdc5603b4b9a0651e8ae9a3c6cf"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau10_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau10_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "e45fbcfa85efffb5a0ae6e99663c857999164efb1e5cca7b87b57f727675c0bd"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau15_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau15_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "a628a85648392dfd593f7b74f06b6a5f4c16c1c02cb2cb379a5a0915f5c23c0e"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau15_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau15_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "6840f854c4626175558251afaf8e5bc5642a6af3e71fd04bee393995f8072e2d"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau15_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau15_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "99e336fcecdd7622814722a4e6e1652de20490e3056eaa6147003d64e1f02627"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau1_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau1_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "f845763130c33bf280ddf07e3ce7eb350bb42347da6f1d5258e506d102e18edb"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau1_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau1_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "b652388a26764184b9d28c75c219e9192353b867389dc7d0783b4fad3bde2e90"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau1_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau1_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "e4043e3b3ac6e862a1be5476a1ac74e4b3e5ad3cd6449e2226b664dbb5ebd1eb"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau20_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau20_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "5d2ce8224c58f77ab7255a88cc4c6758b30a90ce6e9fc0a06169aa8b7d7aecc6"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau20_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau20_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "e0091e632aa2cf5d9e7636b22f226f4aaf517d1d5c782890d79fb0ac48c320b3"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau20_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau20_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "17a6f0eeb5016a1cc6148d5d3c4dd25f4ab4d1ac6c3b6dc41e7ef8f33d6585b3"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau2_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau2_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "56ae138b73868e3fb9ba65087752585197e37a022642d9c2ee62959a14af648f"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau2_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau2_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "81a02b4864948f7f518e982a314d77ba95db55b3ecc3c2759e4556f9dbddff7e"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau2_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau2_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "b6d3b4b49a0242248b06b8bf2be3d0958c0b4b93e67c6beb3f1a6c038b32551b"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau4_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau4_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "96544189f620b7868b3c0c9cc52ee1331b2da0135bf2f89ba8f07ccd776cb4fa"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau4_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau4_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "2449814d9a83eeaab88711da1d560bd2dbfb0e93da42b7bf9d9801facccc0fe3"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau4_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau4_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "d13351357fbe060c5c7a2ff72f14cda8dba2d231583063a978b5b734edc88583"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau7.5_seed0/acc_resnet20_seed0.json",
+   "dst": "resnet20/analytic_moments/tau7.5_seed0/acc_resnet20_seed0.json",
+   "moves": true,
+   "sha256": "9db6f9cb38a8b0491d2ca1f660393eb88c4ee80b91c135bffa1669ee16ed4854"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau7.5_seed42/acc_resnet20_seed42.json",
+   "dst": "resnet20/analytic_moments/tau7.5_seed42/acc_resnet20_seed42.json",
+   "moves": true,
+   "sha256": "5211d9bca9a1e59ce79c01786bd39e4bacfab04a353f4bad2fcd04c424040688"
+  },
+  {
+   "src": "rung2_resnet20/k3_tau7.5_seed7/acc_resnet20_seed7.json",
+   "dst": "resnet20/analytic_moments/tau7.5_seed7/acc_resnet20_seed7.json",
+   "moves": true,
+   "sha256": "38ce1263197f26195cc8ef66a7705b4b13ade4a006c8d89a1ca64df1e23167c6"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau0.25.json",
+   "dst": "resnet20/plans/plan_tau0.25.json",
+   "moves": true,
+   "sha256": "9d483dd9da2ca4b35f7199a6aff567ffc48110d7b612f7921f940b2a1d4cdc48"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau0.5.json",
+   "dst": "resnet20/plans/plan_tau0.5.json",
+   "moves": true,
+   "sha256": "b23b769ededcc8c07668e766f798cf4418e2bd98e29e79660ef2d424cfa87d10"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau1.5.json",
+   "dst": "resnet20/plans/plan_tau1.5.json",
+   "moves": true,
+   "sha256": "9277821529d2d8be12aab8d35735cb84385c5a8b9c9eadb3b907415b69dbc647"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau1.json",
+   "dst": "resnet20/plans/plan_tau1.json",
+   "moves": true,
+   "sha256": "cf2ca81a36aa788b8c6d246241e869e55b09bfb2cc1ee1fc62945ea9c855c6a4"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau10.json",
+   "dst": "resnet20/plans/plan_tau10.json",
+   "moves": true,
+   "sha256": "9fc793133d92f60c0547885914640a6aae270c62866eba1a66a756384ebe9d35"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau15.json",
+   "dst": "resnet20/plans/plan_tau15.json",
+   "moves": true,
+   "sha256": "1ed522330577ea2f11692e8e72dd37c6435c35c2e272341c3ca1f5120f8c7f20"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau2.json",
+   "dst": "resnet20/plans/plan_tau2.json",
+   "moves": true,
+   "sha256": "59a2aabce235d0849fd64419cc388df3d2d1a8667cda95a18594ca393eefa0b1"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau20.json",
+   "dst": "resnet20/plans/plan_tau20.json",
+   "moves": true,
+   "sha256": "ca64da824f458bf2254ca3a24c87af1a5197f16526791111989c33663812dc2d"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau3.json",
+   "dst": "resnet20/plans/plan_tau3.json",
+   "moves": true,
+   "sha256": "f576848ab480d4469c61337d5fad894dccf301a1c136bb4cc9d1c4ed9dff75ec"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau4.json",
+   "dst": "resnet20/plans/plan_tau4.json",
+   "moves": true,
+   "sha256": "d6a1826a5f7a28b626707d21c55b229f8669783b48fdf279563f3d344f6acb7c"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau5.json",
+   "dst": "resnet20/plans/plan_tau5.json",
+   "moves": true,
+   "sha256": "f96959eb2f3a4db184effb4b203c870ec7dc6bc97fb2570e5941c510ec4c2ed9"
+  },
+  {
+   "src": "rung2_resnet20/plan_tau7.5.json",
+   "dst": "resnet20/plans/plan_tau7.5.json",
+   "moves": true,
+   "sha256": "7513329b5ce6dc7470faad09e7a6cb15566d7b21423dbe99431ced07f39ba542"
+  },
+  {
+   "src": "rung2_resnet20/tau_curve_manifest.json",
+   "dst": "resnet20/plans/tau_curve_manifest.json",
+   "moves": true,
+   "sha256": "9ada3d3ea664f5ce7198dff80de14f3d002279d12d33fb3f5a33d0ad509b82c6"
+  },
+  {
+   "src": "rung2_resnet20/uniform/cell.json",
+   "dst": "resnet20/uniform/cell.json",
+   "moves": true,
+   "sha256": "f47587ff517d63aa26b01a281ff58b49fa210344a02dacdcea99c9b1dc33fc5e"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_full_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform12_full_seed0.json",
+   "moves": true,
+   "sha256": "36ff7764b9c096e8e5a4c8e445d97dc3b8988f6d82c5903816f65abcfcba560e"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_full_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform12_full_seed42.json",
+   "moves": true,
+   "sha256": "e3d918c26b5994bc94001369fd9c3b5a9fc85cfa3367f2735bbe3ad66007c842"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_full_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform12_full_seed7.json",
+   "moves": true,
+   "sha256": "874578965cc7c152129e46096736bdb613ce915fe2f35b0c1dc4952e6890b070"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_full_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform12_full_var_seed0.json",
+   "moves": true,
+   "sha256": "56adb3241241a779bc2fd87638e13cad008c91e20e54da0a40cdd433b0be894e"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_full_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform12_full_var_seed42.json",
+   "moves": true,
+   "sha256": "72e20b76d5059a9ded936da8bea4cb3093625cf7b2ea034d1d2c8c405f7cd8ac"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_full_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform12_full_var_seed7.json",
+   "moves": true,
+   "sha256": "ccfac706c51dad8ca2cd2e9b5882fbbd3c76f59f6d263b6500679ef8bdc909cf"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_mean_shift_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform12_mean_shift_seed0.json",
+   "moves": true,
+   "sha256": "d13b5e561f9cdc6636b1929a22f2824f8bb4dcd3c6ddbedb06480411b09abc9e"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_mean_shift_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform12_mean_shift_seed42.json",
+   "moves": true,
+   "sha256": "edbac027f8c295dca33cda85c6193a88007af52d69d925da43eca71b9f3a3a26"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_mean_shift_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform12_mean_shift_seed7.json",
+   "moves": true,
+   "sha256": "fb93f3d633b9cf41bc310d3e7a73b7f643b445bf17c4ec75481c257281c09876"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_mean_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform12_mean_var_seed0.json",
+   "moves": true,
+   "sha256": "f926939b8d5cc6411fabae27b98748c035c057227a10459cac80d4cfc46b5142"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_mean_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform12_mean_var_seed42.json",
+   "moves": true,
+   "sha256": "0103b4155db66992d5c6bb7765928636170d23139a2c1c57394619be76340795"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_mean_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform12_mean_var_seed7.json",
+   "moves": true,
+   "sha256": "b12f5ecd63ab2a2c0f4a5cc8b69c54557ac5f81d7e069630475389d81771e7af"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_none_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform12_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_none_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform12_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform12_none_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform12_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_full_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform25_full_seed0.json",
+   "moves": true,
+   "sha256": "781ac91ba48afb112d85416c88c4834b251c6034aa7bf3ce0f2a337ce3b6f158"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_full_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform25_full_seed42.json",
+   "moves": true,
+   "sha256": "9d8d244daa673dedec31eddbe262dbe01a2bc07b061bcb1218de86666031f825"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_full_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform25_full_seed7.json",
+   "moves": true,
+   "sha256": "3b20e77ef6c8d92d0a7ecab88f5dd2dd731d17875191aa4b9e3a344d06c29e5a"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_full_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform25_full_var_seed0.json",
+   "moves": true,
+   "sha256": "94b8223959364606e4bffdebcd9c8890a0083924694017cbe3d20ebdcdcc5b55"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_full_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform25_full_var_seed42.json",
+   "moves": true,
+   "sha256": "3abfc8ca676b8957e1bc870521f9a58c942d57c369a2cc4b277fe097cc998526"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_full_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform25_full_var_seed7.json",
+   "moves": true,
+   "sha256": "bd3d8080648ac57e9302de94ef12573e95a9960fce6a599f466d081afd422d01"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_mean_shift_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform25_mean_shift_seed0.json",
+   "moves": true,
+   "sha256": "3a3242d526a4628e2e14e9a110d61a411665dcb57d79bb4df9f7c590091625f6"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_mean_shift_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform25_mean_shift_seed42.json",
+   "moves": true,
+   "sha256": "afdd3b33786b7da2d4f5a1680637f49d8b84bcf7041d622fb384ca38b8968914"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_mean_shift_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform25_mean_shift_seed7.json",
+   "moves": true,
+   "sha256": "d6019da2bf8804a01d91f03a374bce6fd93fe1d931b30a51b3675e247d300c5a"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_mean_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform25_mean_var_seed0.json",
+   "moves": true,
+   "sha256": "ef9a380b873324d1600f522a30e15806c312b5c6ad29482b65fac0f760990435"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_mean_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform25_mean_var_seed42.json",
+   "moves": true,
+   "sha256": "343c12d79926ff0d57695a67e2b95ef7c5de34ca8eca8d0c567934da3a2c7b59"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_mean_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform25_mean_var_seed7.json",
+   "moves": true,
+   "sha256": "950e810ff11b882c4b3b559ac20543eb26bfc0172afecd11d2b7834de356ac51"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_none_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform25_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_none_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform25_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform25_none_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform25_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_full_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform37_full_seed0.json",
+   "moves": true,
+   "sha256": "d47b736fbb82ee32d3d463c50e1f5a5d459acad532680ca2140b49dc53ffef22"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_full_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform37_full_seed42.json",
+   "moves": true,
+   "sha256": "7c8a3af3105e708576f8341e2d5904d99e2301606e38b73e4c4d6e9e9d00e72b"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_full_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform37_full_seed7.json",
+   "moves": true,
+   "sha256": "1e4c533232e3d6218f7f52c70d50de782a657c1fb78060263bd1f0a4fc4991fa"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_full_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform37_full_var_seed0.json",
+   "moves": true,
+   "sha256": "04955e8d382ff04ef67bbc995acb4d5d7f2c8e1c31dc874fc0af3e6f80dea418"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_full_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform37_full_var_seed42.json",
+   "moves": true,
+   "sha256": "999383e211692331f1fd7230334e1dc49d22c12009a0722da109fbc724c9eb45"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_full_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform37_full_var_seed7.json",
+   "moves": true,
+   "sha256": "9580b735f406b2454c51adf2baa49854a7aa56a1d6a147393612d5a762a70842"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_mean_shift_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform37_mean_shift_seed0.json",
+   "moves": true,
+   "sha256": "3f818f3d4a300a039263d99a286a5b1d299d8639fd39787696545f60a38ab5d4"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_mean_shift_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform37_mean_shift_seed42.json",
+   "moves": true,
+   "sha256": "4fd692f75e69dbce7af45e69a6f0403ecb377bd5b906aeadae2546d48dc6d867"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_mean_shift_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform37_mean_shift_seed7.json",
+   "moves": true,
+   "sha256": "bb2a1c197c18f6aa65e014d3541cf87a79b7bf3e21c20b3353f6905cd25ddc13"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_mean_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform37_mean_var_seed0.json",
+   "moves": true,
+   "sha256": "d6da10925a49f54db0a38c7f472b8af5acdbd906ad2e06acf398b214274dce43"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_mean_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform37_mean_var_seed42.json",
+   "moves": true,
+   "sha256": "e755008e9f6a66c8919d0d500e81beb757ea1864a2906c48eb658c1b5307dcf5"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_mean_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform37_mean_var_seed7.json",
+   "moves": true,
+   "sha256": "98582b7381af7717a88987da9bf098607edbf422320698bb0fabcf0b940cf39e"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_none_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform37_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_none_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform37_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform37_none_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform37_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_full_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform50_full_seed0.json",
+   "moves": true,
+   "sha256": "a09a43cb39c8b8fc2f9baebd4450253c6e92e71be2880150dd46ab6ad2188b28"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_full_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform50_full_seed42.json",
+   "moves": true,
+   "sha256": "c464d08a8c8dd8b4f62812c592f7e901a1c6d25bebe2bba50aa779e16da39998"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_full_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform50_full_seed7.json",
+   "moves": true,
+   "sha256": "0ed6e12ad7a141a843575f14d5a44b95749b7cea05bed6b262612cf2070010ae"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_full_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform50_full_var_seed0.json",
+   "moves": true,
+   "sha256": "f63acbae3d44367263346775a3e8b97821a94b93f2d8055078823074b9cf3f2c"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_full_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform50_full_var_seed42.json",
+   "moves": true,
+   "sha256": "e9dd48e9c11d60ab41801d7ff895904168d8a3a8b76b307f10df7518f304dcb2"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_full_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform50_full_var_seed7.json",
+   "moves": true,
+   "sha256": "3d51537d12ee25f43025e895adc7a05673a4d96db046728eb8274bef7a3981cc"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_mean_shift_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform50_mean_shift_seed0.json",
+   "moves": true,
+   "sha256": "ee9d90bb1e44e8a9f6e08f277b129e9ce88854b19e1dfbde0905bb9b4722cb67"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_mean_shift_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform50_mean_shift_seed42.json",
+   "moves": true,
+   "sha256": "98145fa1e3c2abc65ff4c9f03d0ba4516c4b721320ab29cffcc717886b4e38ab"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_mean_shift_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform50_mean_shift_seed7.json",
+   "moves": true,
+   "sha256": "eedaa4cb8331b6b4aa2a54980711e9370123c1b1c6414581b777475613284226"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_mean_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform50_mean_var_seed0.json",
+   "moves": true,
+   "sha256": "572ff3406b89fe0606dc102afa3839abc3c00eb7b2c3739c1b1a68638acfbfb4"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_mean_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform50_mean_var_seed42.json",
+   "moves": true,
+   "sha256": "6066cb297f88e2fb30002e46e6ea17eb9eba677dc147c8791e3829243812bda7"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_mean_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform50_mean_var_seed7.json",
+   "moves": true,
+   "sha256": "21298ed7753529e1d6df030ae7a05f3e726347a2bccc87d869d8d66a24aa4b72"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_none_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform50_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_none_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform50_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform50_none_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform50_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_full_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform62_full_seed0.json",
+   "moves": true,
+   "sha256": "b27420cf3f8c3bd7e8217465dc2eb20d14432bd74776389e7aa9d9f6835a433d"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_full_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform62_full_seed42.json",
+   "moves": true,
+   "sha256": "45e45639fe65c3e97bbab562c80ff382d58647d3097e1a6f199ecfd4a67e3ac3"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_full_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform62_full_seed7.json",
+   "moves": true,
+   "sha256": "6838627f9d3d48d43340266230cd10e8a7393187cbba40f8fd9cc109d42572d9"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_full_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform62_full_var_seed0.json",
+   "moves": true,
+   "sha256": "07392c9b29003f5b11b1a1f4ad1925d8b3804f8b03e53b4446b884340e910f75"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_full_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform62_full_var_seed42.json",
+   "moves": true,
+   "sha256": "997c725bcdd5ed1d184095d207739814a243e126487d7add24b2d75379a9752b"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_full_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform62_full_var_seed7.json",
+   "moves": true,
+   "sha256": "8a67fb15628a192c70bf13e7cf2cf940ea8d9385d9084c2428d2b3791bc87fdc"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_mean_shift_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform62_mean_shift_seed0.json",
+   "moves": true,
+   "sha256": "29309b6def512c0884c31c93830dd39bbab3a0deb0b44449fd5e7392821fee5f"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_mean_shift_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform62_mean_shift_seed42.json",
+   "moves": true,
+   "sha256": "d3908d9fdacb2f22078d62b756974123f9b43d9c4bd1cd9740925e828a6fc2bf"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_mean_shift_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform62_mean_shift_seed7.json",
+   "moves": true,
+   "sha256": "4731096d1678d9aceafd8d2bcc01d49be87d95eb90aa079e2ebfff0277ed0085"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_mean_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform62_mean_var_seed0.json",
+   "moves": true,
+   "sha256": "a31516421dcd8e67cd89a17f41873ed264e8d14b91b73b281f90624ecbcdbb3f"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_mean_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform62_mean_var_seed42.json",
+   "moves": true,
+   "sha256": "0c5d731f81740a9289ada72e8fd419355900268396c153392ab28b356f9d07cf"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_mean_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform62_mean_var_seed7.json",
+   "moves": true,
+   "sha256": "dfd9cad4687211b830a08afd3fc35aea25f9cc013623b3c7d2416a9df854a5d8"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_none_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform62_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_none_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform62_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform62_none_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform62_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_full_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform75_full_seed0.json",
+   "moves": true,
+   "sha256": "8cfd8d8b4b19cb440386c9b05faa52e8ae2c307466d4096c2c2dcd719468412f"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_full_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform75_full_seed42.json",
+   "moves": true,
+   "sha256": "51d0c3c137adaf60dc15ecc8f488d9576804df3fa1a5291bef5c9da65f829640"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_full_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform75_full_seed7.json",
+   "moves": true,
+   "sha256": "fda1d904d06f22a9d11c2a6549be40841dbec5251e17937abdc0124c63cf580c"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_full_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform75_full_var_seed0.json",
+   "moves": true,
+   "sha256": "ed8c45568e3ac21461119e08e42646e6b522ba4bed44262d00c008587f512bef"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_full_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform75_full_var_seed42.json",
+   "moves": true,
+   "sha256": "96949ca61f29444174e0ba637df5767754f8e8585c6d696d71e7a32e6ebb26f3"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_full_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform75_full_var_seed7.json",
+   "moves": true,
+   "sha256": "3c9623673fdb0efb266900d4ab18624f8cb43f841397831fb7b1613ccd644b2f"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_mean_shift_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform75_mean_shift_seed0.json",
+   "moves": true,
+   "sha256": "196574bc8770b550b56418fc18a4fb04a25c1eee86336aff7a918cfb02c88be7"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_mean_shift_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform75_mean_shift_seed42.json",
+   "moves": true,
+   "sha256": "0863a7c2e98208729ddc76e4cb4eed4dcd633621ca2ca198d9b43a521bd54c40"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_mean_shift_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform75_mean_shift_seed7.json",
+   "moves": true,
+   "sha256": "e1372e7c3b797f820a2a2fe3808109ae690d4aac34aae8c913d5231189d7028e"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_mean_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform75_mean_var_seed0.json",
+   "moves": true,
+   "sha256": "ef2e254d71c99cbfffb263af42e0e2b2780a557adb3944a90f88f495fa5469e4"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_mean_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform75_mean_var_seed42.json",
+   "moves": true,
+   "sha256": "45636f0eb68674baa56623fceeaa6233d0ba6c9be309cd2912632399fdeda9ad"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_mean_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform75_mean_var_seed7.json",
+   "moves": true,
+   "sha256": "65fc7c98984b31e3e7aac9ec221f0817295e6eb7352daacf858b7d39ad199824"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_none_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform75_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_none_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform75_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform75_none_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform75_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_full_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform87_full_seed0.json",
+   "moves": true,
+   "sha256": "14214149cf1a6b0c413c3cba5087c56147655d0d2d5ffe6ff42e22e7730c108f"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_full_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform87_full_seed42.json",
+   "moves": true,
+   "sha256": "3b2026132de25b24de0bfbc926d41ba750d1951ecd6922d089696fa0d9bee7fa"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_full_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform87_full_seed7.json",
+   "moves": true,
+   "sha256": "1a305b3951feceb662ebd69c836357993aed839b4c4f060fb492e890f5f9d922"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_full_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform87_full_var_seed0.json",
+   "moves": true,
+   "sha256": "64a6a4863018fcecf10aa81fe0286a67879d80373d4a147ce1580ecdbc2c5769"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_full_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform87_full_var_seed42.json",
+   "moves": true,
+   "sha256": "ba3159e2395cb031629bca99b943f61aafde8ac6506eb4b02ea231b3d76e576a"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_full_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform87_full_var_seed7.json",
+   "moves": true,
+   "sha256": "4a1f95d38f46cb2e6ed3bab66eba9ac2d04bb2eb9b5367141d4fe71411bf8e52"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_mean_shift_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform87_mean_shift_seed0.json",
+   "moves": true,
+   "sha256": "17a359e6af6c7439e79d388cb6fcc7390002a2e11794de8f2527743e0eb2afcc"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_mean_shift_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform87_mean_shift_seed42.json",
+   "moves": true,
+   "sha256": "484a6675735ea8305c3d9d0deb8d793d5f4d64e9f84184ce8ec976f11066bb69"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_mean_shift_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform87_mean_shift_seed7.json",
+   "moves": true,
+   "sha256": "13f55644393bb04a73486df40fc9f99d63259c5433cc5355e873cd6e304ab23b"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_mean_var_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform87_mean_var_seed0.json",
+   "moves": true,
+   "sha256": "4222138f395de60a76c11a7525af38e7cd55adfa469d836e8fcb41e2260cb9e1"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_mean_var_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform87_mean_var_seed42.json",
+   "moves": true,
+   "sha256": "b085f78f464896110f412e820b3d9a21b62de38a13f83005066770e70dccd6d4"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_mean_var_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform87_mean_var_seed7.json",
+   "moves": true,
+   "sha256": "0f1ff45046142f0807b79b4bfde760fd8775e5ac9cf15d884e880c5a9b22b626"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_none_seed0.json",
+   "dst": "resnet20/uniform/consumers_uniform87_none_seed0.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_none_seed42.json",
+   "dst": "resnet20/uniform/consumers_uniform87_none_seed42.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/consumers_uniform87_none_seed7.json",
+   "dst": "resnet20/uniform/consumers_uniform87_none_seed7.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung2_resnet20/uniform/ladder_resnet20.csv",
+   "dst": "resnet20/uniform/ladder_resnet20.csv",
+   "moves": true,
+   "sha256": "377cb59802301755021a19ae64517a6f2c1441928b20a8f65d125c8bb5c09f95"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.2/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.2/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.2/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.2/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "df571d888e648f82cfcaba84da38464c78d07ebc45b2214fe5acfd4dbb2a0850"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.2/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.2/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "a2f6f6987c9c1515a70986297cb5dd3ad482cf1e5dc0c4fb88005dc5f17fddb1"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.2/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.2/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.2/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.2/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "a217fc70be909900fc6ecf58aee9a2dd77183d746d8d79175cc25211ab32f956"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.3/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.3/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.3/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.3/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "7c53e9cce7816f64f009d39a8f333853f1764398929f7cc53af81262f7147d72"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.3/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.3/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "f6b6a73481464df251643b31e4370a9a1c01c060ee7f06134489f3691433a106"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.3/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.3/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.3/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.3/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "8bed3650ed60a512acdfa4c5d049a8200e42433f266fd87ce8f3f4b86e933fe5"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.75/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.75/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.75/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.75/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "c4693f33af8410759a99e36cd439b91b39aa72da56b3f3327db006bd3a3edb96"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.75/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.75/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "74067d7ad8189ed67ded168e214645dc6f6f5942f675e8a86a811f487e15b2db"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.75/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.75/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_0.75/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_0.75/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "6774c475556b0c68e018c3682dcb739a53dfd275c5342ddc7b1a61b09ec888b7"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.0/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.0/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.0/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "521476655c9202e0f63897fa47d9100353aa6a5bebaf2b340e4f5a8ebfd0467f"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.0/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "c7b438d1c66a1ea60845b4c09a11eb236127ff0251cf875f10132203c343889c"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.0/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.0/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.0/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "415dc032abc19827abfd6d22b4f81b1a587a2191473e797f73ec656e626ed296"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.5/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.5/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.5/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "cd7d1b8890b31c47797632599886e352ba52db70212daa488476b33ac68e4b6c"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.5/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "e8fc6bc332d8a0e9ecac52ff9ba6504b68d87357fb2d7f6d2081d67b91b896ce"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.5/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_1.5/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_1.5/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "8ae0659a29b3f89c772a298c7e32758da6c5ea7dd888057569756ae20c853890"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_10.0/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_10.0/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_10.0/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_10.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "0727f08a29683d61f14208dd0b166212a2123d1d48b245df9de0e8c0319b1c05"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_10.0/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_10.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "2fef7bad56c6738564839ec93bf8adbcc1108fa72b407922210bba6cd6f2694b"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_10.0/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_10.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_10.0/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_10.0/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "87556e4d03d9b2e67e47b65a78f17e26319f982a6aa1b57fe322a5eb8d159b65"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_15.0/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_15.0/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_15.0/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_15.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "9f96deca3919f6942ab9597f3cacedc26514bf3d2003643bbd1847d5d045daa7"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_15.0/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_15.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "4b26212ca308a0c5d2649727ce6ac5e27cd9aed22a4184344b50712c45f461a4"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_15.0/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_15.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_15.0/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_15.0/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "e17c9160fe42711b961f0d8cbf4a64f0e6cceda5ec9beecdfeabbb9bde7bcbdd"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_2.0/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_2.0/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_2.0/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_2.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "4feaaa918ec24d1ec7576681498da580622609d2abd8cf76a0489ef959bf3e3f"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_2.0/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_2.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "1daa02f4bb41552f181824ff0a575fefe46bed9a9882989635aceb78027cba93"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_2.0/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_2.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_2.0/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_2.0/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "1653b01a68fdc89a3888d84666b7be63ba7dfac710bcbc8170505306734cf094"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_3.0/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_3.0/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_3.0/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_3.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "5d3dd6d731d5909fcb4aebe749fdde9cebc4c1d42fbef6f676a52acb23b2a15e"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_3.0/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_3.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "196443db27df8088f4431b5352637f325cb9f0ef8461d20a32ca5568c9926614"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_3.0/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_3.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_3.0/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_3.0/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "0bc6244033d6dd4d8158d7a231aa0feb1f265072ecae5724d11ce7c900e2be58"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_5.0/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_5.0/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_5.0/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_5.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "d586a7ca9403443fc132e1feb27bce29fe3c96fc2e90a7d455085026b8a10024"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_5.0/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_5.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "a2e9dac3a3a786c5d572fce3baa73a1dc561adaf6c9c15ca6cb565ffbe8ad4ff"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_5.0/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_5.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_5.0/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_5.0/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "04b8d786a661f3b8843e92288fc01d771e5992c6b4f9dbba4a53833affdbb1af"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_7.5/cell.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_7.5/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_7.5/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_7.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "8ed7a5c6375a475ff634a18054dd6647d6f00dabb96006e7443e0d2d30f3e582"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_7.5/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_7.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "31eddd2c6cf5483bfb6f4f6fe062efdb0429e185d20e74c2125d643e7084654e"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_7.5/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/allocated/budget_7.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/budget_7.5/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/allocated/budget_7.5/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "f39cdc16ca616ce594f99b8d38feb3715ea3d7a3052b7cf5353228d3fa8a906f"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/candidates.json",
+   "dst": "yolo_nas_pose_n/plans/candidates.json",
+   "moves": true,
+   "sha256": "b8c2bc25054becc38aa840a8379b2e9461d4c6751833d4854bcba32a8a343a27"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3_tau1/acc_yolo_nas_pose_n_seed0.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/tau1/acc_yolo_nas_pose_n_seed0.json",
+   "moves": true,
+   "sha256": "5d83a53729e86ed4754bcfb7662e3538f4f0c64c24fbfc997092ae6d3d85a1b2"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3_tau10/acc_yolo_nas_pose_n_seed0.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/tau10/acc_yolo_nas_pose_n_seed0.json",
+   "moves": true,
+   "sha256": "2130c9e8aa2df9aa79a242602de3dcf412dd754eaa5b8ea639abe3e2d3787a72"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3_tau20/acc_yolo_nas_pose_n_seed0.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/tau20/acc_yolo_nas_pose_n_seed0.json",
+   "moves": true,
+   "sha256": "499abdfc8805499d20996fc7d6a79616a31599dde3c5646755443d956e4e1a9c"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3_tau5/acc_yolo_nas_pose_n_seed0.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/tau5/acc_yolo_nas_pose_n_seed0.json",
+   "moves": true,
+   "sha256": "c7cb8a93fa28620312e74e49e623af04757792858139b1e99a94e5a36a4f33dc"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau1/cell.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau1/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau1/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau1/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "5817b0e38ca82bd0319627a99f2d8d406f2dbb0bdda76ff9a072d4840b877799"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau1/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau1/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "130a4954d6f78475d8d822750ef0d991cb781bb23053e092b683b27eef6fa408"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau1/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau1/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau1/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau1/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "9303a0c2f3fe3bed7fefc9f97cb900950f7face2e2864211f4370b879aa17105"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau10/cell.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau10/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau10/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau10/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "9e3f6a55b30fc03dce03dfa26d4761b67d004d9deb18d44af93e11e3fa02bee9"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau10/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau10/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "093cf97e2b4195057d6256fa218f6e5810ba0f37f2ca8a8685d6170c4e23b61e"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau10/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau10/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau10/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau10/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "f5305c217753515d42d06181d7042abe165c1d1112dae830a535089a7e488edc"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau20/cell.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau20/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau20/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau20/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "f878cb035a24066110b43986368d730884e90faa66bcfbef63977567ba13aada"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau20/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau20/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "d37ef10ffa21b676c22eb307d2dcb7e1085d31bbc3f916262e50e0b5fae9db8c"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau20/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau20/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau20/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau20/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "9dd5f66147ba3245b9822d980cd265e5620ccb4684bf56ac05226a3af3c09b2f"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau5/cell.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau5/cell.json",
+   "moves": true,
+   "sha256": "90d400941d1f054655217a4b50c8d8c5e696a520707124820aba49255eca4b67"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau5/consumers_allocated_full.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "b371c725c8314e420152fe1d687ff3eea29ecea5b5f23552f84b1603240467f5"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau5/consumers_allocated_full_var.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "9d87c945618a970b55125f7faef2bf75d9e7a727adaf386a552eac6677119db3"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau5/consumers_allocated_none.json",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/k3gate_tau5/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/analytic_moments/gate_tau5/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "52eb1282708e8430c1031b83abe4cd8012b80db12e6de5a0f37d726444c763f1"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_ladderprobe.json",
+   "dst": "yolo_nas_pose_n/plans/plan_ladderprobe.json",
+   "moves": true,
+   "sha256": "7457df671df2beaf5bb94a4b9b4a7480101d40c81af35fa308fd84b9cec11953"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau0.25.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau0.25.json",
+   "moves": true,
+   "sha256": "9d63c53d79a7ed361c82aff5c99badcb7e03d7e5176fdae2ce95d5a35c43c9c3"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau0.5.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau0.5.json",
+   "moves": true,
+   "sha256": "4966aec7ebad51a4f9ffd892b1b6b0f0cf21578ba81625f44c0def4b79f4de52"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau1.5.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau1.5.json",
+   "moves": true,
+   "sha256": "2634c23c89b51cf4785befa48be186f077333f452b999693d633fcf5f0394cfb"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau1.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau1.json",
+   "moves": true,
+   "sha256": "784db547faf1f6fe5371b3151376f8f79b994201fa855e400775d4009ec5053f"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau10.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau10.json",
+   "moves": true,
+   "sha256": "9d0f36a7e805731c370ff42437ecf982a19cd91e663bf60b977130914a1578b4"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau10_clean.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau10_clean.json",
+   "moves": true,
+   "sha256": "1d7fbc2df4e7fbb1fb9c740de2ca2c99f085665c927e56205fa996cd7183f5ff"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau15.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau15.json",
+   "moves": true,
+   "sha256": "62bb5cb4063637eff879f9b3c021d6c4348de583621de0529f6bfe50001aa538"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau1_clean.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau1_clean.json",
+   "moves": true,
+   "sha256": "37c126ae0705c6c9768eff57977c43eb447f54f95cdab733bd9d68a80215b756"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau2.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau2.json",
+   "moves": true,
+   "sha256": "256e476cc68926f8e99bf50532d63f3daf360a4ff612142fdb0dbbd597ecee27"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau20.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau20.json",
+   "moves": true,
+   "sha256": "7457df671df2beaf5bb94a4b9b4a7480101d40c81af35fa308fd84b9cec11953"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau20_clean.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau20_clean.json",
+   "moves": true,
+   "sha256": "f8c75c8d39d23cd7ee89ce603fe4824d51a42180e9c89cb662fd30b6a7def512"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau3.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau3.json",
+   "moves": true,
+   "sha256": "a88b78ba19616e46e4284d888d9c92a5610911682e27502950de976ce945d3ec"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau4.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau4.json",
+   "moves": true,
+   "sha256": "42e9075b6140462a7118dc02d2ba6db19897a4a34bdd5e3b795545589efa2b70"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau5.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau5.json",
+   "moves": true,
+   "sha256": "eae63ae6036ab599c777808a6ba1b14fc899378d1bda5a38c95d730b87505a74"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau5_clean.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau5_clean.json",
+   "moves": true,
+   "sha256": "83284da3ed4f6d89f6da621ea81732d1ce6594c5db8d157d88afea6a14f66893"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/plan_tau7.5.json",
+   "dst": "yolo_nas_pose_n/plans/plan_tau7.5.json",
+   "moves": true,
+   "sha256": "3aae1614867ce075155a698410ddf0c14c074d7464f3926915b1e436f185ff06"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/tau_curve_manifest.json",
+   "dst": "yolo_nas_pose_n/plans/tau_curve_manifest.json",
+   "moves": true,
+   "sha256": "67599eb9c7b196b40744bc181bf05e4449922caf5f0a0af3a83cb2beea29f888"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/cell.json",
+   "dst": "yolo_nas_pose_n/uniform/cell.json",
+   "moves": true,
+   "sha256": "79bac52eb67f0818dbe4beb125ac554ae08bfa30a733c897193c6f667d37dd4a"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform12_full.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform12_full.json",
+   "moves": true,
+   "sha256": "d75cb2c66c84fb1a4bce6777ac40b29227a48bbee3f97ea28beed1df6d1cda5b"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform12_full_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform12_full_var.json",
+   "moves": true,
+   "sha256": "47fd0473eefa973aaae9570d11a1c674672d9bdeb7833f9439036f7fa1261000"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform12_mean_shift.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform12_mean_shift.json",
+   "moves": true,
+   "sha256": "93f995e4ac08df7b3b08a81e2ee481dc15f973a9abf65837a01128ba19e78b9e"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform12_mean_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform12_mean_var.json",
+   "moves": true,
+   "sha256": "7f0c54cb7a1743a71ac596d5690dd31c67f015ae293d2685039e4bd877ba9058"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform12_none.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform12_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform25_full.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform25_full.json",
+   "moves": true,
+   "sha256": "08393a7112efd3829971f5c593626340945f19b3ef8303848c81b6a3f81600b3"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform25_full_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform25_full_var.json",
+   "moves": true,
+   "sha256": "1cb297ed827da70a9871698b2e234b0e5f15f9f62c535ce69386236151382bf9"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform25_mean_shift.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform25_mean_shift.json",
+   "moves": true,
+   "sha256": "d0ed62b1ec4e477899997e3dca6abd58ccbadb63f27e1dcc80c03e2a086ea33d"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform25_mean_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform25_mean_var.json",
+   "moves": true,
+   "sha256": "e249cfedf6f546e399dce84edca59aaf2c387755aa4acaff49e8272575016442"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform25_none.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform25_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform37_full.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform37_full.json",
+   "moves": true,
+   "sha256": "63a754ee3da1615030a260b781fb14169e5235cab767729161bc8fc028815083"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform37_full_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform37_full_var.json",
+   "moves": true,
+   "sha256": "a53fac776703330f2ccc03c7fb819defa601814b2e47a78a6291677e68ec8129"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform37_mean_shift.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform37_mean_shift.json",
+   "moves": true,
+   "sha256": "7c6b6f76b46774ea89768b5ab0500de664b34564255c78f943697ce7c68d09de"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform37_mean_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform37_mean_var.json",
+   "moves": true,
+   "sha256": "ffbc315ab5bfd9fbb36ef32131f99464c50d8a7b5dd067de601bdb53d744175b"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform37_none.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform37_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform50_full.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform50_full.json",
+   "moves": true,
+   "sha256": "016513f6b292966489bdea9db280e6c4e9e34a0b12573d1c9dd98fde8608a9a9"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform50_full_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform50_full_var.json",
+   "moves": true,
+   "sha256": "645991492c7e7fe8a9fbffd61428b2371d57ee8eebd7e12c800a6e6440615364"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform50_mean_shift.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform50_mean_shift.json",
+   "moves": true,
+   "sha256": "2dc9a136e1136b34428c7d23817e9026766d457e1ee16bdd4a05460fe8454cd3"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform50_mean_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform50_mean_var.json",
+   "moves": true,
+   "sha256": "6e4a62a2fd5bfc918ca94cd3a9fd04b2314ab8494ec1b519d7d0490e7f121056"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform50_none.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform50_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform62_full.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform62_full.json",
+   "moves": true,
+   "sha256": "59a997ba99485f8b257da57042c7d8631caabeb8baa9d9b3c27a79ddbedb957b"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform62_full_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform62_full_var.json",
+   "moves": true,
+   "sha256": "8ebf93d412bcd6b672209fb860558317e35c93153572fe6aa14b3fb9bb8caaed"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform62_mean_shift.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform62_mean_shift.json",
+   "moves": true,
+   "sha256": "3be3756e7791b37f2e037388a66beaf3fbcb6c7680cd99d6246228e68ebee2f1"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform62_mean_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform62_mean_var.json",
+   "moves": true,
+   "sha256": "af9f0ac24492336a85cac3b0d9bf0140a0fc3ca037681625124e815668115c74"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform62_none.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform62_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform75_full.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform75_full.json",
+   "moves": true,
+   "sha256": "57af99b85b4fbe55ee92612cdf3cafa70ffb4aef26a7ed7b0bfba3afa4f83f81"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform75_full_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform75_full_var.json",
+   "moves": true,
+   "sha256": "8196e3c1b7af5baadc3c03ad336eb903df36faf84491bbc017db26a7272cc6a9"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform75_mean_shift.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform75_mean_shift.json",
+   "moves": true,
+   "sha256": "9302879b70fd28b845e5b57f9b4f83d5c41e4bfb2b9db84c2307be5291258972"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform75_mean_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform75_mean_var.json",
+   "moves": true,
+   "sha256": "9a33860f116a01162fd9f64de04ab89fba82ee67eb06386c4cf24a6178284544"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform75_none.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform75_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform87_full.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform87_full.json",
+   "moves": true,
+   "sha256": "d4e7752155844ef736f719720841ed6755b30e21adf1ddb16f1be71b745b819b"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform87_full_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform87_full_var.json",
+   "moves": true,
+   "sha256": "507d1d31eaf7f665714e34c3ba55a286630e675c372df126a46bf49943cb8373"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform87_mean_shift.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform87_mean_shift.json",
+   "moves": true,
+   "sha256": "d9198a314bc35fcf87e8e8de923986d8cf9db7a0e9906cf331d0155b9b0386cc"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform87_mean_var.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform87_mean_var.json",
+   "moves": true,
+   "sha256": "590ce8b793a4db8c42118efa4ef22eb28e873355daa86a3dc37dd9516a120866"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/consumers_uniform87_none.json",
+   "dst": "yolo_nas_pose_n/uniform/consumers_uniform87_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung3_yolo_nas_pose/uniform/ladder_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/uniform/ladder_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "28c1b0a7e7d29a356115e5edae7bd4c0368e372079b6bee149f1be1f8973de38"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.15/cell.json",
+   "dst": "rfdetr_large/allocated/budget_0.15/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.15/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_0.15/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "94fc5fdfdd4cad769d86c1f00d25d59c367a7f682d8fa7273a7aabf00b42fdbf"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.15/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_0.15/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "d334c1657e356bff9ae956e52b4078c601b10a40c2fbbc8235d7e7f8408b276c"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.15/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_0.15/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.15/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_0.15/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "15e1ef1e20e6759974053a9f2dc4a4c3309aeccc3083fb6a63eead7278aa3a92"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.5/cell.json",
+   "dst": "rfdetr_large/allocated/budget_0.5/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.5/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_0.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "9eaef9a672650dece007f1c0ab8a646afd1176464a9965e83d8cf449599a30a2"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.5/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_0.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "8cbd15bfe4a27f33845d143ba677b4b667f4db226cf80452aa9adf819407b730"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.5/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_0.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_0.5/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_0.5/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "7d7e7521fec9a8272f7d77375ad9557efd0587863fb1a9fe6bd7e235cc6cdf2c"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.0/cell.json",
+   "dst": "rfdetr_large/allocated/budget_1.0/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.0/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_1.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "8a38f2a2e86b9818f4aaec532637977ad05670c01879205cf5148858851353e1"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.0/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_1.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "64ecfbfd39b3a4514fe3a927ba50caa1a7e49c630dda735d34df3fd61a836958"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.0/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_1.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.0/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_1.0/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "9dd979db4e608f16a4dd4c7504f7c9704ee128570b632a5c449dcc63371ecc55"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.5/cell.json",
+   "dst": "rfdetr_large/allocated/budget_1.5/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.5/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_1.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "42a7429310d2becc201e4286005712f412ae1eebab6750b829b90cd064f912d1"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.5/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_1.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "fe7d9dc0d737748851cfcbfef5783ac36ac4de114f07a092e5947a0167eb88c1"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.5/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_1.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_1.5/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_1.5/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "75a35cdf254e720fdf9f85cffa16a8497ce7298def6c511299a0fe3607e78014"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_2.0/cell.json",
+   "dst": "rfdetr_large/allocated/budget_2.0/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_2.0/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_2.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "a57763e8b48cf01591886d138cd759f52993193bec5790eefffc7cb0ac76330d"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_2.0/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_2.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "2c1a839b518ca5cf49459530ce4eefdf81bcf9ebe9de57eab0f1141be26f3f72"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_2.0/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_2.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_2.0/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_2.0/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "4d1584ecc1b12c829bf19f7814c8a9b00af99da6b74c9ace1024d29e55d67c39"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_3.0/cell.json",
+   "dst": "rfdetr_large/allocated/budget_3.0/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_3.0/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_3.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "e6cf63be6554b0282810ff46ea565567ffcfd82e0a749e33cc19fd99cc8f2b04"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_3.0/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_3.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "175288a4cd236b099a6cb1f386642ce7a6a0e946fc8ff41c2e7c4d501a2ee068"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_3.0/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_3.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_3.0/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_3.0/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "f8cce3b42d94d099312d7f8ac4c1e01380584130dd65e276123bd3df42e513ee"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_5.0/cell.json",
+   "dst": "rfdetr_large/allocated/budget_5.0/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_5.0/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_5.0/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "04278b25e78bc5d3c5620af0f9881c9ab583942a763a61a0ee065274f07a6c40"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_5.0/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_5.0/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "495dae92fde87021e19789642efcffd3413c5db9a8516017918f88048d53eeae"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_5.0/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_5.0/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_5.0/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_5.0/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "b456fb68d2a7bf1c2af1799c65a660fbd1d8d8418b23c181508df286684753b7"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_7.5/cell.json",
+   "dst": "rfdetr_large/allocated/budget_7.5/cell.json",
+   "moves": true,
+   "sha256": "29e6c0424e5d045e4148f649542aa72dbab058a1762151eb51e6ce0f2aa20251"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_7.5/consumers_allocated_full.json",
+   "dst": "rfdetr_large/allocated/budget_7.5/consumers_allocated_full.json",
+   "moves": true,
+   "sha256": "39c59e78137c81aa1c04ad038eec7f273200cdeb1b9b97bef917ada752727c9f"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_7.5/consumers_allocated_full_var.json",
+   "dst": "rfdetr_large/allocated/budget_7.5/consumers_allocated_full_var.json",
+   "moves": true,
+   "sha256": "f19b8431cd50b44c1228a9b14337b3de4e6336b2917d17363f4a6d8193330a66"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_7.5/consumers_allocated_none.json",
+   "dst": "rfdetr_large/allocated/budget_7.5/consumers_allocated_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/budget_7.5/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/allocated/budget_7.5/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "03137f20bff182427d7be708c7b85b5daf4404ed6003fded580b60c187aa49a6"
+  },
+  {
+   "src": "rung4_rfdetr_large/candidates.json",
+   "dst": "rfdetr_large/plans/candidates.json",
+   "moves": true,
+   "sha256": "ba49bed1725d4d808e99dcd7adb173974ac3c867c19460f5abeee90a1ebffec4"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_ladderprobe.json",
+   "dst": "rfdetr_large/plans/plan_ladderprobe.json",
+   "moves": true,
+   "sha256": "dc0539ca944a4d2a584bebc379b2fd0e95e6005fed7dc4fcfa03c23a5b84402a"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau1.5.json",
+   "dst": "rfdetr_large/plans/plan_tau1.5.json",
+   "moves": true,
+   "sha256": "de5269aa3a6463e37f0ed80610566dcbd548f4b1aaefd73f0e0fd0dbc17f4b05"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau1.json",
+   "dst": "rfdetr_large/plans/plan_tau1.json",
+   "moves": true,
+   "sha256": "102f18aaee28bac8a95a4be6f8338fe16a9a6925c8975bc90a8ca8a4684b735b"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau10.json",
+   "dst": "rfdetr_large/plans/plan_tau10.json",
+   "moves": true,
+   "sha256": "24e6be09396e369dd42b5c478c8967f10703ea9f7301bccdd626b3f40a944b76"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau15.json",
+   "dst": "rfdetr_large/plans/plan_tau15.json",
+   "moves": true,
+   "sha256": "ea92ac5f672355f1a4147fdf6c6e8c8a39e3ee1750efcb7fcf6cc625f2c21aa2"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau2.json",
+   "dst": "rfdetr_large/plans/plan_tau2.json",
+   "moves": true,
+   "sha256": "40ad3edbdd2872785f69e5bb3e7f1c46b405aabad007495bee708f5a25b57b6a"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau20.json",
+   "dst": "rfdetr_large/plans/plan_tau20.json",
+   "moves": true,
+   "sha256": "dc0539ca944a4d2a584bebc379b2fd0e95e6005fed7dc4fcfa03c23a5b84402a"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau3.json",
+   "dst": "rfdetr_large/plans/plan_tau3.json",
+   "moves": true,
+   "sha256": "c677946b6eff1e1360233935085b1af47b40701c527aeb1ca1b0db3a0bbc752f"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau4.json",
+   "dst": "rfdetr_large/plans/plan_tau4.json",
+   "moves": true,
+   "sha256": "e53d095071f8f27c060388e1d58eacc5858a2952aa73db854d9c19065ada17ee"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau5.json",
+   "dst": "rfdetr_large/plans/plan_tau5.json",
+   "moves": true,
+   "sha256": "ab1562eaf976444442f2c29c80738de35505e1faedc72651a72a6dfa37a7537c"
+  },
+  {
+   "src": "rung4_rfdetr_large/plan_tau7.5.json",
+   "dst": "rfdetr_large/plans/plan_tau7.5.json",
+   "moves": true,
+   "sha256": "e3d9d9d080f0023ea04101032ed1441bea6eb01b280eb9d6e4c1c0aaa55ddeb4"
+  },
+  {
+   "src": "rung4_rfdetr_large/tau_curve_manifest.json",
+   "dst": "rfdetr_large/plans/tau_curve_manifest.json",
+   "moves": true,
+   "sha256": "517a1822407e39f8641989e264a109ce05f65e64fe363cd78dd09df6dae9a5c1"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/cell.json",
+   "dst": "rfdetr_large/uniform/cell.json",
+   "moves": true,
+   "sha256": "0efc9928bc0ee84a50c619c84833bec1a06dabb5d9f23f430094f0c589f7fc0c"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform12_full.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform12_full.json",
+   "moves": true,
+   "sha256": "612380ad9cd735f8338ab349195c5620362a2e5bb6bc33b8ca7f04978a3c1c3d"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform12_full_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform12_full_var.json",
+   "moves": true,
+   "sha256": "a0cc5f388327da3da8f32af9867af855a13836149e8d61d6432c0bafc3666863"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform12_mean_shift.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform12_mean_shift.json",
+   "moves": true,
+   "sha256": "cda63a472f19a962fa38dcb045ce580dd8a48c2b8b2733b8cf1758f649a4c159"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform12_mean_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform12_mean_var.json",
+   "moves": true,
+   "sha256": "736780a0e084585447faa5cd810e2d8515081a2d6732de78336e9415986c86ee"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform12_none.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform12_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform25_full.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform25_full.json",
+   "moves": true,
+   "sha256": "b9c7b3ca516f634118cbe3014cee360c4461d88a80e5c17c6e6f2db2d9587668"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform25_full_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform25_full_var.json",
+   "moves": true,
+   "sha256": "affc62a9803fd826b00e03381ab245e036368aeb243ae8987accd3eaf4ab0089"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform25_mean_shift.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform25_mean_shift.json",
+   "moves": true,
+   "sha256": "bd673b541bb44247a19ebd706cf72f641687e6cc374207ca4e72555e5a7a5608"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform25_mean_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform25_mean_var.json",
+   "moves": true,
+   "sha256": "fcd5e757c146ba126bceeeee98e9a3f59bcf403a575c6fe06ee2cfc6559c8a92"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform25_none.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform25_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform37_full.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform37_full.json",
+   "moves": true,
+   "sha256": "f2d22d8aced6b7f0c1f953055697eebba775fb26aa6ca0cf074581e70e02912c"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform37_full_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform37_full_var.json",
+   "moves": true,
+   "sha256": "25e5a10e1098e527e38550ac5b97c86fa08484fb133cc188f95b35f8e56dc911"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform37_mean_shift.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform37_mean_shift.json",
+   "moves": true,
+   "sha256": "c703ddbbd52a4c00e7fd1cd2c53155cf7248142b068457e3a3a9be670557fea0"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform37_mean_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform37_mean_var.json",
+   "moves": true,
+   "sha256": "0bd0729ec0af22c02eb633f532388ed835b8628f8c5cc004525a1681a17d5c41"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform37_none.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform37_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform50_full.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform50_full.json",
+   "moves": true,
+   "sha256": "9c2e0b2dcbff02d9682f8ddc6ccc98a7931a7e89fe3718d5f9b75b2f13b254d5"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform50_full_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform50_full_var.json",
+   "moves": true,
+   "sha256": "0f0a136096409286f98b73c9271b9c15603c37debcd754eddd7f4d53c17e0ef4"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform50_mean_shift.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform50_mean_shift.json",
+   "moves": true,
+   "sha256": "9712508f6545d917524efd7a5826505c6fe9809201a7ab8cc4c7f2e5dd329d81"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform50_mean_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform50_mean_var.json",
+   "moves": true,
+   "sha256": "88a07176c8d70d2f1666b3edb6e62409da662afa70fcaba9ee1cd7c3ea310406"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform50_none.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform50_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform62_full.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform62_full.json",
+   "moves": true,
+   "sha256": "76b5fb6a470095e54b997d7e494f170fac76ea3767b39267286536dd1b7bc70f"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform62_full_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform62_full_var.json",
+   "moves": true,
+   "sha256": "afe87d4ca8afa5e63d9c417a71c6115ceef66f551971125ef7914edfc87c81d0"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform62_mean_shift.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform62_mean_shift.json",
+   "moves": true,
+   "sha256": "b964defc00bddf4750c22227eb747bce31f2c5d514de8f8d9f899839bdea580f"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform62_mean_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform62_mean_var.json",
+   "moves": true,
+   "sha256": "625bc9111045faa956850a411eedde5af6db2718e94cb152281ccfc9593fd1d3"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform62_none.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform62_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform75_full.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform75_full.json",
+   "moves": true,
+   "sha256": "db75c4f5ffbe89105bd3c3a03534c57253a3c20079a345c5b6c5082c7eb5277c"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform75_full_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform75_full_var.json",
+   "moves": true,
+   "sha256": "f0b0aeab91ed21d849292c015d16bd4bc1df153a756f53c3cc791b71f3b4cdd7"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform75_mean_shift.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform75_mean_shift.json",
+   "moves": true,
+   "sha256": "a446e4d3d9572ffb324f8c7818956c16f15ac6c6ee5f4c64d8be1a644af555bd"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform75_mean_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform75_mean_var.json",
+   "moves": true,
+   "sha256": "469983c477de0b379848fefbec27633e86dff3197ad6758b6fa5ae9a7d8d00c7"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform75_none.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform75_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform87_full.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform87_full.json",
+   "moves": true,
+   "sha256": "e4635ecab23989dc3704d5940a85e75d277793ffb430bb2395df578551beaed0"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform87_full_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform87_full_var.json",
+   "moves": true,
+   "sha256": "6ca752f7f0c491a27a49616155502a96894139931250143f6d2e57177968db49"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform87_mean_shift.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform87_mean_shift.json",
+   "moves": true,
+   "sha256": "051edf64630583a8fee9a072a105fbbb8d82c2203af0eb03103d84b71d89fdd4"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform87_mean_var.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform87_mean_var.json",
+   "moves": true,
+   "sha256": "b425962320b1b3c08c8c22f239de3b587ccdc326e0b61291b5f4ca1958bfb033"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/consumers_uniform87_none.json",
+   "dst": "rfdetr_large/uniform/consumers_uniform87_none.json",
+   "moves": true,
+   "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  },
+  {
+   "src": "rung4_rfdetr_large/uniform/ladder_rfdetr_large.csv",
+   "dst": "rfdetr_large/uniform/ladder_rfdetr_large.csv",
+   "moves": true,
+   "sha256": "51d864681e95ab051eccac4179a90e4d73bc9e1c6ae9210e9011c994d42f9197"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung2_resnet20/cell.json",
+   "dst": "resnet20/sensitivity/mean_shift/cell.json",
+   "moves": true,
+   "sha256": "7d7b5b8c962a0afa0f084dd2b156d460c8503e4bbf6e90e4dd48ecff41b4954f"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung2_resnet20/dense_resnet20.json",
+   "dst": "resnet20/sensitivity/mean_shift/dense_resnet20.json",
+   "moves": true,
+   "sha256": "4d9262e9dd429133718eefc099e10a6e4ac30e6488fd130a1b0e8e558be14b57"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung2_resnet20/prunable_resnet20.json",
+   "dst": "resnet20/sensitivity/mean_shift/prunable_resnet20.json",
+   "moves": true,
+   "sha256": "92260b2892a31081c3532d21d34bfe1e775ef9cbffcac8d984ef157655dad8b2"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung2_resnet20/run.log",
+   "dst": "resnet20/sensitivity/mean_shift/run.log",
+   "moves": true,
+   "sha256": "508bb7c325305b5781050537ff8b8feee826e415d0e22180ff688427a0f6f999"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung2_resnet20/sensitivity_resnet20.csv",
+   "dst": "resnet20/sensitivity/mean_shift/sensitivity_resnet20.csv",
+   "moves": true,
+   "sha256": "e74ca440a94bc67999a1b227fc1bd74252faea170ad77d04185f4c991e4e3aad"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung3_yolo_nas_pose/cell.json",
+   "dst": "yolo_nas_pose_n/sensitivity/mean_shift/cell.json",
+   "moves": true,
+   "sha256": "e2537c5566ef65494626e23696e2f563a3050bff1dfd281fd152bd8db8f75cc2"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung3_yolo_nas_pose/dense_yolo_nas_pose_n.json",
+   "dst": "yolo_nas_pose_n/sensitivity/mean_shift/dense_yolo_nas_pose_n.json",
+   "moves": true,
+   "sha256": "bb5379ff812107488485d0cf2667df5462fccb4dbc0ddf56f4873fd7163b602c"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung3_yolo_nas_pose/prunable_yolo_nas_pose_n.json",
+   "dst": "yolo_nas_pose_n/sensitivity/mean_shift/prunable_yolo_nas_pose_n.json",
+   "moves": true,
+   "sha256": "135bc6e93cb9358a2f1d8d5ae8caa062bf3f572248593d3f9f95257bf4dd9d20"
+  },
+  {
+   "src": "sensitivity_mean_shift/rung3_yolo_nas_pose/sensitivity_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/sensitivity/mean_shift/sensitivity_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "e6c19c422421da8130557d2a614c0fbf7139e26071f68bf6a7890a851d35d40d"
+  },
+  {
+   "src": "sensitivity_none/rung2_resnet20/cell.json",
+   "dst": "resnet20/sensitivity/none/cell.json",
+   "moves": true,
+   "sha256": "448ff348e54f512dd9af28e8c174851a37085c4a11b487c64883a6cf1590e76f"
+  },
+  {
+   "src": "sensitivity_none/rung2_resnet20/dense_resnet20.json",
+   "dst": "resnet20/sensitivity/none/dense_resnet20.json",
+   "moves": true,
+   "sha256": "3af5dee69af75dc7ac0861a75c24b39b7905fc39f925dce03bed72a36f42c247"
+  },
+  {
+   "src": "sensitivity_none/rung2_resnet20/prunable_resnet20.json",
+   "dst": "resnet20/sensitivity/none/prunable_resnet20.json",
+   "moves": true,
+   "sha256": "92260b2892a31081c3532d21d34bfe1e775ef9cbffcac8d984ef157655dad8b2"
+  },
+  {
+   "src": "sensitivity_none/rung2_resnet20/sensitivity_resnet20.csv",
+   "dst": "resnet20/sensitivity/none/sensitivity_resnet20.csv",
+   "moves": true,
+   "sha256": "18472cc3f107130ed8b711fc1461cdc548b3032dbc350dfed849dcf13544afc4"
+  },
+  {
+   "src": "sensitivity_none/rung3_yolo_nas_pose/cell.json",
+   "dst": "yolo_nas_pose_n/sensitivity/none/cell.json",
+   "moves": true,
+   "sha256": "ae7441935607d7cb766c835e781a5a8c97bf2fd5bf6b253bf9342a661f01a851"
+  },
+  {
+   "src": "sensitivity_none/rung3_yolo_nas_pose/dense_yolo_nas_pose_n.json",
+   "dst": "yolo_nas_pose_n/sensitivity/none/dense_yolo_nas_pose_n.json",
+   "moves": true,
+   "sha256": "d8a60fb172bc35f152581ed12fb0a1c340c50082813f193c856914aa8c1ee1c5"
+  },
+  {
+   "src": "sensitivity_none/rung3_yolo_nas_pose/prunable_yolo_nas_pose_n.json",
+   "dst": "yolo_nas_pose_n/sensitivity/none/prunable_yolo_nas_pose_n.json",
+   "moves": true,
+   "sha256": "135bc6e93cb9358a2f1d8d5ae8caa062bf3f572248593d3f9f95257bf4dd9d20"
+  },
+  {
+   "src": "sensitivity_none/rung3_yolo_nas_pose/sensitivity_yolo_nas_pose_n.csv",
+   "dst": "yolo_nas_pose_n/sensitivity/none/sensitivity_yolo_nas_pose_n.csv",
+   "moves": true,
+   "sha256": "359b1ce5fcfa78a5576c6ee1ba4da76ac87355e9d7680aa9a3278647c3b3ca1b"
+  },
+  {
+   "src": "uniform_control_table.json",
+   "dst": "cross_model/allocation_vs_uniform/uniform_control_table.json",
+   "moves": true,
+   "sha256": "a49b8acf68888d2fc3c8e18e870212003689038004f6ff0ff4c57069698ba32d"
+  }
+ ],
+ "regenerated_after_move": [
+  {
+   "path": "cross_model/conditional_predictability/recovery_table_resnet20.json",
+   "reason": "re-derived after the move so the recorded source paths are the canonical ones; every numeric field verified identical to the pre-move table and the companion .md is byte-identical",
+   "sha256_before": "4093fd63e603395a38a5d83ceb54488cafcd331c91a155422ee017060bde1f4d",
+   "sha256_after": "95272c8fac94fc42b2e7cde92e6422d0687c368c96b75883a6e656de30be93a8"
+  },
+  {
+   "path": "cross_model/conditional_predictability/recovery_table_yolo_nas_pose_n.json",
+   "reason": "as above",
+   "sha256_before": "ce55b0fa6d7528e276141d4b7bc460e16ed0d93b0ff3fdb3f73586f3c410c846",
+   "sha256_after": "8e5617291c72f59adfc2b11012616688986a9835b87b4e5b61c62649df135947"
+  }
+ ],
+ "created_after_move": [
+  "README.md",
+  "simplecnn/manifest.json",
+  "resnet20/manifest.json",
+  "yolo_nas_pose_n/manifest.json",
+  "rfdetr_large/manifest.json"
+ ]
+}

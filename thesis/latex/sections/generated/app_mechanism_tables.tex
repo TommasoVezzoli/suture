@@ -1,0 +1,139 @@
+% Generated from the experiment results; do not edit by hand.
+
+\subsection{The association, fraction by fraction}
+\label{app:mechanism}
+
+Tables~\ref{tab:app-mech-resnet20} to~\ref{tab:app-mech-sections-rfdetrlarge} give the Spearman coefficients behind Figure~\ref{fig:res-mechanism}, from the single-layer measurement on the planning split, over the producers whose drop after the mean-shift correction is at least $0.5\pp$. A dash marks a fraction with fewer than five such producers. Depth is the producer's position in execution order; the coefficient with depth held fixed is the partial rank correlation.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{res_mechanism.pdf}
+\caption{Single-layer measurement, planning split: Spearman coefficients across the retained producers between $R^2_{y^*}$ or $R^2_x$ and the incremental recovery (top row) or the gain in pp (bottom row), at every fraction removed. The retained count is printed above each fraction; a cross marks a fraction with fewer than five retained producers, where no coefficient is given. Against the incremental recovery $R^2_{y^*}$ reads $+0.78$ to $+0.88$ on ResNet-20, $+0.24$ to $+0.80$ on YOLO-NAS-Pose-N and $+0.31$ to $+0.90$ on RF-DETR-Large.}
+\label{fig:res-mechanism}
+\end{figure}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Fraction removed} & $0.125$ & $0.25$ & $0.375$ & $0.5$ & $0.625$ & $0.75$ & $0.875$ \\
+\midrule
+Retained, of 9 & 0 & 3 & 4 & 8 & 9 & 9 & 9 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{against the incremental recovery}} \\
+\quad $R^2_{y^*}$ & --- & --- & --- & $+0.88$ & $+0.78$ & $+0.85$ & $+0.78$ \\
+\quad $R^2_x$ & --- & --- & --- & $+0.88$ & $+0.80$ & $+0.82$ & $+0.70$ \\
+\quad $R^2_{y^*}$, depth held fixed & --- & --- & --- & $+0.92$ & $+0.77$ & $+0.87$ & $+0.86$ \\
+\quad depth & --- & --- & --- & $-0.64$ & $-0.43$ & $-0.67$ & $-0.75$ \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{against the gain}} \\
+\quad $R^2_{y^*}$ & --- & --- & --- & $+0.79$ & $+0.53$ & $+0.75$ & $+0.77$ \\
+\quad $R^2_x$ & --- & --- & --- & $+0.79$ & $+0.45$ & $+0.80$ & $+0.87$ \\
+\quad $R^2_{y^*}$, depth held fixed & --- & --- & --- & $+0.93$ & $+0.80$ & $+0.88$ & $+0.81$ \\
+\addlinespace
+$R^2_{y^*}$ against depth & --- & --- & --- & $-0.33$ & $-0.25$ & $-0.37$ & $-0.33$ \\
+\bottomrule
+\end{tabular}
+\caption{ResNet-20: Spearman coefficients across the retained producers at each removed fraction.}
+\label{tab:app-mech-resnet20}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Fraction removed} & $0.125$ & $0.25$ & $0.375$ & $0.5$ & $0.625$ & $0.75$ & $0.875$ \\
+\midrule
+Retained, of 70 & 39 & 58 & 64 & 64 & 64 & 64 & 64 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{against the incremental recovery}} \\
+\quad $R^2_{y^*}$ & $+0.80$ & $+0.71$ & $+0.77$ & $+0.73$ & $+0.61$ & $+0.45$ & $+0.24$ \\
+\quad $R^2_x$ & $+0.80$ & $+0.70$ & $+0.70$ & $+0.67$ & $+0.50$ & $+0.35$ & $+0.20$ \\
+\quad $R^2_{y^*}$, depth held fixed & $+0.60$ & $+0.58$ & $+0.72$ & $+0.69$ & $+0.67$ & $+0.64$ & $+0.58$ \\
+\quad depth & $+0.68$ & $+0.50$ & $+0.43$ & $+0.36$ & $+0.12$ & $-0.12$ & $-0.30$ \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{against the gain}} \\
+\quad $R^2_{y^*}$ & $+0.74$ & $+0.62$ & $+0.63$ & $+0.62$ & $+0.57$ & $+0.51$ & $+0.27$ \\
+\quad $R^2_x$ & $+0.75$ & $+0.64$ & $+0.63$ & $+0.61$ & $+0.55$ & $+0.48$ & $+0.26$ \\
+\quad $R^2_{y^*}$, depth held fixed & $+0.47$ & $+0.49$ & $+0.56$ & $+0.54$ & $+0.52$ & $+0.54$ & $+0.40$ \\
+\addlinespace
+$R^2_{y^*}$ against depth & $+0.75$ & $+0.65$ & $+0.64$ & $+0.60$ & $+0.59$ & $+0.59$ & $+0.63$ \\
+\bottomrule
+\end{tabular}
+\caption{YOLO-NAS-Pose-N: Spearman coefficients across the retained producers at each removed fraction.}
+\label{tab:app-mech-yolonasposen}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{backbone}} & \multicolumn{3}{c}{\textbf{neck}} & \multicolumn{3}{c}{\textbf{head}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}
+\textbf{Fraction} & \textbf{n} & \textbf{\shortstack[r]{Incr.\\recovery}} & \textbf{Gain} & \textbf{n} & \textbf{\shortstack[r]{Incr.\\recovery}} & \textbf{Gain} & \textbf{n} & \textbf{\shortstack[r]{Incr.\\recovery}} & \textbf{Gain} \\
+\midrule
+$0.125$ & $14$ & $+0.50$ & $+0.31$ & $16$ & $+0.73$ & $+0.84$ & $9$ & $+0.70$ & $+0.68$ \\
+$0.25$ & $23$ & $+0.30$ & $+0.28$ & $24$ & $+0.77$ & $+0.72$ & $11$ & $+0.76$ & $+0.58$ \\
+$0.375$ & $25$ & $+0.73$ & $+0.42$ & $26$ & $+0.62$ & $+0.65$ & $13$ & $+0.12$ & $+0.70$ \\
+$0.5$ & $25$ & $+0.75$ & $+0.41$ & $26$ & $+0.68$ & $+0.65$ & $13$ & $-0.15$ & $+0.74$ \\
+$0.625$ & $25$ & $+0.75$ & $+0.37$ & $26$ & $+0.66$ & $+0.68$ & $13$ & $-0.03$ & $+0.53$ \\
+$0.75$ & $25$ & $+0.84$ & $+0.50$ & $26$ & $+0.56$ & $+0.61$ & $13$ & $+0.04$ & $+0.52$ \\
+$0.875$ & $25$ & $+0.91$ & $+0.61$ & $26$ & $+0.47$ & $+0.39$ & $13$ & $+0.27$ & $+0.47$ \\
+\bottomrule
+\end{tabular}
+\caption{YOLO-NAS-Pose-N: $R^2_{y^*}$ against each target within each section holding at least five retained producers; a dash marks a section with fewer at that fraction.}
+\label{tab:app-mech-sections-yolonasposen}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Fraction removed} & $0.125$ & $0.25$ & $0.375$ & $0.5$ & $0.625$ & $0.75$ & $0.875$ \\
+\midrule
+Retained, of 37 & 3 & 16 & 22 & 30 & 32 & 34 & 34 \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{against the incremental recovery}} \\
+\quad $R^2_{y^*}$ & --- & $+0.31$ & $+0.70$ & $+0.90$ & $+0.73$ & $+0.71$ & $+0.65$ \\
+\quad $R^2_x$ & --- & $+0.36$ & $+0.73$ & $+0.91$ & $+0.75$ & $+0.75$ & $+0.70$ \\
+\quad $R^2_{y^*}$, depth held fixed & --- & $+0.35$ & $+0.70$ & $+0.91$ & $+0.69$ & $+0.71$ & $+0.64$ \\
+\quad depth & --- & $-0.21$ & $+0.16$ & $+0.18$ & $+0.33$ & $+0.18$ & $+0.21$ \\
+\addlinespace
+\multicolumn{8}{@{}l}{\emph{against the gain}} \\
+\quad $R^2_{y^*}$ & --- & $+0.22$ & $+0.48$ & $+0.35$ & $+0.35$ & $+0.24$ & $+0.31$ \\
+\quad $R^2_x$ & --- & $+0.22$ & $+0.52$ & $+0.41$ & $+0.38$ & $+0.30$ & $+0.37$ \\
+\quad $R^2_{y^*}$, depth held fixed & --- & $+0.24$ & $+0.51$ & $+0.44$ & $+0.35$ & $+0.30$ & $+0.32$ \\
+\addlinespace
+$R^2_{y^*}$ against depth & --- & $+0.14$ & $+0.38$ & $+0.35$ & $+0.39$ & $+0.43$ & $+0.47$ \\
+\bottomrule
+\end{tabular}
+\caption{RF-DETR-Large: Spearman coefficients across the retained producers at each removed fraction.}
+\label{tab:app-mech-rfdetrlarge}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{backbone}} & \multicolumn{3}{c}{\textbf{transformer decoder}} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+\textbf{Fraction} & \textbf{n} & \textbf{\shortstack[r]{Incr.\\recovery}} & \textbf{Gain} & \textbf{n} & \textbf{\shortstack[r]{Incr.\\recovery}} & \textbf{Gain} \\
+\midrule
+$0.125$ & --- & --- & --- & --- & --- & --- \\
+$0.25$ & $13$ & $+0.23$ & $-0.05$ & --- & --- & --- \\
+$0.375$ & $16$ & $+0.60$ & $+0.64$ & --- & --- & --- \\
+$0.5$ & $21$ & $+0.89$ & $+0.55$ & $6$ & $+0.66$ & $+0.43$ \\
+$0.625$ & $22$ & $+0.62$ & $+0.37$ & $6$ & $+0.94$ & $+0.77$ \\
+$0.75$ & $23$ & $+0.68$ & $+0.46$ & $7$ & $+0.54$ & $+0.21$ \\
+$0.875$ & $23$ & $+0.50$ & $+0.37$ & $7$ & $+0.75$ & $+0.07$ \\
+\bottomrule
+\end{tabular}
+\caption{RF-DETR-Large: $R^2_{y^*}$ against each target within each section holding at least five retained producers; a dash marks a section with fewer at that fraction.}
+\label{tab:app-mech-sections-rfdetrlarge}
+\end{table}
+

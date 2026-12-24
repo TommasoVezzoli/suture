@@ -1,0 +1,35 @@
+{
+ "0": {
+  "ok": true,
+  "model": "resnet20",
+  "seed": 0,
+  "arm": "none",
+  "target": "propagated",
+  "metric_name": "accuracy",
+  "metric": 0.9995,
+  "n_images": 10000,
+  "eval_split": "planning",
+  "eval_split_name": "cifar10-train",
+  "eval_split_sha256": "47cde0da38ea",
+  "params": 272474,
+  "macs_conv": 40812544,
+  "macs_full": 40812544,
+  "macs_linear": 640,
+  "macs_total": 40813184,
+  "macs_aten": null,
+  "n_layers": 0,
+  "n_consumers": 0,
+  "n_calib_images": 0,
+  "route_gap_max": null,
+  "route_gap_ok": null,
+  "timings": {
+   "build": 0.008,
+   "cost": 0.013,
+   "evaluate": 18.78,
+   "total": 18.802,
+   "unaccounted": 0.001
+  },
+  "t_intervention": null,
+  "sync_device": "none"
+ }
+}

@@ -1,0 +1,1200 @@
+{
+ "model": "yolo_nas_pose_n",
+ "probe_ratio": 0.5,
+ "input_size": [
+  1,
+  3,
+  640,
+  640
+ ],
+ "admitted": [
+  {
+   "conv_name": "backbone.context_module.cv2.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.conv.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.context_module.cv2.bn",
+   "c_out": 512
+  },
+  {
+   "conv_name": "backbone.stage1.blocks.bottlenecks.0.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage1.blocks.bottlenecks.0.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage1.blocks.bottlenecks.0.cv1.post_bn",
+   "c_out": 32
+  },
+  {
+   "conv_name": "backbone.stage1.blocks.bottlenecks.1.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage1.blocks.bottlenecks.1.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage1.blocks.bottlenecks.1.cv1.post_bn",
+   "c_out": 32
+  },
+  {
+   "conv_name": "backbone.stage1.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage1.blocks.conv3.conv",
+     "offset": 32,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage1.blocks.conv2.bn",
+   "c_out": 32
+  },
+  {
+   "conv_name": "backbone.stage1.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage2.downsample.rbr_reparam",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck2.reduce_skip2.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage1.blocks.conv3.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "backbone.stage1.downsample.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage1.blocks.conv1.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    },
+    {
+     "name": "backbone.stage1.blocks.conv2.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage1.downsample.post_bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.bottlenecks.0.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage2.blocks.bottlenecks.0.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage2.blocks.bottlenecks.0.cv1.post_bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.bottlenecks.1.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage2.blocks.bottlenecks.1.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage2.blocks.bottlenecks.1.cv1.post_bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.bottlenecks.2.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage2.blocks.bottlenecks.2.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage2.blocks.bottlenecks.2.cv1.post_bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage2.blocks.conv3.conv",
+     "offset": 48,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage2.blocks.conv2.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage3.downsample.rbr_reparam",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck1.reduce_skip2.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck2.reduce_skip1.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage2.blocks.conv3.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "backbone.stage2.downsample.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage2.blocks.conv1.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    },
+    {
+     "name": "backbone.stage2.blocks.conv2.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage2.downsample.post_bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.0.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage3.blocks.bottlenecks.0.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage3.blocks.bottlenecks.0.cv1.post_bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.1.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage3.blocks.bottlenecks.1.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage3.blocks.bottlenecks.1.cv1.post_bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.2.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage3.blocks.bottlenecks.2.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage3.blocks.bottlenecks.2.cv1.post_bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.3.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage3.blocks.bottlenecks.3.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage3.blocks.bottlenecks.3.cv1.post_bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage3.blocks.conv3.conv",
+     "offset": 64,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage3.blocks.conv2.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage4.downsample.rbr_reparam",
+     "offset": 0,
+     "length": 256,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck1.reduce_skip1.conv",
+     "offset": 0,
+     "length": 256,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage3.blocks.conv3.bn",
+   "c_out": 256
+  },
+  {
+   "conv_name": "backbone.stage3.downsample.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage3.blocks.conv1.conv",
+     "offset": 0,
+     "length": 256,
+     "kind": "conv"
+    },
+    {
+     "name": "backbone.stage3.blocks.conv2.conv",
+     "offset": 0,
+     "length": 256,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage3.downsample.post_bn",
+   "c_out": 256
+  },
+  {
+   "conv_name": "backbone.stage4.blocks.bottlenecks.0.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage4.blocks.bottlenecks.0.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage4.blocks.bottlenecks.0.cv1.post_bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "backbone.stage4.blocks.bottlenecks.1.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage4.blocks.bottlenecks.1.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage4.blocks.bottlenecks.1.cv1.post_bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "backbone.stage4.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage4.blocks.conv3.conv",
+     "offset": 128,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage4.blocks.conv2.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "backbone.stage4.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "backbone.context_module.cv1.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage4.blocks.conv3.bn",
+   "c_out": 512
+  },
+  {
+   "conv_name": "backbone.stage4.downsample.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage4.blocks.conv1.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    },
+    {
+     "name": "backbone.stage4.blocks.conv2.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage4.downsample.post_bn",
+   "c_out": 512
+  },
+  {
+   "conv_name": "backbone.stem.conv.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage1.downsample.rbr_reparam",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stem.conv.post_bn",
+   "c_out": 32
+  },
+  {
+   "conv_name": "heads.head1.bbox_stem.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.cls_convs.0.seq.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head1.reg_convs.0.seq.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.bbox_stem.seq.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "heads.head1.cls_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.cls_pred",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.cls_convs.0.seq.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "heads.head1.pose_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.pose_convs.1.seq.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.pose_convs.0.seq.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "heads.head1.pose_convs.1.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.pose_pred",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.pose_convs.1.seq.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "heads.head1.pose_stem.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.pose_convs.0.seq.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.pose_stem.seq.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "heads.head1.reg_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.reg_pred",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.reg_convs.0.seq.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "heads.head2.bbox_stem.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head2.cls_convs.0.seq.conv",
+     "offset": 0,
+     "length": 88,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head2.reg_convs.0.seq.conv",
+     "offset": 0,
+     "length": 88,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head2.bbox_stem.seq.bn",
+   "c_out": 88
+  },
+  {
+   "conv_name": "heads.head2.cls_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head2.cls_pred",
+     "offset": 0,
+     "length": 88,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head2.cls_convs.0.seq.bn",
+   "c_out": 88
+  },
+  {
+   "conv_name": "heads.head2.pose_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head2.pose_convs.1.seq.conv",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head2.pose_convs.0.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head2.pose_convs.1.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head2.pose_pred",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head2.pose_convs.1.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head2.pose_stem.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head2.pose_convs.0.seq.conv",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head2.pose_stem.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head2.reg_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head2.reg_pred",
+     "offset": 0,
+     "length": 88,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head2.reg_convs.0.seq.bn",
+   "c_out": 88
+  },
+  {
+   "conv_name": "heads.head3.bbox_stem.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.cls_convs.0.seq.conv",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head3.reg_convs.0.seq.conv",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.bbox_stem.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head3.cls_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.cls_pred",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.cls_convs.0.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head3.pose_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.pose_convs.1.seq.conv",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.pose_convs.0.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head3.pose_convs.1.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.pose_convs.2.seq.conv",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.pose_convs.1.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head3.pose_convs.2.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.pose_pred",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.pose_convs.2.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head3.pose_stem.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.pose_convs.0.seq.conv",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.pose_stem.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "heads.head3.reg_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.reg_pred",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.reg_convs.0.seq.bn",
+   "c_out": 168
+  },
+  {
+   "conv_name": "neck.neck1.blocks.bottlenecks.0.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.blocks.bottlenecks.0.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.blocks.bottlenecks.0.cv1.post_bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck1.blocks.bottlenecks.1.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.blocks.bottlenecks.1.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.blocks.bottlenecks.1.cv1.post_bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck1.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.blocks.conv3.conv",
+     "offset": 48,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.blocks.conv2.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck1.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.conv.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.blocks.conv3.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "neck.neck1.downsample.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.reduce_after_concat.conv",
+     "offset": 256,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.downsample.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "neck.neck1.reduce_after_concat.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.blocks.conv1.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck1.blocks.conv2.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.reduce_after_concat.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "neck.neck1.reduce_skip1.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.reduce_after_concat.conv",
+     "offset": 128,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.reduce_skip1.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "neck.neck1.reduce_skip2.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck1.downsample.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck1.reduce_skip2.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "neck.neck2.blocks.bottlenecks.0.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.blocks.bottlenecks.0.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.blocks.bottlenecks.0.cv1.post_bn",
+   "c_out": 32
+  },
+  {
+   "conv_name": "neck.neck2.blocks.bottlenecks.1.cv1.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.blocks.bottlenecks.1.cv2.rbr_reparam",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.blocks.bottlenecks.1.cv1.post_bn",
+   "c_out": 32
+  },
+  {
+   "conv_name": "neck.neck2.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.blocks.conv3.conv",
+     "offset": 32,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.blocks.conv2.bn",
+   "c_out": 32
+  },
+  {
+   "conv_name": "neck.neck2.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck3.conv.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head1.pose_stem.seq.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head1.bbox_stem.seq.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.blocks.conv3.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "neck.neck2.downsample.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.reduce_after_concat.conv",
+     "offset": 128,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.downsample.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "neck.neck2.reduce_after_concat.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.blocks.conv1.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck2.blocks.conv2.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.reduce_after_concat.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "neck.neck2.reduce_skip1.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.reduce_after_concat.conv",
+     "offset": 64,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.reduce_skip1.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "neck.neck2.reduce_skip2.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck2.downsample.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck2.reduce_skip2.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "neck.neck3.blocks.bottlenecks.0.cv1.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck3.blocks.bottlenecks.0.cv2.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck3.blocks.bottlenecks.0.cv1.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck3.blocks.bottlenecks.1.cv1.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck3.blocks.bottlenecks.1.cv2.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck3.blocks.bottlenecks.1.cv1.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck3.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck3.blocks.conv3.conv",
+     "offset": 48,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck3.blocks.conv2.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck3.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck4.conv.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head2.pose_stem.seq.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head2.bbox_stem.seq.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck3.blocks.conv3.bn",
+   "c_out": 128
+  },
+  {
+   "conv_name": "neck.neck3.conv.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck3.blocks.conv1.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck3.blocks.conv2.conv",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck3.conv.bn",
+   "c_out": 64
+  },
+  {
+   "conv_name": "neck.neck4.blocks.bottlenecks.0.cv1.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck4.blocks.bottlenecks.0.cv2.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck4.blocks.bottlenecks.0.cv1.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck4.blocks.bottlenecks.1.cv1.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck4.blocks.bottlenecks.1.cv2.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck4.blocks.bottlenecks.1.cv1.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck4.blocks.conv2.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck4.blocks.conv3.conv",
+     "offset": 48,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck4.blocks.conv2.bn",
+   "c_out": 48
+  },
+  {
+   "conv_name": "neck.neck4.blocks.conv3.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.pose_stem.seq.conv",
+     "offset": 0,
+     "length": 256,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head3.bbox_stem.seq.conv",
+     "offset": 0,
+     "length": 256,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck4.blocks.conv3.bn",
+   "c_out": 256
+  },
+  {
+   "conv_name": "neck.neck4.conv.conv",
+   "next_layer_names": [
+    {
+     "name": "neck.neck4.blocks.conv1.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    },
+    {
+     "name": "neck.neck4.blocks.conv2.conv",
+     "offset": 0,
+     "length": 128,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "neck.neck4.conv.bn",
+   "c_out": 128
+  }
+ ],
+ "rejected": [
+  {
+   "conv_name": "backbone.context_module.cv1.conv",
+   "reason": "multi_offset_consumer"
+  },
+  {
+   "conv_name": "backbone.stage1.blocks.bottlenecks.0.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage1.blocks.bottlenecks.1.cv2.rbr_reparam",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "backbone.stage1.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.bottlenecks.0.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.bottlenecks.1.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.bottlenecks.2.cv2.rbr_reparam",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "backbone.stage2.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.0.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.1.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.2.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.bottlenecks.3.cv2.rbr_reparam",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "backbone.stage3.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage4.blocks.bottlenecks.0.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "backbone.stage4.blocks.bottlenecks.1.cv2.rbr_reparam",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "backbone.stage4.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "heads.head1.cls_pred",
+   "reason": "terminal"
+  },
+  {
+   "conv_name": "heads.head1.pose_pred",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "heads.head1.reg_pred",
+   "reason": "terminal"
+  },
+  {
+   "conv_name": "heads.head2.cls_pred",
+   "reason": "terminal"
+  },
+  {
+   "conv_name": "heads.head2.pose_pred",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "heads.head2.reg_pred",
+   "reason": "terminal"
+  },
+  {
+   "conv_name": "heads.head3.cls_pred",
+   "reason": "terminal"
+  },
+  {
+   "conv_name": "heads.head3.pose_pred",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "heads.head3.reg_pred",
+   "reason": "terminal"
+  },
+  {
+   "conv_name": "neck.neck1.blocks.bottlenecks.0.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "neck.neck1.blocks.bottlenecks.1.cv2.rbr_reparam",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "neck.neck1.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "neck.neck1.conv.conv",
+   "reason": "deconv_consumer"
+  },
+  {
+   "conv_name": "neck.neck2.blocks.bottlenecks.0.cv2.rbr_reparam",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "neck.neck2.blocks.bottlenecks.1.cv2.rbr_reparam",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "neck.neck2.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "neck.neck2.conv.conv",
+   "reason": "deconv_consumer"
+  },
+  {
+   "conv_name": "neck.neck3.blocks.bottlenecks.0.cv2.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "neck.neck3.blocks.bottlenecks.1.cv2.conv",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "neck.neck3.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "neck.neck4.blocks.bottlenecks.0.cv2.conv",
+   "reason": "sum_coupled|shared_consumer"
+  },
+  {
+   "conv_name": "neck.neck4.blocks.bottlenecks.1.cv2.conv",
+   "reason": "sum_coupled"
+  },
+  {
+   "conv_name": "neck.neck4.blocks.conv1.conv",
+   "reason": "sum_coupled|shared_consumer"
+  }
+ ]
+}

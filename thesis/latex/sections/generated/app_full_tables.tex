@@ -1,0 +1,182 @@
+% Generated from the experiment results; do not edit by hand.
+
+\subsection{The allocated operating points in full}
+\label{app:allocated}
+
+Tables~\ref{tab:app-alloc-params-simplecnn} to~\ref{tab:app-alloc-macs-rfdetrlarge} list every allocated operating point of each network under both objectives, with the five repair variants applied to the same cut and scored on the evaluation split; Chapter~\ref{ch:results} shows one point per network and the detectors' curves. The highest score of each row is in bold; between the two solves the order can change with the calibration draw (Appendix~\ref{sec:app-draws}).
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$0.201\,\%$ & $0.018\,\%$ & $0.8557$ & $\mathbf{0.8578}$ & $0.8576$ & $0.8570$ & $0.8570$ \\
+$0.437\,\%$ & $11.414\,\%$ & $0.8411$ & $0.8442$ & $0.8455$ & $\mathbf{0.8543}$ & $0.8539$ \\
+$12.482\,\%$ & $12.499\,\%$ & $0.8317$ & $0.8367$ & $0.8393$ & $\mathbf{0.8489}$ & $0.8483$ \\
+$22.839\,\%$ & $11.631\,\%$ & $0.8274$ & $0.8377$ & $0.8387$ & $\mathbf{0.8473}$ & $\mathbf{0.8473}$ \\
+$23.580\,\%$ & $21.875\,\%$ & $0.7930$ & $0.8143$ & $0.8227$ & $\mathbf{0.8416}$ & $0.8412$ \\
+$34.321\,\%$ & $31.220\,\%$ & $0.7291$ & $0.7880$ & $0.7991$ & $\mathbf{0.8338}$ & $0.8337$ \\
+$45.062\,\%$ & $40.565\,\%$ & $0.6221$ & $0.7276$ & $0.7624$ & $0.8230$ & $\mathbf{0.8231}$ \\
+$62.257\,\%$ & $57.078\,\%$ & $0.4694$ & $0.5866$ & $0.6581$ & $0.7826$ & $\mathbf{0.7841}$ \\
+$75.853\,\%$ & $60.092\,\%$ & $0.5181$ & $0.4832$ & $0.6201$ & $0.7564$ & $\mathbf{0.7578}$ \\
+\bottomrule
+\end{tabular}
+\caption{SimpleCNN, parameter objective: every allocated operating point. Dense 0.8588 top-1 accuracy.}
+\label{tab:app-alloc-params-simplecnn}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$7.569\,\%$ & $10.839\,\%$ & $0.8251$ & $0.8745$ & $0.8969$ & $0.9072$ & $\mathbf{0.9088}$ \\
+$11.791\,\%$ & $10.478\,\%$ & $0.7417$ & $0.8565$ & $0.8840$ & $0.9077$ & $\mathbf{0.9085}$ \\
+$17.048\,\%$ & $16.258\,\%$ & $0.6608$ & $0.8318$ & $0.8670$ & $\mathbf{0.9005}$ & $0.9001$ \\
+$20.649\,\%$ & $24.568\,\%$ & $0.4392$ & $0.6990$ & $0.8361$ & $\mathbf{0.8914}$ & $0.8907$ \\
+$24.463\,\%$ & $25.652\,\%$ & $0.4404$ & $0.6299$ & $0.8210$ & $\mathbf{0.8866}$ & $0.8861$ \\
+$28.064\,\%$ & $28.542\,\%$ & $0.3673$ & $0.5545$ & $0.8013$ & $\mathbf{0.8789}$ & $0.8771$ \\
+$32.303\,\%$ & $32.517\,\%$ & $0.2682$ & $0.4369$ & $0.7651$ & $0.8639$ & $\mathbf{0.8647}$ \\
+$34.848\,\%$ & $36.852\,\%$ & $0.2308$ & $0.3627$ & $0.7473$ & $0.8481$ & $\mathbf{0.8553}$ \\
+$38.875\,\%$ & $42.633\,\%$ & $0.1696$ & $0.2953$ & $0.7031$ & $0.8258$ & $\mathbf{0.8303}$ \\
+$46.291\,\%$ & $47.691\,\%$ & $0.1312$ & $0.1827$ & $0.5838$ & $0.7777$ & $\mathbf{0.7934}$ \\
+\bottomrule
+\end{tabular}
+\caption{ResNet-20, parameter objective: every allocated operating point. Dense 0.9184 top-1 accuracy.}
+\label{tab:app-alloc-params-resnet20}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$11.500\,\%$ & $6.221\,\%$ & $0.342884$ & $0.549923$ & $0.565309$ & $\mathbf{0.600897}$ & $0.600275$ \\
+$14.194\,\%$ & $6.818\,\%$ & $0.334657$ & $0.534175$ & $0.560107$ & $\mathbf{0.600403}$ & $0.599749$ \\
+$15.842\,\%$ & $7.776\,\%$ & $0.327530$ & $0.517723$ & $0.550315$ & $\mathbf{0.598376}$ & $0.597092$ \\
+$17.954\,\%$ & $8.213\,\%$ & $0.309627$ & $0.495436$ & $0.537278$ & $\mathbf{0.595739}$ & $0.594998$ \\
+$20.828\,\%$ & $9.054\,\%$ & $0.271059$ & $0.398538$ & $0.494820$ & $\mathbf{0.591501}$ & $0.590877$ \\
+$22.126\,\%$ & $9.718\,\%$ & $0.258915$ & $0.380581$ & $0.475377$ & $0.588493$ & $\mathbf{0.588986}$ \\
+$25.215\,\%$ & $11.229\,\%$ & $0.233763$ & $0.334540$ & $0.433761$ & $0.582501$ & $\mathbf{0.583274}$ \\
+$30.327\,\%$ & $13.338\,\%$ & $0.238848$ & $0.250023$ & $0.404579$ & $0.566413$ & $\mathbf{0.569127}$ \\
+$36.346\,\%$ & $19.109\,\%$ & $0.007483$ & $0.015313$ & $0.207229$ & $0.541886$ & $\mathbf{0.547680}$ \\
+$39.604\,\%$ & $21.079\,\%$ & $0.003383$ & $0.003816$ & $0.134408$ & $0.519841$ & $\mathbf{0.525962}$ \\
+$46.439\,\%$ & $26.523\,\%$ & $0.000002$ & $0.000002$ & $0.033195$ & $0.453107$ & $\mathbf{0.460425}$ \\
+\bottomrule
+\end{tabular}
+\caption{YOLO-NAS-Pose-N, parameter objective: every allocated operating point. Dense 0.6008 OKS average precision.}
+\label{tab:app-alloc-params-yolonasposen}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$6.432\,\%$ & $7.270\,\%$ & $0.490396$ & $0.495754$ & $0.505817$ & $0.547924$ & $\mathbf{0.547998}$ \\
+$10.036\,\%$ & $7.875\,\%$ & $0.455902$ & $0.431977$ & $0.481901$ & $\mathbf{0.544428}$ & $0.544386$ \\
+$12.624\,\%$ & $8.272\,\%$ & $0.445935$ & $0.448306$ & $0.482382$ & $\mathbf{0.542382}$ & $0.542257$ \\
+$13.809\,\%$ & $9.655\,\%$ & $0.422525$ & $0.394071$ & $0.459335$ & $\mathbf{0.535456}$ & $0.535341$ \\
+$15.961\,\%$ & $11.566\,\%$ & $0.381980$ & $0.390497$ & $0.426484$ & $0.526549$ & $\mathbf{0.526721}$ \\
+$20.262\,\%$ & $15.764\,\%$ & $0.233002$ & $0.295176$ & $0.337308$ & $0.501698$ & $\mathbf{0.501719}$ \\
+$24.336\,\%$ & $19.137\,\%$ & $0.116764$ & $0.199760$ & $0.232736$ & $\mathbf{0.461040}$ & $0.459542$ \\
+$28.177\,\%$ & $23.801\,\%$ & $0.005446$ & $0.089041$ & $0.121367$ & $0.417424$ & $\mathbf{0.419792}$ \\
+\bottomrule
+\end{tabular}
+\caption{RF-DETR-Large, parameter objective: every allocated operating point. Dense 0.5652 box average precision.}
+\label{tab:app-alloc-params-rfdetrlarge}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$0.201\,\%$ & $0.018\,\%$ & $0.8557$ & $\mathbf{0.8578}$ & $0.8576$ & $0.8570$ & $0.8570$ \\
+$0.437\,\%$ & $11.414\,\%$ & $0.8411$ & $0.8442$ & $0.8455$ & $\mathbf{0.8543}$ & $0.8539$ \\
+$1.277\,\%$ & $22.864\,\%$ & $0.7834$ & $0.8182$ & $0.8141$ & $0.8448$ & $\mathbf{0.8452}$ \\
+$1.311\,\%$ & $34.242\,\%$ & $0.7568$ & $0.7789$ & $0.7935$ & $0.8377$ & $\mathbf{0.8380}$ \\
+$12.482\,\%$ & $12.499\,\%$ & $0.8317$ & $0.8367$ & $0.8393$ & $\mathbf{0.8489}$ & $0.8483$ \\
+$13.833\,\%$ & $41.353\,\%$ & $0.7135$ & $0.7555$ & $0.7710$ & $\mathbf{0.8337}$ & $0.8322$ \\
+$35.165\,\%$ & $49.258\,\%$ & $0.5964$ & $0.6967$ & $0.7301$ & $0.8209$ & $\mathbf{0.8214}$ \\
+$35.498\,\%$ & $58.269\,\%$ & $0.5043$ & $0.6327$ & $0.6834$ & $\mathbf{0.8099}$ & $0.8091$ \\
+$56.896\,\%$ & $76.358\,\%$ & $0.2684$ & $0.2996$ & $0.4636$ & $0.7515$ & $\mathbf{0.7541}$ \\
+\bottomrule
+\end{tabular}
+\caption{SimpleCNN, multiply-accumulate objective: every allocated operating point. Dense 0.8588 top-1 accuracy.}
+\label{tab:app-alloc-macs-simplecnn}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$2.939\,\%$ & $9.394\,\%$ & $0.8517$ & $0.8741$ & $0.8945$ & $\mathbf{0.9129}$ & $0.9126$ \\
+$3.572\,\%$ & $13.729\,\%$ & $0.8044$ & $0.8480$ & $0.8873$ & $0.9089$ & $\mathbf{0.9098}$ \\
+$8.835\,\%$ & $19.510\,\%$ & $0.7079$ & $0.8145$ & $0.8804$ & $0.9008$ & $\mathbf{0.9018}$ \\
+$9.047\,\%$ & $20.955\,\%$ & $0.6861$ & $0.7865$ & $0.8743$ & $0.8969$ & $\mathbf{0.8992}$ \\
+$12.649\,\%$ & $23.845\,\%$ & $0.4863$ & $0.7460$ & $0.8652$ & $0.8919$ & $\mathbf{0.8939}$ \\
+$16.865\,\%$ & $27.820\,\%$ & $0.4123$ & $0.6726$ & $0.8426$ & $0.8862$ & $\mathbf{0.8885}$ \\
+$22.141\,\%$ & $34.684\,\%$ & $0.2455$ & $0.5031$ & $0.7998$ & $0.8655$ & $\mathbf{0.8734}$ \\
+$23.415\,\%$ & $39.020\,\%$ & $0.1540$ & $0.3882$ & $0.7738$ & $0.8443$ & $\mathbf{0.8572}$ \\
+$29.349\,\%$ & $42.633\,\%$ & $0.1347$ & $0.2752$ & $0.6997$ & $0.8258$ & $\mathbf{0.8471}$ \\
+$34.436\,\%$ & $48.052\,\%$ & $0.1155$ & $0.1446$ & $0.6064$ & $0.7734$ & $\mathbf{0.8096}$ \\
+\bottomrule
+\end{tabular}
+\caption{ResNet-20, multiply-accumulate objective: every allocated operating point. Dense 0.9184 top-1 accuracy.}
+\label{tab:app-alloc-macs-resnet20}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$11.859\,\%$ & $9.496\,\%$ & $0.342901$ & $0.553137$ & $0.566746$ & $\mathbf{0.600779}$ & $0.600182$ \\
+$13.755\,\%$ & $11.590\,\%$ & $0.325256$ & $0.531114$ & $0.548141$ & $\mathbf{0.592883}$ & $0.592869$ \\
+$16.930\,\%$ & $13.429\,\%$ & $0.312571$ & $0.505905$ & $0.537011$ & $\mathbf{0.590845}$ & $0.590735$ \\
+$18.358\,\%$ & $15.925\,\%$ & $0.300608$ & $0.475155$ & $0.505723$ & $0.583733$ & $\mathbf{0.584248}$ \\
+$20.384\,\%$ & $21.171\,\%$ & $0.184416$ & $0.342203$ & $0.416119$ & $0.559025$ & $\mathbf{0.562924}$ \\
+$24.843\,\%$ & $26.623\,\%$ & $0.064688$ & $0.174882$ & $0.247974$ & $0.513850$ & $\mathbf{0.523754}$ \\
+$27.064\,\%$ & $31.219\,\%$ & $0.006273$ & $0.042924$ & $0.126220$ & $0.466041$ & $\mathbf{0.483534}$ \\
+\bottomrule
+\end{tabular}
+\caption{YOLO-NAS-Pose-N, multiply-accumulate objective: every allocated operating point. Dense 0.6008 OKS average precision.}
+\label{tab:app-alloc-macs-yolonasposen}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+\textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+$5.852\,\%$ & $6.791\,\%$ & $0.494941$ & $0.497964$ & $0.508221$ & $0.548807$ & $\mathbf{0.549126}$ \\
+$6.964\,\%$ & $9.035\,\%$ & $0.462317$ & $0.468491$ & $0.485214$ & $\mathbf{0.545327}$ & $0.545193$ \\
+$7.291\,\%$ & $10.240\,\%$ & $0.428959$ & $0.419900$ & $0.461100$ & $\mathbf{0.541877}$ & $0.541194$ \\
+$10.276\,\%$ & $12.914\,\%$ & $0.366608$ & $0.364922$ & $0.433117$ & $\mathbf{0.532164}$ & $0.531771$ \\
+$12.645\,\%$ & $16.793\,\%$ & $0.256274$ & $0.313667$ & $0.347366$ & $0.512312$ & $\mathbf{0.513875}$ \\
+$17.203\,\%$ & $19.240\,\%$ & $0.179772$ & $0.243972$ & $0.287002$ & $0.491942$ & $\mathbf{0.493589}$ \\
+$21.313\,\%$ & $22.930\,\%$ & $0.022039$ & $0.145708$ & $0.176786$ & $0.453201$ & $\mathbf{0.456955}$ \\
+\bottomrule
+\end{tabular}
+\caption{RF-DETR-Large, multiply-accumulate objective: every allocated operating point. Dense 0.5652 box average precision.}
+\label{tab:app-alloc-macs-rfdetrlarge}
+\end{table}
+

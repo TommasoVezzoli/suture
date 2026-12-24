@@ -1,0 +1,182 @@
+{
+ "model": "yolo_nas_pose_n",
+ "_produced_by": "scripts/probe_convergence.py",
+ "_warning": "DERIVED. Regenerate, never edit.",
+ "quantity": "agreement of a single-layer propagation trace between its two largest probe sizes, per layer and in summary",
+ "note": "`median_all_paired` is taken over every paired module, including the ones the cut cannot reach, whose deviation is exactly 0.0 in both arms. `median_live` excludes them. The two answer different questions; a quoted median must say which.",
+ "records": [
+  {
+   "experiment": "activation_propagation_single_backbone_stage4_downsample_rbr_reparam_r0.5",
+   "producer": "backbone.stage4.downsample.rbr_reparam",
+   "ratio": 0.5,
+   "hook_scope": "operators",
+   "protocol_from_cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+   "probe_sizes_measured": [
+    64,
+    128,
+    512
+   ],
+   "canonical": {
+    "probe_images": 512,
+    "file": "activation_propagation_single_backbone_stage4_downsample_rbr_reparam_r0.5_probe512.json",
+    "why": "the largest probe measured"
+   },
+   "per_probe": {
+    "64": {
+     "probe_images": 64,
+     "n_watched": 111,
+     "n_paired": 110,
+     "n_unpaired": 1,
+     "unpaired_layers": [
+      "backbone.stage4.downsample.rbr_reparam"
+     ],
+     "n_zero_both_arms": 37,
+     "n_live": 73,
+     "first_live_layer": "backbone.stage4.blocks.conv1.conv",
+     "median_all_paired": {
+      "none": 0.41109021055809514,
+      "full": 0.15289728383424134
+     },
+     "n_downstream_by_position": 79,
+     "median_downstream": {
+      "none": 0.4518354249831231,
+      "full": 0.18167432475401193
+     },
+     "n_downstream_exactly_equal": 6,
+     "median_live": {
+      "none": 0.4611815275178884,
+      "full": 0.1862812131188872
+     },
+     "max_live": {
+      "none": 0.66433755132595,
+      "full": 0.2862169426793442
+     },
+     "margin_live": {
+      "min": 0.03791223701578889,
+      "median": 0.2815814118429503,
+      "n_inversions": 0
+     },
+     "ratio_full_over_none_live": {
+      "median": 0.3981869156462448,
+      "min": 0.3077438821392202,
+      "max": 0.4507031247753082
+     }
+    },
+    "128": {
+     "probe_images": 128,
+     "n_watched": 111,
+     "n_paired": 110,
+     "n_unpaired": 1,
+     "unpaired_layers": [
+      "backbone.stage4.downsample.rbr_reparam"
+     ],
+     "n_zero_both_arms": 37,
+     "n_live": 73,
+     "first_live_layer": "backbone.stage4.blocks.conv1.conv",
+     "median_all_paired": {
+      "none": 0.40251714269282624,
+      "full": 0.1523499869733581
+     },
+     "n_downstream_by_position": 79,
+     "median_downstream": {
+      "none": 0.44650793310190995,
+      "full": 0.1803577133403017
+     },
+     "n_downstream_exactly_equal": 6,
+     "median_live": {
+      "none": 0.4515547940743685,
+      "full": 0.1836110105381055
+     },
+     "max_live": {
+      "none": 0.6392828768454104,
+      "full": 0.27654564958681765
+     },
+     "margin_live": {
+      "min": 0.03627479538275412,
+      "median": 0.2784573171259679,
+      "n_inversions": 0
+     },
+     "ratio_full_over_none_live": {
+      "median": 0.4022841696817004,
+      "min": 0.3090333969959808,
+      "max": 0.4529859252187448
+     }
+    },
+    "512": {
+     "probe_images": 512,
+     "n_watched": 111,
+     "n_paired": 110,
+     "n_unpaired": 1,
+     "unpaired_layers": [
+      "backbone.stage4.downsample.rbr_reparam"
+     ],
+     "n_zero_both_arms": 37,
+     "n_live": 73,
+     "first_live_layer": "backbone.stage4.blocks.conv1.conv",
+     "median_all_paired": {
+      "none": 0.40611066963071585,
+      "full": 0.15296618377604698
+     },
+     "n_downstream_by_position": 79,
+     "median_downstream": {
+      "none": 0.45272762625289437,
+      "full": 0.18381197256452353
+     },
+     "n_downstream_exactly_equal": 6,
+     "median_live": {
+      "none": 0.4555770408735899,
+      "full": 0.18757968358838592
+     },
+     "max_live": {
+      "none": 0.6533258079218603,
+      "full": 0.2846115591665899
+     },
+     "margin_live": {
+      "min": 0.03683947744297721,
+      "median": 0.28054047295579465,
+      "n_inversions": 0
+     },
+     "ratio_full_over_none_live": {
+      "median": 0.4058203237645338,
+      "min": 0.3096959539897678,
+      "max": 0.45657160696371335
+     }
+    }
+   },
+   "agreement_between_two_largest": {
+    "probes": [
+     128,
+     512
+    ],
+    "none": {
+     "n_layers": 110,
+     "abs_diff": {
+      "median": 0.0038903388745588907,
+      "p90": 0.009650840598206978,
+      "max": 0.014042931076449938
+     },
+     "rel_diff": {
+      "median": 0.014750620101342203,
+      "p90": 0.01887973949175913,
+      "max": 0.02149452984433383
+     }
+    },
+    "full": {
+     "n_layers": 110,
+     "abs_diff": {
+      "median": 0.0022774332410459286,
+      "p90": 0.005533009516284104,
+      "max": 0.008065909579772268
+     },
+     "rel_diff": {
+      "median": 0.0208186932871638,
+      "p90": 0.026227777325005655,
+      "max": 0.040130433042951344
+     }
+    },
+    "margin_sign_flips_live": 0,
+    "zero_set_identical": true
+   }
+  }
+ ]
+}

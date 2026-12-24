@@ -1,0 +1,1158 @@
+{
+ "_produced_by": "scripts/latency_table.py",
+ "_warning": "DERIVED. Regenerate, never edit.",
+ "quantity": "time per image and the speed-up over the dense network, dense and at every allocated point: GPU (PyTorch, fp32, paired with a dense network in the same process) at batch 32, at batch 1 and by its kernels at batch 1; CPU (ONNX Runtime, fp32) at batch 1; the device and runtime are the readouts', not a deployment speed",
+ "models": {
+  "yolo_nas_pose_n": {
+   "display_name": "YOLO-NAS-Pose-N",
+   "n_points": 18,
+   "environment": {
+    "gpu": "NVIDIA A10G",
+    "torch": "2.5.1+cu121",
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "onnxruntime": "1.23.2"
+   },
+   "protocol": {
+    "gpu_warmup_calls": 10,
+    "gpu_rounds": 20,
+    "cpu_warmup_calls": 5,
+    "cpu_timed_calls": 30
+   },
+   "cpu_drift_pct": -0.041156745150728424,
+   "gpu_dense_against_dense": {
+    "eager:32": 1.0003559964063,
+    "eager:1": 1.0025989955122379,
+    "kernels:1": 0.9991910061796343
+   },
+   "gpu_kernels_per_call_dense": 498.0,
+   "summary": {
+    "gpu_b32": {
+     "label": "GPU, batch 32",
+     "dense_ms_per_image": 2.854367971420288,
+     "speedup_min": 1.016357275459858,
+     "speedup_max": 1.169273497907644,
+     "time_saved_per_mac_share_median": 0.36243147243107654,
+     "spearman_speedup_vs_macs": 0.981424148606811,
+     "spearman_speedup_vs_params": 0.5665634674922602
+    },
+    "gpu_b1": {
+     "label": "GPU, batch 1",
+     "dense_ms_per_image": 13.117455959320068,
+     "speedup_min": 0.9778858619747629,
+     "speedup_max": 0.9979412098337255,
+     "time_saved_per_mac_share_median": -0.07045341768090159,
+     "spearman_speedup_vs_macs": -0.6305469556243549,
+     "spearman_speedup_vs_params": -0.6821465428276574
+    },
+    "gpu_kernels_b1": {
+     "label": "GPU kernels alone, batch 1",
+     "dense_ms_per_image": 4.530154875000001,
+     "speedup_min": 1.0135511688364252,
+     "speedup_max": 1.1459234400557696,
+     "time_saved_per_mac_share_median": 0.40494634058947093,
+     "spearman_speedup_vs_macs": 0.9876160990712075,
+     "spearman_speedup_vs_params": 0.7708978328173374
+    },
+    "cpu_b1": {
+     "label": "CPU, batch 1",
+     "dense_ms_per_image": 120.48759893514216,
+     "speedup_min": 1.0474124655752963,
+     "speedup_max": 1.3041912069071977,
+     "time_saved_per_mac_share_median": 0.7974516352159848,
+     "spearman_speedup_vs_macs": 0.9855521155830752,
+     "spearman_speedup_vs_params": 0.7296181630546955
+    }
+   },
+   "points": [
+    {
+     "network": "macs/budget_1.0",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0",
+     "plan_sha256": "5c85cbd84efd",
+     "param_red_pct": 11.859,
+     "mac_red_pct": 9.496,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 110.41679559275508,
+      "speedup": 1.0912071690572396
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.7257279157638554,
+      "speedup": 1.0467163899702765,
+      "speedup_p10": 1.0444035152721083,
+      "speedup_p90": 1.0505177186342396
+     },
+     "gpu_b1": {
+      "ms_per_image": 12.942359924316404,
+      "speedup": 0.9968332658838607,
+      "speedup_p10": 0.9798640260193382,
+      "speedup_p90": 1.0562036172283842
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.3696932500000285,
+      "speedup": 1.030084759238056,
+      "speedup_p10": 1.0290086245490497,
+      "speedup_p90": 1.0307802265882504
+     }
+    },
+    {
+     "network": "macs/budget_1.5",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5",
+     "plan_sha256": "786f73ce37ad",
+     "param_red_pct": 13.755,
+     "mac_red_pct": 11.59,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 108.64927945658565,
+      "speedup": 1.1089590242822263
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.7049360275268555,
+      "speedup": 1.0551390709439121,
+      "speedup_p10": 1.053425060415177,
+      "speedup_p90": 1.0565815876834403
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.260200023651123,
+      "speedup": 0.9937793094425724,
+      "speedup_p10": 0.981532659067566,
+      "speedup_p90": 1.0517975258572763
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.319902500000009,
+      "speedup": 1.0479839729791534,
+      "speedup_p10": 1.0470866435319863,
+      "speedup_p90": 1.0487545728380203
+     }
+    },
+    {
+     "network": "macs/budget_2.0",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0",
+     "plan_sha256": "2085b1b1e19c",
+     "param_red_pct": 16.93,
+     "mac_red_pct": 13.429,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 107.28153202217072,
+      "speedup": 1.1230972998245614
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.6718961000442505,
+      "speedup": 1.0683201020838546,
+      "speedup_p10": 1.0673199585558901,
+      "speedup_p90": 1.0702020194809343
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.046055793762205,
+      "speedup": 0.9904594493234271,
+      "speedup_p10": 0.9650057251083155,
+      "speedup_p90": 0.999754374823119
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.2631042500000005,
+      "speedup": 1.0609911836128605,
+      "speedup_p10": 1.06006213912833,
+      "speedup_p90": 1.0619345169954848
+     }
+    },
+    {
+     "network": "macs/budget_3.0",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0",
+     "plan_sha256": "456ceea60c5b",
+     "param_red_pct": 18.358,
+     "mac_red_pct": 15.925,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 108.640146558173,
+      "speedup": 1.1090522495809159
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.6276072263717647,
+      "speedup": 1.085773973314104,
+      "speedup_p10": 1.0846610360033653,
+      "speedup_p90": 1.0879797158999023
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.407007694244385,
+      "speedup": 0.9891034281600324,
+      "speedup_p10": 0.9686324414356746,
+      "speedup_p90": 1.0114380330356394
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.21691524999999,
+      "speedup": 1.073121676267712,
+      "speedup_p10": 1.0726513582561503,
+      "speedup_p90": 1.0742531486654112
+     }
+    },
+    {
+     "network": "macs/budget_5.0",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0",
+     "plan_sha256": "17b425f7c968",
+     "param_red_pct": 20.384,
+     "mac_red_pct": 21.171,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 101.23572638258338,
+      "speedup": 1.1901687599869968
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.5283119678497314,
+      "speedup": 1.1288244255698163,
+      "speedup_p10": 1.128191382038087,
+      "speedup_p90": 1.1315751566615728
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.405535697937012,
+      "speedup": 0.9867526717000324,
+      "speedup_p10": 0.9793879340547027,
+      "speedup_p90": 1.001063564101736
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.099390000000007,
+      "speedup": 1.1031355336126947,
+      "speedup_p10": 1.102631947865573,
+      "speedup_p90": 1.103557345622673
+     }
+    },
+    {
+     "network": "macs/budget_7.5",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+     "plan_sha256": "31bd4ac66617",
+     "param_red_pct": 24.843,
+     "mac_red_pct": 26.623,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 96.6604839777574,
+      "speedup": 1.2465031621698444
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.488263726234436,
+      "speedup": 1.1472605322220808,
+      "speedup_p10": 1.1456557153766458,
+      "speedup_p90": 1.1487475492614023
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.423960208892822,
+      "speedup": 0.9830684386274758,
+      "speedup_p10": 0.9753093365224034,
+      "speedup_p90": 1.01206993873339
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.0202527500000205,
+      "speedup": 1.119850073767654,
+      "speedup_p10": 1.1188642999201395,
+      "speedup_p90": 1.1204537868298732
+     }
+    },
+    {
+     "network": "macs/budget_10.0",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0",
+     "plan_sha256": "7f0b3ceb162d",
+     "param_red_pct": 27.064,
+     "mac_red_pct": 31.219,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 92.3849189421162,
+      "speedup": 1.3041912069071977
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.4399920701980595,
+      "speedup": 1.169273497907644,
+      "speedup_p10": 1.1670617672824697,
+      "speedup_p90": 1.17295801629306
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.794480323791506,
+      "speedup": 0.9796711510769063,
+      "speedup_p10": 0.9665479733048278,
+      "speedup_p90": 1.0180639180042221
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 3.943089375,
+      "speedup": 1.1459234400557696,
+      "speedup_p10": 1.1451214689587716,
+      "speedup_p90": 1.1470190850909314
+     }
+    },
+    {
+     "network": "params/budget_0.3",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+     "plan_sha256": "7db347312264",
+     "param_red_pct": 11.5,
+     "mac_red_pct": 6.221,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 115.03357358742505,
+      "speedup": 1.0474124655752963
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.8111599683761592,
+      "speedup": 1.016357275459858,
+      "speedup_p10": 1.0125876658220452,
+      "speedup_p90": 1.0177757972085804
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.287623882293701,
+      "speedup": 0.9843630467443161,
+      "speedup_p10": 0.96043634850023,
+      "speedup_p90": 1.007849848813664
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.440108875000019,
+      "speedup": 1.0135511688364252,
+      "speedup_p10": 1.0129595771800166,
+      "speedup_p90": 1.0145133521068634
+     }
+    },
+    {
+     "network": "params/budget_0.5",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.5",
+     "plan_sha256": "4c574aff5edd",
+     "param_red_pct": 14.194,
+     "mac_red_pct": 6.818,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 114.56733394879848,
+      "speedup": 1.0516749825826401
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.805168032646179,
+      "speedup": 1.0198676312009134,
+      "speedup_p10": 1.0166271023686226,
+      "speedup_p90": 1.0223767224725595
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.452680110931398,
+      "speedup": 0.9979412098337255,
+      "speedup_p10": 0.9663104826695712,
+      "speedup_p90": 1.0083599787458168
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.457210124999981,
+      "speedup": 1.0156368044567632,
+      "speedup_p10": 1.0148967619894023,
+      "speedup_p90": 1.0165819932002191
+     }
+    },
+    {
+     "network": "params/budget_0.75",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+     "plan_sha256": "8a10fbd1540e",
+     "param_red_pct": 15.842,
+     "mac_red_pct": 7.776,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 113.35939797572792,
+      "speedup": 1.0628814292127813
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.7850639820098877,
+      "speedup": 1.0258254176700068,
+      "speedup_p10": 1.0235838306745921,
+      "speedup_p90": 1.027752661071481
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.49729585647583,
+      "speedup": 0.989454050409471,
+      "speedup_p10": 0.9048229821831589,
+      "speedup_p90": 1.013281200847994
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.393862999999968,
+      "speedup": 1.028295436975784,
+      "speedup_p10": 1.0276978158642243,
+      "speedup_p90": 1.0293158053571898
+     }
+    },
+    {
+     "network": "params/budget_1.0",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+     "plan_sha256": "d6d841f72a0b",
+     "param_red_pct": 17.954,
+     "mac_red_pct": 8.213,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 112.90496936999261,
+      "speedup": 1.06715939614935
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.7902719974517822,
+      "speedup": 1.0240170650783367,
+      "speedup_p10": 1.022351015493175,
+      "speedup_p90": 1.028080518768031
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.481696128845215,
+      "speedup": 0.9943560999918324,
+      "speedup_p10": 0.9569411678752577,
+      "speedup_p90": 1.0019691098592918
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.416267875000014,
+      "speedup": 1.0274892016361696,
+      "speedup_p10": 1.0269243787427396,
+      "speedup_p90": 1.028808161710758
+     }
+    },
+    {
+     "network": "params/budget_1.5",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+     "plan_sha256": "482965e01f71",
+     "param_red_pct": 20.828,
+     "mac_red_pct": 9.054,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 111.70729948207736,
+      "speedup": 1.0786009463461566
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.7838479280471797,
+      "speedup": 1.0262846038958986,
+      "speedup_p10": 1.0233906350643254,
+      "speedup_p90": 1.02777585090343
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.185191631317139,
+      "speedup": 0.9905058386449815,
+      "speedup_p10": 0.9473618615038354,
+      "speedup_p90": 1.0333182586469334
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.38410212500002,
+      "speedup": 1.0318550965231497,
+      "speedup_p10": 1.0309991544311001,
+      "speedup_p90": 1.032475029754848
+     }
+    },
+    {
+     "network": "params/budget_2.0",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+     "plan_sha256": "d52408fbd8af",
+     "param_red_pct": 22.126,
+     "mac_red_pct": 9.718,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 110.84737454075366,
+      "speedup": 1.0869684503970296
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.7651919126510616,
+      "speedup": 1.0322256040280902,
+      "speedup_p10": 1.030995995547545,
+      "speedup_p90": 1.0344428358704982
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.498344421386719,
+      "speedup": 0.9860799379551142,
+      "speedup_p10": 0.9681806241966745,
+      "speedup_p90": 1.0058616881413087
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.360015499999991,
+      "speedup": 1.0382175513435696,
+      "speedup_p10": 1.037289314792894,
+      "speedup_p90": 1.0394912007822914
+     }
+    },
+    {
+     "network": "params/budget_3.0",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+     "plan_sha256": "6c8e7878c8e4",
+     "param_red_pct": 25.215,
+     "mac_red_pct": 11.229,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 109.43444608710706,
+      "speedup": 1.1010025018926588
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.739192008972168,
+      "speedup": 1.0419743422467609,
+      "speedup_p10": 1.040897474851417,
+      "speedup_p90": 1.0434119707822276
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.370320320129395,
+      "speedup": 0.9858245873001639,
+      "speedup_p10": 0.9771080071199713,
+      "speedup_p90": 0.9964689371076535
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.289846750000014,
+      "speedup": 1.0498805449009851,
+      "speedup_p10": 1.0492523961899805,
+      "speedup_p90": 1.0505518705592218
+     }
+    },
+    {
+     "network": "params/budget_5.0",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+     "plan_sha256": "1da97f6958c0",
+     "param_red_pct": 30.327,
+     "mac_red_pct": 13.338,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 106.93806398194283,
+      "speedup": 1.126704509588721
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.7174479961395264,
+      "speedup": 1.0506207479369642,
+      "speedup_p10": 1.0478595828535362,
+      "speedup_p90": 1.0529690551899078
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.341423988342285,
+      "speedup": 0.9856770629708376,
+      "speedup_p10": 0.9541113756738037,
+      "speedup_p90": 0.9958317018338102
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.2481389999999655,
+      "speedup": 1.065908967243342,
+      "speedup_p10": 1.0654822467914984,
+      "speedup_p90": 1.0663884343757377
+     }
+    },
+    {
+     "network": "params/budget_7.5",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+     "plan_sha256": "60b050b47e6a",
+     "param_red_pct": 36.346,
+     "mac_red_pct": 19.109,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 101.48938756901771,
+      "speedup": 1.187194068475433
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.649399995803833,
+      "speedup": 1.0771925291917506,
+      "speedup_p10": 1.0751888458981183,
+      "speedup_p90": 1.0777436014120898
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.503992080688477,
+      "speedup": 0.9878577295906659,
+      "speedup_p10": 0.9727047637968711,
+      "speedup_p90": 1.0225834168013612
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.123937125000029,
+      "speedup": 1.0950249906935792,
+      "speedup_p10": 1.0941765652149986,
+      "speedup_p90": 1.0962264231057675
+     }
+    },
+    {
+     "network": "params/budget_10.0",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+     "plan_sha256": "efac9dd69147",
+     "param_red_pct": 39.604,
+     "mac_red_pct": 21.079,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 99.7946074930951,
+      "speedup": 1.2073558077121436
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.6349118947982793,
+      "speedup": 1.083011505450311,
+      "speedup_p10": 1.080564956258711,
+      "speedup_p90": 1.083943938697196
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.30016803741455,
+      "speedup": 0.9840547900084904,
+      "speedup_p10": 0.968188192559771,
+      "speedup_p90": 0.9950189577996077
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 4.080946500000001,
+      "speedup": 1.1063116509971413,
+      "speedup_p10": 1.1054804604411366,
+      "speedup_p90": 1.1068777755717822
+     }
+    },
+    {
+     "network": "params/budget_15.0",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+     "plan_sha256": "f1eb4b9e4898",
+     "param_red_pct": 46.439,
+     "mac_red_pct": 26.523,
+     "cpu_retimed": true,
+     "cpu_b1": {
+      "ms_per_image": 95.2406085561961,
+      "speedup": 1.2650864033911464
+     },
+     "gpu_b32": {
+      "ms_per_image": 2.595952033996582,
+      "speedup": 1.099543025418893,
+      "speedup_p10": 1.0980437817227495,
+      "speedup_p90": 1.1012814849090062
+     },
+     "gpu_b1": {
+      "ms_per_image": 13.641175746917725,
+      "speedup": 0.9778858619747629,
+      "speedup_p10": 0.9552809211454888,
+      "speedup_p90": 1.0616287915984126
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 3.9796666249999992,
+      "speedup": 1.1330831624056756,
+      "speedup_p10": 1.1326887906114858,
+      "speedup_p90": 1.1339032728829563
+     }
+    }
+   ]
+  },
+  "rfdetr_large": {
+   "display_name": "RF-DETR-Large",
+   "n_points": 15,
+   "environment": {
+    "gpu": "NVIDIA A10G",
+    "torch": "2.5.1+cu121",
+    "cpu": "AMD EPYC 7R32",
+    "logical_cpus": 4,
+    "onnxruntime": "1.23.2"
+   },
+   "protocol": {
+    "gpu_warmup_calls": 10,
+    "gpu_rounds": 20,
+    "cpu_warmup_calls": 5,
+    "cpu_timed_calls": 30
+   },
+   "cpu_drift_pct": 0.3355899253868816,
+   "gpu_dense_against_dense": {
+    "eager:32": 0.9984538138897727,
+    "eager:1": 1.0014418779564669,
+    "kernels:1": 1.0000198521117798
+   },
+   "gpu_kernels_per_call_dense": 594.0,
+   "summary": {
+    "gpu_b32": {
+     "label": "GPU, batch 32",
+     "dense_ms_per_image": 14.17907190322876,
+     "speedup_min": 1.0278910842128368,
+     "speedup_max": 1.115739561118724,
+     "time_saved_per_mac_share_median": 0.414316531584071,
+     "spearman_speedup_vs_macs": 0.9249999999999998,
+     "spearman_speedup_vs_params": 0.9571428571428571
+    },
+    "gpu_b1": {
+     "label": "GPU, batch 1",
+     "dense_ms_per_image": 22.971424102783203,
+     "speedup_min": 1.0170065486247521,
+     "speedup_max": 1.0601640908977412,
+     "time_saved_per_mac_share_median": 0.23982284935606132,
+     "spearman_speedup_vs_macs": 0.9749999999999999,
+     "spearman_speedup_vs_params": 0.8821428571428571
+    },
+    "gpu_kernels_b1": {
+     "label": "GPU kernels alone, batch 1",
+     "dense_ms_per_image": 18.775786624999924,
+     "speedup_min": 1.023839821755172,
+     "speedup_max": 1.0896749969317066,
+     "time_saved_per_mac_share_median": 0.3457635274625844,
+     "spearman_speedup_vs_macs": 0.9428571428571427,
+     "spearman_speedup_vs_params": 0.9642857142857141
+    },
+    "cpu_b1": {
+     "label": "CPU, batch 1",
+     "dense_ms_per_image": 828.9165332680568,
+     "speedup_min": 1.05363728876633,
+     "speedup_max": 1.2719639785680072,
+     "time_saved_per_mac_share_median": 0.8958482881223282,
+     "spearman_speedup_vs_macs": 0.9749999999999999,
+     "spearman_speedup_vs_params": 0.8749999999999999
+    }
+   },
+   "points": [
+    {
+     "network": "macs/budget_0.02",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.02",
+     "plan_sha256": "f3d8788ad8ad",
+     "param_red_pct": 5.852,
+     "mac_red_pct": 6.791,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 786.7190560791641,
+      "speedup": 1.05363728876633
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.789487838745117,
+      "speedup": 1.0278910842128368,
+      "speedup_p10": 1.0270278175105814,
+      "speedup_p90": 1.0283477124121485
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.553312301635742,
+      "speedup": 1.0172675272847922,
+      "speedup_p10": 1.0139288071925168,
+      "speedup_p90": 1.0208006294052951
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.33462662499997,
+      "speedup": 1.023839821755172,
+      "speedup_p10": 1.022624102375451,
+      "speedup_p90": 1.0246575138304517
+     }
+    },
+    {
+     "network": "macs/budget_0.3",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.3",
+     "plan_sha256": "a00f806ac89b",
+     "param_red_pct": 6.964,
+     "mac_red_pct": 9.035,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 763.0402270006016,
+      "speedup": 1.0863339886108039
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.740439891815184,
+      "speedup": 1.0319235837658354,
+      "speedup_p10": 1.0312960500380337,
+      "speedup_p90": 1.0331696757102868
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.343728065490723,
+      "speedup": 1.0229760724411856,
+      "speedup_p10": 1.0155174025039624,
+      "speedup_p90": 1.025006249301486
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.24999887499995,
+      "speedup": 1.030601966831024,
+      "speedup_p10": 1.0288842480068001,
+      "speedup_p90": 1.0311757027913013
+     }
+    },
+    {
+     "network": "macs/budget_0.5",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.5",
+     "plan_sha256": "dc35bae7c029",
+     "param_red_pct": 7.291,
+     "mac_red_pct": 10.24,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 763.1361635867506,
+      "speedup": 1.0861974216660597
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.727480411529541,
+      "speedup": 1.030997885824632,
+      "speedup_p10": 1.0300210522868536,
+      "speedup_p90": 1.0315899243026925
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.359959602355957,
+      "speedup": 1.0222175157896585,
+      "speedup_p10": 1.021388323483152,
+      "speedup_p90": 1.0238577039799837
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.207757874999988,
+      "speedup": 1.0290278145345466,
+      "speedup_p10": 1.0276768101334683,
+      "speedup_p90": 1.0296525596323112
+     }
+    },
+    {
+     "network": "macs/budget_1.0",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_1.0",
+     "plan_sha256": "639e876d84cd",
+     "param_red_pct": 10.276,
+     "mac_red_pct": 12.914,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 732.4786874232814,
+      "speedup": 1.1316595929692168
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.521543502807617,
+      "speedup": 1.0485447774232108,
+      "speedup_p10": 1.0480589720443454,
+      "speedup_p90": 1.0493681386565004
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.226888656616214,
+      "speedup": 1.0301509520967533,
+      "speedup_p10": 1.0292849721476338,
+      "speedup_p90": 1.041488931119752
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.04371062499999,
+      "speedup": 1.040204511529425,
+      "speedup_p10": 1.0381934424210493,
+      "speedup_p90": 1.0415159691579006
+     }
+    },
+    {
+     "network": "macs/budget_2.0",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_2.0",
+     "plan_sha256": "f628be14be3a",
+     "param_red_pct": 12.645,
+     "mac_red_pct": 16.793,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 704.120762529783,
+      "speedup": 1.1772363170912679
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.236504077911379,
+      "speedup": 1.067999855030414,
+      "speedup_p10": 1.0666251542313951,
+      "speedup_p90": 1.0696508711247397
+     },
+     "gpu_b1": {
+      "ms_per_image": 21.950160026550293,
+      "speedup": 1.0425477552736893,
+      "speedup_p10": 1.04125506738611,
+      "speedup_p90": 1.043886684713818
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 17.783076999999963,
+      "speedup": 1.0524781630120679,
+      "speedup_p10": 1.0508275584066296,
+      "speedup_p90": 1.0535070003966067
+     }
+    },
+    {
+     "network": "macs/budget_3.0",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_3.0",
+     "plan_sha256": "8444888f2989",
+     "param_red_pct": 17.203,
+     "mac_red_pct": 19.24,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 689.0268690185621,
+      "speedup": 1.203024977021217
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.0486478805542,
+      "speedup": 1.0843105401704198,
+      "speedup_p10": 1.0830284287365786,
+      "speedup_p90": 1.08526142310524
+     },
+     "gpu_b1": {
+      "ms_per_image": 21.857894897460934,
+      "speedup": 1.0483739845586506,
+      "speedup_p10": 1.0456792034068323,
+      "speedup_p90": 1.0505793654048465
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 17.591620625000026,
+      "speedup": 1.0653331376396666,
+      "speedup_p10": 1.0644369389022854,
+      "speedup_p90": 1.066782893734989
+     }
+    },
+    {
+     "network": "macs/budget_5.0",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_5.0",
+     "plan_sha256": "70269e93ba5b",
+     "param_red_pct": 21.313,
+     "mac_red_pct": 22.93,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 658.6421465035528,
+      "speedup": 1.2585233691290747
+     },
+     "gpu_b32": {
+      "ms_per_image": 12.822423934936523,
+      "speedup": 1.1048065670270923,
+      "speedup_p10": 1.1041471779321401,
+      "speedup_p90": 1.1055786204766027
+     },
+     "gpu_b1": {
+      "ms_per_image": 21.61552810668945,
+      "speedup": 1.0601640908977412,
+      "speedup_p10": 1.0580374166784423,
+      "speedup_p90": 1.0624920301478533
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 17.345488000000007,
+      "speedup": 1.0827325874437148,
+      "speedup_p10": 1.0810806635406753,
+      "speedup_p90": 1.0838011851809184
+     }
+    },
+    {
+     "network": "params/budget_0.05",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.05",
+     "plan_sha256": "d91039308909",
+     "param_red_pct": 6.432,
+     "mac_red_pct": 7.27,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 775.9451799793169,
+      "speedup": 1.0682668758766591
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.76795196533203,
+      "speedup": 1.0314298680510248,
+      "speedup_p10": 1.0300276884181643,
+      "speedup_p90": 1.0317999004225942
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.664439201354984,
+      "speedup": 1.0170065486247521,
+      "speedup_p10": 1.0094631479518175,
+      "speedup_p90": 1.021204033676544
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.29510375000004,
+      "speedup": 1.0260615701349476,
+      "speedup_p10": 1.024746244517988,
+      "speedup_p90": 1.0270348097468642
+     }
+    },
+    {
+     "network": "params/budget_0.3",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.3",
+     "plan_sha256": "02ad3900e744",
+     "param_red_pct": 10.036,
+     "mac_red_pct": 7.875,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 770.2635410241783,
+      "speedup": 1.0761466551641414
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.74452018737793,
+      "speedup": 1.033939631389091,
+      "speedup_p10": 1.0331301888802338,
+      "speedup_p90": 1.0346543442203027
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.548422813415527,
+      "speedup": 1.0208588670787597,
+      "speedup_p10": 1.0163952081372074,
+      "speedup_p90": 1.022891899926927
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.219296125000042,
+      "speedup": 1.032997364656879,
+      "speedup_p10": 1.0322852331113765,
+      "speedup_p90": 1.0343235591324365
+     }
+    },
+    {
+     "network": "params/budget_0.75",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.75",
+     "plan_sha256": "fe92c224bb03",
+     "param_red_pct": 12.624,
+     "mac_red_pct": 8.272,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 777.1658580750227,
+      "speedup": 1.0665889715243235
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.705224037170412,
+      "speedup": 1.0355971877502017,
+      "speedup_p10": 1.0345871983443073,
+      "speedup_p90": 1.0365642725017619
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.49000072479248,
+      "speedup": 1.0190463166373438,
+      "speedup_p10": 1.0060577682365301,
+      "speedup_p90": 1.0207966793087857
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.163141249999963,
+      "speedup": 1.0331157612695037,
+      "speedup_p10": 1.0312154566257916,
+      "speedup_p90": 1.0343396241481198
+     }
+    },
+    {
+     "network": "params/budget_1.0",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.0",
+     "plan_sha256": "de3e015ef343",
+     "param_red_pct": 13.809,
+     "mac_red_pct": 9.655,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 762.2610125690699,
+      "speedup": 1.087444483713441
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.593832015991213,
+      "speedup": 1.0435404258646923,
+      "speedup_p10": 1.0429549882674027,
+      "speedup_p90": 1.0444598380788221
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.38606357574463,
+      "speedup": 1.0235511943832036,
+      "speedup_p10": 1.0171762931171853,
+      "speedup_p90": 1.0308502020561512
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 18.076697125000056,
+      "speedup": 1.0371373678237923,
+      "speedup_p10": 1.0362875505768194,
+      "speedup_p90": 1.0385528254867205
+     }
+    },
+    {
+     "network": "params/budget_1.5",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+     "plan_sha256": "56966d4051bc",
+     "param_red_pct": 15.961,
+     "mac_red_pct": 11.566,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 739.2403190024197,
+      "speedup": 1.1213086082569903
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.427487850189209,
+      "speedup": 1.0561840238263405,
+      "speedup_p10": 1.0558281190048306,
+      "speedup_p90": 1.0567133584844774
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.266479492187496,
+      "speedup": 1.0273807282741094,
+      "speedup_p10": 1.0236375888978089,
+      "speedup_p90": 1.029667605261133
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 17.941514500000025,
+      "speedup": 1.0436559597929715,
+      "speedup_p10": 1.041464266140561,
+      "speedup_p90": 1.045283649495281
+     }
+    },
+    {
+     "network": "params/budget_3.0",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_3.0",
+     "plan_sha256": "03ccb84df6c7",
+     "param_red_pct": 20.262,
+     "mac_red_pct": 15.764,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 711.2805924843997,
+      "speedup": 1.1653861247257877
+     },
+     "gpu_b32": {
+      "ms_per_image": 13.233511924743652,
+      "speedup": 1.0698767053774578,
+      "speedup_p10": 1.0686895497213498,
+      "speedup_p90": 1.0708940361693542
+     },
+     "gpu_b1": {
+      "ms_per_image": 22.040951728820797,
+      "speedup": 1.041117889904967,
+      "speedup_p10": 1.0357600428441303,
+      "speedup_p90": 1.044065544403382
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 17.689895375000006,
+      "speedup": 1.0608445413477041,
+      "speedup_p10": 1.0595478935893512,
+      "speedup_p90": 1.0623921005273567
+     }
+    },
+    {
+     "network": "params/budget_5.0",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_5.0",
+     "plan_sha256": "82d5e3742383",
+     "param_red_pct": 24.336,
+     "mac_red_pct": 19.137,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 686.2141828751191,
+      "speedup": 1.207955990934258
+     },
+     "gpu_b32": {
+      "ms_per_image": 12.952960014343262,
+      "speedup": 1.0952592379045334,
+      "speedup_p10": 1.0942986064672566,
+      "speedup_p90": 1.096297839174965
+     },
+     "gpu_b1": {
+      "ms_per_image": 21.872072219848633,
+      "speedup": 1.0490228944960798,
+      "speedup_p10": 1.0463134844479975,
+      "speedup_p90": 1.0564461082787995
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 17.433940625000005,
+      "speedup": 1.0751457241543088,
+      "speedup_p10": 1.0733998780252476,
+      "speedup_p90": 1.0768237525781974
+     }
+    },
+    {
+     "network": "params/budget_7.5",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_7.5",
+     "plan_sha256": "1417d0d70db2",
+     "param_red_pct": 28.177,
+     "mac_red_pct": 23.801,
+     "cpu_retimed": false,
+     "cpu_b1": {
+      "ms_per_image": 651.6823960701004,
+      "speedup": 1.2719639785680072
+     },
+     "gpu_b32": {
+      "ms_per_image": 12.686983585357666,
+      "speedup": 1.115739561118724,
+      "speedup_p10": 1.1149634182376218,
+      "speedup_p90": 1.117067565129267
+     },
+     "gpu_b1": {
+      "ms_per_image": 21.589048385620117,
+      "speedup": 1.0590711316910586,
+      "speedup_p10": 1.056734244562131,
+      "speedup_p90": 1.0624893265820112
+     },
+     "gpu_kernels_b1": {
+      "ms_per_image": 17.180969250000025,
+      "speedup": 1.0896749969317066,
+      "speedup_p10": 1.08853055454369,
+      "speedup_p90": 1.0911874730405486
+     }
+    }
+   ]
+  }
+ }
+}

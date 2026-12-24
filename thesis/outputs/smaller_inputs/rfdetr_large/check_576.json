@@ -1,0 +1,25 @@
+{
+ "model": "rfdetr_large",
+ "input_px": 576,
+ "check": "attention conversion on a 576 px probe, the build's own gate (rtol 1e-2)",
+ "converted": [
+  "transformer.decoder.layers.0.self_attn",
+  "transformer.decoder.layers.1.self_attn",
+  "transformer.decoder.layers.2.self_attn",
+  "transformer.decoder.layers.3.self_attn",
+  "backbone.0.encoder.encoder.encoder.layer.0.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.1.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.2.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.3.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.4.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.5.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.6.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.7.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.8.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.9.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.10.attention.attention",
+  "backbone.0.encoder.encoder.encoder.layer.11.attention.attention"
+ ],
+ "rel_diff": 0.0,
+ "ok": true
+}

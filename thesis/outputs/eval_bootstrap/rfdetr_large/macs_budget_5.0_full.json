@@ -1,0 +1,20 @@
+{
+ "model": "rfdetr_large",
+ "network": "macs/budget_5.0",
+ "cell": "results_final/rfdetr_large/allocated_macs/budget_5.0",
+ "plan_sha256": "70269e93ba5b",
+ "arm": "full",
+ "metric": 0.4532011675243133,
+ "recomputed_from_records": 0.4532011675243133,
+ "committed": 0.453201,
+ "params": 26700866,
+ "n_images": 5000,
+ "gates": {
+  "records_reproduce_metric": true,
+  "metric_reproduces_committed": true,
+  "params_match": true
+ },
+ "seconds": 648.9,
+ "device": "cuda",
+ "smoke": false
+}

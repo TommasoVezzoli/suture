@@ -1,0 +1,34 @@
+{
+ "": {
+  "ok": true,
+  "model": "rfdetr_large",
+  "seed": null,
+  "arm": "none",
+  "target": "propagated",
+  "metric_name": "AP",
+  "metric": 0.6309723374222974,
+  "n_images": 1024,
+  "eval_split": "planning",
+  "eval_split_name": "coco-train2017",
+  "eval_split_sha256": "70bc616daa7c",
+  "params": 33933218,
+  "macs_conv": 3362258944,
+  "macs_full": 3362258944,
+  "macs_linear": 44061975552,
+  "macs_total": 47424234496,
+  "n_layers": 0,
+  "n_consumers": 0,
+  "n_calib_images": 0,
+  "route_gap_max": null,
+  "route_gap_ok": null,
+  "timings": {
+   "build": 8.422,
+   "cost": 0.097,
+   "evaluate": 69.173,
+   "total": 77.696,
+   "unaccounted": 0.004
+  },
+  "t_intervention": null,
+  "sync_device": "none"
+ }
+}

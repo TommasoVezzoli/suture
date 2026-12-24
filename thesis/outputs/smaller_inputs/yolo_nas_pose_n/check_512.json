@@ -1,0 +1,8 @@
+{
+ "model": "yolo_nas_pose_n",
+ "input_px": 512,
+ "check": "the 640 px build against one prepared at this side: state and output",
+ "state_identical": true,
+ "max_abs_output_diff": 0.0,
+ "ok": true
+}

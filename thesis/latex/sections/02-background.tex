@@ -1,0 +1,539 @@
+\section{Background}
+\label{ch:background}
+
+This chapter introduces what the later chapters assume: how the layers of the
+four networks compute, how their tasks are scored, what makes a network expensive,
+and what a pruning method decides.
+
+\subsection{Neural networks and the convolution}
+\label{sec:bg-convnets}
+
+A feed-forward neural network is a composition of layers. Writing $h^{(0)} = x$
+for the input, layer $l$ computes
+\begin{equation}
+  h^{(l)} \;=\; \sigma\bigl(W^{(l)}h^{(l-1)} + b^{(l)}\bigr) ,
+  \qquad l = 1,\dots,L ,
+  \label{eq:bg-net}
+\end{equation}
+where the matrix $W^{(l)}$ holds the layer's \emph{weights}, the vector $b^{(l)}$
+is its \emph{bias}, and $\sigma$ is a fixed non-linearity applied entrywise,
+without which the composition would reduce to a single affine map. Such a layer is
+\emph{fully connected}: every output depends on every input. Weights and biases,
+the network's \emph{parameters}, are fitted by \emph{training}, which minimises a
+loss over a set of training examples by gradient descent. Every network compressed here is
+a \emph{pretrained network}, trained before compression begins, and no gradient
+step is taken afterwards.
+
+A \emph{convolution} restricts the fully connected layer for images:
+each output depends only on a small neighbourhood of the input, and the same
+coefficients are used at every position. Its input is a stack of $c_{\text{in}}$
+arrays of equal size, the \emph{channels}, and its output channel $i$ is produced
+by \emph{filter}~$i$, an array of $c_{\text{in}}\times K_h\times K_w$ weights slid
+across the input (Figure~\ref{fig:bg-conv}). For unit stride and without padding,
+\begin{equation}
+  y_{i,u,v} \;=\; b_i \;+\; \sum_{j=1}^{c_{\text{in}}}\sum_{p=1}^{K_h}\sum_{q=1}^{K_w}
+      W_{i,j,p,q}\; x_{j,\,u+p-1,\,v+q-1} .
+  \label{eq:bg-conv}
+\end{equation}
+The weights of a layer with $c_{\text{out}}$ output channels form an array of
+shape $c_{\text{out}}\times c_{\text{in}}\times K_h\times K_w$, whose slice
+$W_{i,:,:,:}$ is filter $i$. Output channel $i$ depends on filter $i$ and on no
+other, so deleting a filter deletes one output channel and leaves the rest of the
+layer unchanged.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.6\linewidth]{conv_layer.pdf}
+\caption{A convolutional layer. Each of the $c_{\text{out}}$ filters spans all
+$c_{\text{in}}$ input channels and produces one output channel, so removing a
+filter removes that channel and nothing else.}
+\label{fig:bg-conv}
+\end{figure}
+
+\paragraph{A convolution is a matrix product.} The input values that contribute
+to one output position form a patch of $K = K_hK_w$ positions in each input
+channel, which flattens into a column of $d = c_{\text{in}}K$ numbers. Placing
+these columns side by side, for every position of every image in a set, gives a
+matrix $X\in\R^{d\times N}$. Flattening each filter into a row turns $W$ into a
+$c_{\text{out}}\times d$ matrix, and \eqref{eq:bg-conv} becomes exactly
+$Y = WX + b\mathbf 1\T$ (Figure~\ref{fig:bg-im2col}). The rearrangement is known
+as im2col, and the identity holds however a library executes the convolution. A
+fully connected layer is the case $K = 1$, with one column per input vector, and in
+the transformer of Section~\ref{sec:bg-transformer} each token is one column. In
+this form a filter is a row of $W$, and so is each output unit of a fully
+connected layer. This thesis uses \emph{filter} generically for a row of either
+kind and \emph{channel} for its output; the filter is the unit removed. In a
+transformer a filter is called by its role: a feed-forward hidden unit, or a
+value channel.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{im2col.pdf}
+\caption{A convolution as a matrix product. Each output position draws a
+$K_h\times K_w$ patch from every input channel, and the flattened patch is one
+column of $X$. Each input channel owns $K$ consecutive rows of $X$ and the
+matching $K$ columns of $W$, so removing channel 1 removes both red blocks.}
+\label{fig:bg-im2col}
+\end{figure}
+
+Chapter~\ref{ch:method} uses two properties of this form. The rows of $X$ come
+in blocks of $K$, one block per input channel, so deleting an input channel
+deletes a block of rows of $X$ and the matching columns of $W$. And $XX\T$ is
+$d\times d$ whatever $N$ is, so it can be accumulated over any number of images
+without storing them.
+
+\subsection{Normalisation layers}
+\label{sec:bg-norm}
+
+A layer is often followed by a \emph{normalisation} layer, which keeps the scale
+of the activations stable during training. In convolutional networks it is
+usually \emph{batch normalisation}, which during training standardises each
+channel with the mean and variance of the current batch and keeps running
+averages of both. At inference
+it applies the stored mean $m_i$ and variance $v_i$ of channel $i$, with two
+learned numbers $\gamma_i$ and $\beta_i$:
+\begin{equation}
+  z_i \;\longmapsto\; \gamma_i\,\frac{z_i - m_i}{\sqrt{v_i + \varepsilon}} + \beta_i
+  \;=\; \alpha_i z_i + \theta_i ,
+  \qquad
+  \alpha_i \;=\; \frac{\gamma_i}{\sqrt{v_i + \varepsilon}} ,
+  \qquad
+  \theta_i \;=\; \beta_i - \alpha_i m_i ,
+  \label{eq:bg-bn}
+\end{equation}
+with $\varepsilon$ a small constant. At inference the layer is a fixed scale and
+shift of each channel, so it folds into the convolution before it: replacing
+filter $i$ by $\alpha_i W_{i,:,:,:}$ and its bias by $\alpha_i b_i + \theta_i$
+gives the same output, and the folded weights are what the deployed network
+applies. The stored $m_i$ and $v_i$ are running estimates accumulated over the
+batches seen during training. They are marginal statistics, one pair per channel,
+and say nothing about how two channels vary together, which bounds what can be repaired
+from them alone
+(Section~\ref{sec:m-datafree}). \emph{Layer normalisation}, used in transformers,
+standardises each token across its channels with statistics of that token alone,
+at inference as in training, and stores none.
+
+\subsection{The transformer}
+\label{sec:bg-transformer}
+
+A vision transformer~\cite{dosovitskiy2021vit} divides an image into square
+patches and maps each patch to a vector of $D$ numbers, a \emph{token}. The image
+becomes a sequence of $T$ tokens of equal width, which each layer of the network
+updates in two steps, a self-attention and a feed-forward network~\cite{vaswani2017attention}.
+In the vision transformer,
+each step reads the tokens through a layer normalisation and adds its output back
+to them, so the tokens are carried from
+layer to layer as a running sum, the \emph{residual stream}.
+
+The \emph{feed-forward network} acts on each token separately: two fully
+connected layers with a non-linearity between them, $W_2\,\sigma(W_1x + b_1) +
+b_2$, whose hidden layer is several times wider than $D$. The \emph{self-attention}
+is the only step that mixes tokens. It computes three fully connected projections
+of every token, a query $q_t = W_Qx_t$, a key $k_t = W_Kx_t$ and a value
+$v_t = W_Vx_t$, and outputs for token $t$
+\begin{equation}
+  W_O \sum_{s=1}^{T} a_{ts}\, v_s ,
+  \qquad
+  a_{ts} \;=\; \frac{\exp\bigl(q_t\T k_s/\sqrt{d_k}\bigr)}
+                     {\sum_{s'=1}^{T}\exp\bigl(q_t\T k_{s'}/\sqrt{d_k}\bigr)} ,
+  \label{eq:bg-attn}
+\end{equation}
+with $d_k$ the width of a key. The output is an average of the values, weighted by
+how well each key matches the query, mapped back to width $D$ by the output
+projection $W_O$. The projections are split into several \emph{attention heads} of equal
+width, each with its own attention weights $a_{ts}$. These weights are computed from the
+input and are not parameters. The principal trainable weights of a transformer
+layer, its projections and its feed-forward layers, are fully connected layers and
+fit the matrix form of Section~\ref{sec:bg-convnets}, with one column per token;
+embeddings, normalisation scales and shifts, and a decoder's learned queries are
+parameters of other kinds. A detection transformer adds a \emph{decoder}, whose layers update a
+fixed set of learned query vectors, one per candidate object, by attending from
+them to the image tokens~\cite{carion2020detr}.
+
+\subsection{Three tasks and their measures}
+\label{sec:bg-detection}
+
+The networks compressed here perform three tasks (Figure~\ref{fig:bg-tasks}).
+
+\begin{figure}[t]
+\centering
+\includegraphics{tasks.pdf}
+\caption{The three tasks on one image of the COCO validation split. Detection
+returns a box, a class and a confidence per object, pose estimation a fixed list
+of joints per person, both drawn from the annotations; the image label on the
+left is illustrative, since COCO has none.}
+\label{fig:bg-tasks}
+\end{figure}
+
+\paragraph{Classification.} A classifier scores each of a fixed set of $C$
+classes and predicts the highest-scoring one. \emph{Top-1 accuracy} is the
+fraction of $n$ held-out images whose predicted class $\hat y(x_i)$ is the
+annotated one, an average of per-image terms,
+\begin{equation}
+  \mathrm{acc} \;=\; \frac1n \sum_{i=1}^{n} \mathbf 1\bigl\{\hat y(x_i) = y_i\bigr\} .
+  \label{eq:bg-acc}
+\end{equation}
+
+\paragraph{Detection and pose estimation.} A detector returns, for each image, a
+set of objects, whose number is not known in advance, each with a box, a class and a
+confidence. A \emph{pose estimator} adds, for each detected object, the image
+positions of a fixed list of keypoints; in the COCO keypoint task the objects are
+people and the keypoints are seventeen joints~\cite{cocokeypoints}. Scoring either means comparing two sets, and starts from a
+similarity between one prediction and one annotated object. For boxes $b$ and
+$\hat b$ it is the \emph{intersection over union},
+\begin{equation}
+  \mathrm{IoU}(b,\hat b) \;=\; \frac{\lvert b \cap \hat b\rvert}
+                                    {\lvert b \cup \hat b\rvert} .
+  \label{eq:bg-iou}
+\end{equation}
+For poses it is the \emph{object keypoint similarity}, which scores each joint's
+error against the area $a$ of the person and a per-joint constant $k_j$ set from
+the spread of human annotations~\cite{cocokeypoints},
+\begin{equation}
+  \mathrm{OKS} \;=\; \frac{1}{\lvert\mathcal V\rvert}\sum_{j\in\mathcal V}
+     \exp\!\left(-\frac{\lVert \hat{\mathbf p}_j - \mathbf p_j\rVert^2}{2\,a\,k_j^2}\right) ,
+  \label{eq:bg-oks}
+\end{equation}
+where $\mathbf p_j$ and $\hat{\mathbf p}_j$ are the annotated and predicted
+positions of joint $j$ and $\mathcal V$ is the set of joints the annotation
+labels, visible or not. Both lie in $[0,1]$ and equal $1$ for a perfect
+prediction; $\mathrm{sim}$ denotes whichever applies.
+
+\paragraph{Average precision.} For one class and one threshold $t$, the
+predictions over the whole evaluation set are sorted by confidence and taken in
+turn. A prediction is a true positive if an annotated object of the same image,
+not yet matched, has $\mathrm{sim} \ge t$ with it, and that object is then
+consumed; otherwise it is a false positive, so a second prediction of a matched
+object is an error however well placed (Figure~\ref{fig:bg-ap}). After the first
+$r$ predictions, $\mathrm{TP}(r)$ of them true positives, with $n_{\mathrm{obj}}$ annotated
+objects in all, the precision is $P(r) = \mathrm{TP}(r)/r$ and the recall
+$R(r) = \mathrm{TP}(r)/n_{\mathrm{obj}}$. The precision is made non-increasing in recall by
+taking, at each recall level, the best precision reached at that recall or
+beyond. This curve is read at $101$ evenly spaced levels and averaged, and the
+result is averaged again over the classes and over ten thresholds:
+\begin{equation}
+  \mathrm{AP}_t \;=\; \frac{1}{101}\sum_{j=0}^{100}\;
+      \max_{r\,:\,R(r)\ge j/100} P(r) ,
+  \qquad
+  \mathrm{AP} \;=\; \frac{1}{\lvert\mathcal T\rvert}
+      \sum_{t\in\mathcal T} \overline{\mathrm{AP}_t} ,
+  \label{eq:bg-ap}
+\end{equation}
+the bar denoting the mean over classes (one class, person, for pose) and
+$\mathcal T$ the ten thresholds, from $0.50$ to $0.95$ in steps of $0.05$. This is
+the main construction of the standard COCO evaluation, which adds rules omitted
+here, such as how annotations marked as crowds are treated. Its settings govern
+every average precision reported in this thesis, under \eqref{eq:bg-iou} for
+boxes and \eqref{eq:bg-oks} for poses, except that for poses the thirty
+highest-scoring detections per image are scored, where the standard evaluation
+keeps twenty (Appendix~\ref{sec:app-baselines}). The two are the same construction over different similarities, and a
+value under one is never compared with a value under the other.
+
+\begin{figure}[t]
+\centering
+\includegraphics{ap.pdf}
+\caption{Scoring a detector. Left: predictions are matched to annotated objects
+in order of confidence, each object at most once, so a duplicate is a false
+positive. Right: average precision is the mean of the non-increasing
+precision--recall curve over evenly spaced recall levels.}
+\label{fig:bg-ap}
+\end{figure}
+
+Average precision depends on the predictions only through which of them pass
+the threshold and in what order they are sorted: deleting a duplicate can raise it
+although no box has moved. It is computed over the whole evaluation set at once,
+and unlike accuracy it is not a sum over images. Accuracy has a threshold of its
+own, since an image changes its contribution only when its highest-scoring class
+changes. Neither score therefore moves in proportion to a quantity measured inside
+one layer, such as the reconstruction error Chapter~\ref{ch:method} minimises. A
+small change in a layer's output can reorder many predictions, and a large change
+in channels the later layers barely use may leave the score where it was.
+
+\paragraph{From raw outputs to objects.} Many detectors predict densely: at
+every position of their last feature maps they output class scores and a box,
+thousands of candidates per image with many near-duplicates. \emph{Non-maximum suppression} thins them:
+it drops candidates below a confidence threshold, and each candidate kept removes
+the others of its class that overlap it beyond a second threshold. A detection
+transformer, trained to match each object with exactly one prediction, needs no
+such stage~\cite{carion2020detr}. Of the two detectors compressed here
+(Section~\ref{sec:bg-architectures}), the pose estimator uses non-maximum
+suppression and the detection transformer does not. The post-processing holds no weights, so pruning leaves
+it unchanged; Section~\ref{sec:exp-protocol} fixes its settings.
+
+\subsection{The four networks}
+\label{sec:bg-architectures}
+\suppressfloats[t]
+
+The four networks are described here by the structures that matter when filters
+are removed; Section~\ref{sec:exp-ladder} gives the pretrained networks and their
+data.
+
+\emph{SimpleCNN} is a classifier of two convolutions, each followed by pooling,
+and three fully connected layers (Figure~\ref{fig:bg-simplecnn}).
+Each layer feeds a single successor, so removing a filter removes one input
+channel of the next layer and nothing more. Almost all of its parameters sit in
+the fully connected layers, and almost all of its arithmetic in the convolutions.
+
+\begin{figure}[t]
+\centering
+\includegraphics{arch_simplecnn.pdf}
+\caption{SimpleCNN: two convolutions and three fully connected layers in
+sequence; every layer feeds exactly one successor.}
+\label{fig:bg-simplecnn}
+\end{figure}
+
+\emph{ResNet-20}~\cite{he2016resnet} is a classifier of three stages of three
+residual blocks (Figure~\ref{fig:bg-resnet20}). A residual block
+computes $x + f(x)$, with $f$ two convolutions, so $f$ must output the channels
+the bypass carries, and the sum passes to the next block, which adds to it again.
+At the two transitions where a stage doubles the width and halves the
+resolution, the bypass cannot carry $x$ unchanged; this network passes it through
+a $1\times1$ convolution, a \emph{projection}, one of the shortcut options of the
+original design.
+Every convolution writing into this running sum is therefore tied to one width:
+the second convolution of each block, the first convolution of the network and
+the two projections at the stage transitions form three such groups, one per
+stage. Only the first convolution of each block can be narrowed on its own. The
+others can be cut only together, as one group, which this thesis does not do
+(Section~\ref{sec:m-couplings}), so only part of this network is pruned.
+
+\begin{figure}[t]
+\centering
+\includegraphics{arch_resnet20.pdf}
+\caption{ResNet-20: three stages of three residual blocks, one expanded. The
+first convolution of a block can be narrowed on its own; the second writes into
+the bypassed stream and cannot.}
+\label{fig:bg-resnet20}
+\end{figure}
+
+\emph{YOLO-NAS-Pose-N}~\cite{aharon2021sg} is a one-stage pose estimator: it
+predicts densely, in a single pass (Figure~\ref{fig:bg-yolo}). A \emph{backbone}, a single strided convolution (the
+\emph{stem}) followed by four stages, halves the resolution at each of them while widening the channels. A \emph{neck} fuses the
+three coarsest resolutions, from coarse to fine and back, so that the early maps,
+which localise well, meet the late ones, which classify well. One \emph{head} per
+fused resolution predicts a box, a confidence and the seventeen joints at every
+position. One layer often feeds several later ones, and the neck joins maps side
+by side along the channel axis (Section~\ref{sec:m-graph}).
+Many of its blocks are trained as parallel branches, a $3\times3$ convolution, a
+$1\times1$ convolution and, where the shapes allow, an identity, whose outputs are
+summed; before deployment the branches are merged into a single convolution~\cite{ding2021repvgg},
+here in the quantisation-aware form of~\cite{chu2024qarepvgg}.
+The merged network is the one pruned here, so each such
+block is pruned as an ordinary convolution. Its
+widths and blocks came from an automated search under a cost objective~\cite{aharon2021sg},
+so its shape is already tuned for cost.
+
+\begin{figure}[t]
+\centering
+\includegraphics{arch_yolo.pdf}
+\caption{YOLO-NAS-Pose-N: a four-stage backbone, a neck that fuses the three
+coarsest resolutions from coarse to fine and back, and one head per fused
+resolution with a box, a class and a keypoint branch.}
+\label{fig:bg-yolo}
+\end{figure}
+
+\looseness=-1
+\emph{RF-DETR-Large}~\cite{robinson2025rfdetr} is a detection transformer~\cite{carion2020detr}
+scored by box average precision
+(Figure~\ref{fig:bg-rfdetr}). Its backbone, a DINOv2 vision transformer~\cite{oquab2024dinov2}
+that RF-DETR adapts to $16\times16$ patches and to attention
+within windows in some layers, divides the $704\times704$ image into a $44\times44$
+grid of patches and
+passes the tokens through twelve layers. A convolutional projector turns the
+backbone's output into one feature map on the same grid, and a four-layer decoder updates a fixed
+set of learned queries, each decoded into one candidate object. Most of its
+weights are in fully connected layers. Pruning can narrow the hidden layer of each
+feed-forward network, including the small ones that predict boxes, and the value
+projections of the self-attentions, once these are rewritten in an equivalent form
+that lets the value width change. Section~\ref{sec:m-linear} explains why the
+other widths are left intact.
+
+\begin{figure}[t]
+\centering
+\includegraphics{arch_rfdetr.pdf}
+\caption{RF-DETR-Large: a transformer backbone over image patches, a
+convolutional projector that turns its output into one feature map, and a
+decoder whose learned queries each produce one candidate. One backbone layer is
+expanded below.}
+\label{fig:bg-rfdetr}
+\end{figure}
+
+\subsection{What a network costs}
+\label{sec:bg-cost}
+
+The \emph{parameter count} is the number of learned scalars, a measure of
+storage independent of numerical precision; a convolution holds
+$c_{\text{out}}c_{\text{in}}K_hK_w$ weights and, if it has a bias,
+$c_{\text{out}}$ more. The \emph{multiply-accumulate count} (MACs) is the number
+of multiply-and-add operations in one forward pass; for a convolution whose
+output channels are $H'\times W'$,
+\begin{equation}
+  \mathrm{MACs} \;=\; c_{\text{out}}\,c_{\text{in}}\,K_hK_w\,H'W' .
+  \label{eq:bg-macs}
+\end{equation}
+A fully connected layer applied to $T$ tokens, or to $T$ input vectors, holds
+$c_{\text{out}}c_{\text{in}}$ weights and costs $c_{\text{out}}c_{\text{in}}T$
+MACs, so $T$ plays the part of $H'W'$. As an illustration, a full self-attention
+over $T$ tokens costs its four projections, each a fully connected layer, plus
+about $2T^2D$ MACs for the products of queries with keys and of attention weights
+with values, which hold no parameters; attention restricted to windows costs less.
+The counts this thesis reports are taken from each network's executed operations,
+not from these formulas. Neither count determines \emph{latency}, which depends also on memory traffic,
+on how well the available kernels suit the layer shapes, and on work outside the
+weights, such as non-maximum suppression.
+
+Through the factor $H'W'$ the two counts weight layers differently:
+in a convolutional network the shallow, high-resolution layers tend to dominate
+the arithmetic and the deep, wide ones the storage, while every layer of a
+transformer backbone runs on the same $T$ tokens. A reduction in parameters
+therefore does not imply the same reduction in operations. Section~\ref{sec:exp-cost}
+states what this thesis reports.
+
+\subsection{Pruning}
+\label{sec:bg-pruning}
+\label{sec:bg-families}
+
+Pruning removes weights, or whole structures of them, from a network, most often
+one already trained, and combines with the other ways of making a network cheaper~\cite{cheng2024prunesurvey}:
+quantisation stores and computes weights and activations at a lower
+numerical precision~\cite{nagel2021whitepaper}, low-rank
+factorisation replaces a weight matrix or tensor by a product of smaller factors,
+and knowledge distillation
+trains a smaller network to imitate a larger one~\cite{hinton2015distilling}.
+The method
+of Chapter~\ref{ch:method} resembles distillation confined to one layer, solved
+in closed form rather than by gradient descent.
+
+Pruning methods differ first in the shape of what they delete
+(Figure~\ref{fig:bg-granularity}). \emph{Unstructured} pruning zeroes individual
+weights anywhere, and \emph{semi-structured} pruning keeps a fixed number of
+weights in every small group of consecutive ones, canonically two of every four,
+a pattern some hardware accelerates. Both leave the weight tensors at their
+original size, so unless the deployment software skips the zeros nothing is
+smaller or faster. \emph{Structured} pruning deletes whole filters. Removing a
+set of filters from one layer is called a \emph{cut} in what follows: a layer
+keeping $k$ of its $c_{\text{out}}$ filters is rebuilt as a $k$-filter layer, the
+layers that read it lose the matching input channels, and the result is an ordinary, smaller
+network, though how much faster it runs still depends on the hardware. All
+pruning in this thesis is structured. At a given fraction of weights removed the
+structured masks are a subset of the unstructured ones, so accuracies reported
+for the two at the same fraction describe different problems.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{granularity.pdf}
+\caption{Three granularities on one weight matrix whose rows are filters; blue
+cells survive and red cells are removed. Unstructured and semi-structured
+pruning leave a matrix of the original size; structured pruning deletes whole
+rows and leaves a smaller one.}
+\label{fig:bg-granularity}
+\end{figure}
+
+\paragraph{Three decisions.} Whatever its granularity, a pruning method decides
+which units go (\emph{importance}, by a score in which higher means more
+important), what happens to the surviving weights (\emph{repair}), and what
+fraction each layer loses (\emph{allocation}). In this thesis a repair is an
+analytic adjustment of the survivors that uses no labels and no gradients, also
+called \emph{compensation}; further training with labels and gradients is
+\emph{fine-tuning}. The repair is the object of study.
+One importance criterion is used throughout (Section~\ref{sec:m-selection}), the
+allocation is held fixed whenever two repairs are compared, and neither is
+proposed as a new method.
+
+\subsubsection{Deciding what to remove}
+\label{sec:bg-importance}
+
+The simplest criterion scores a filter by the size of its weights, usually the
+Euclidean norm $\lVert W_{i,:,:,:}\rVert_2$, best taken after the folding of
+\eqref{eq:bg-bn}, since a small filter followed by a large $\alpha_i$ is not small
+in effect. First-order criteria estimate the change in the loss from its
+gradient, which near a minimum averages towards zero, so each estimate is squared
+before it is averaged~\cite{molchanov2019importance}. Second-order criteria use the \emph{Hessian} $H$, the matrix of second
+derivatives of the loss with respect to the weights. Optimal Brain Damage~\cite{lecun1990obd} assumes it
+diagonal and leaves the other weights where they are; Optimal Brain Surgeon~\cite{hassibi1993obs}
+lets them move to compensate. At a trained minimum the
+gradient vanishes, so a second-order Taylor expansion gives the rise in the loss
+caused by a change $\Delta w$ of the weights as $\tfrac12 \Delta w\T H \Delta w$.
+Deleting weight $w_q$ then costs the smallest such rise,
+\begin{equation}
+  \min_{\Delta w} \tfrac12 \Delta w\T H \Delta w
+  \quad\text{subject to}\quad e_q\T\Delta w + w_q = 0 ,
+  \label{eq:bg-obs}
+\end{equation}
+with $e_q$ the $q$-th unit vector. The solution is an update
+$\Delta w = -w_q H^{-1}e_q/[H^{-1}]_{qq}$ of all the weights and a cost
+$\tfrac12 w_q^2/[H^{-1}]_{qq}$. Because it yields an update and not only a score,
+\eqref{eq:bg-obs} is the ancestor of what this thesis calls compensation, and
+structured pruning replaces the coordinate $q$ by a group. For a whole network
+$H$ has one row and one column per weight, far too large to form for millions of
+weights. Chapter~\ref{ch:related} follows the line of work that replaces the loss
+by a small objective defined one layer at a time, and the criterion used in every
+experiment here is the group form of \eqref{eq:bg-obs} on that objective
+(Section~\ref{sec:m-selection}).
+
+\subsubsection{Fine-tuning and retraining}
+\label{sec:bg-recovery}
+
+A pruned network can also be trained further: from the weights that survive,
+briefly at a low learning rate or with the learning-rate schedule rewound to an
+earlier point~\cite{renda2020comparing}, or from scratch. For structured pruning
+with enough retraining a random start matches the inherited weights~\cite{liu2019rethinking},
+so an accuracy reached after long retraining describes
+the pruned shape as much as the weights kept. No accuracy in this thesis comes
+from fine-tuning or from retraining.
+
+\subsection{Notation}
+\label{sec:bg-notation}
+
+Table~\ref{tab:bg-notation} lists the symbols used from Chapter~\ref{ch:method}
+on. $\Sigma$ always denotes a centred second moment, a covariance with the mean
+subtracted, and its subscripts name the variables, as in $\Sigma_{PS}$.
+
+\begin{table}[!htbp]
+\centering
+\begin{spacing}{1.0}
+\small
+\begin{tabularx}{\linewidth}{@{}p{0.19\linewidth} X r@{}}
+\toprule
+\textbf{Symbol} & \textbf{Meaning} & \textbf{Section} \\
+\midrule
+$c$ or $c_{\text{out}}$, $c_{\text{in}}$ & output and input channels of a layer & \ref{sec:m-producer-consumer} \\
+$K = K_hK_w$ & positions in one filter & \ref{sec:m-producer-consumer} \\
+$d = c_{\text{in}}K$ & length of one input patch &\ref{sec:m-producer-consumer} \\
+$N$ & number of patches gathered over the calibration images & \ref{sec:m-producer-consumer} \\
+$X \in \R^{d\times N}$, $Y$ & the input patches, and the original layer's output on them & \ref{sec:m-producer-consumer} \\
+$W$, $b$; $\widehat W_S$, $\widehat b$ & a layer's weights and bias, and their repaired values & \ref{sec:m-producer-consumer} \\
+$S$, $P$ & the input coordinates that survive and that are removed & \ref{sec:m-producer-consumer} \\
+$W_S$, $W_P$ & the columns of $W$ acting on $x_S$ and on $x_P$ & \ref{sec:m-producer-consumer} \\
+$\mu$, $\Sigma$ & a mean and a centred covariance over the calibration sample & \ref{sec:m-objective} \\
+$J$, $J^\star$, $J_\lambda$, $J_{\mathrm{ms}}$ & the error \eqref{eq:m-objective}, its minimum, its ridge-fit value, after the mean shift & \ref{sec:m-objective} \\
+$\lambda$; $s$, $\nu$ & the ridge $\lambda = \nu s$; $s$ the mean variance of a consumer's input & \ref{sec:m-closedform} \\
+$\alpha_i$, $\theta_i$ & a normalisation's fixed scale and shift at inference, \eqref{eq:bg-bn} & \ref{sec:bg-norm} \\
+\addlinespace
+$M^{\dagger}$ & the Moore--Penrose pseudoinverse of a matrix $M$ & \ref{sec:m-predictive} \\
+$B^\star$, $\kappa^\star$ & the best affine prediction of $x_P$ from $x_S$ & \ref{sec:m-predictive} \\
+$e$, $\Sigma_{P|S}$ & what that prediction misses, and its covariance & \ref{sec:m-twoterms} \\
+$\widehat X^{(\ell)}$; $W^{(\ell)}$, $b^{(\ell)}$ & layer $\ell$'s input after earlier repairs; its weights before its own & \ref{sec:m-sequential} \\
+\addlinespace
+$\sigma_i$, $\sigma_i^\star$ & the spread of channel $i$ of the target and of the repaired output & \ref{sec:m-varcorr} \\
+$r$, $u_i$ & the residual $y - \widehat y$; the share of $\sigma_i^2$ the repair lacks & \ref{sec:m-varcorr} \\
+$\eta_i$ & the variance correction's factor $\sigma_i/\sigma_i^\star$ & \ref{sec:m-varcorr} \\
+$\sigma_i^{\mathrm{ms}}$ & the spread of channel $i$ of the cut layer, weights left alone & \ref{sec:m-varcorr} \\
+\addlinespace
+$(q, o, \omega, \pi)$ & consumer; window offset and width; coordinates per channel & \ref{sec:m-graph} \\
+$G$, $H$, $\mathcal C_G$ & one channel's coordinates, the Hessian, the cost of removing $G$ & \ref{sec:m-selection} \\
+\addlinespace
+$\rho$ & the fraction of its filters a layer keeps & \ref{sec:m-allocation} \\
+$\ell = 1,\dots,L$ & an admitted producer and their number (in \ref{sec:m-sequential}, a planned layer) & \ref{sec:m-allocation} \\
+$\mathcal K_\ell$, $k$ & the candidate keep-counts of layer $\ell$, and one of them & \ref{sec:m-allocation} \\
+$g_\ell(k)$, $d_\ell(k)$, $p_\ell(k)$ & saving, drop and penalty of cutting layer $\ell$ alone to $k$ & \ref{sec:m-allocation} \\
+$\tau$, $\delta$ & the penalty budget, and the width of one penalty bin & \ref{sec:m-allocation} \\
+\addlinespace
+$d_{\mathrm{ms}}$, $d_{\mathrm{solve}}$ & single-layer drop under the mean shift and under the solve & \ref{sec:res-mechanism} \\
+$R^2_x$, $R^2_{y^*}$ & the share of $x_P$'s variance predicted, and of the error removed & \ref{sec:res-mechanism} \\
+\bottomrule
+\end{tabularx}
+\end{spacing}
+\caption{Symbols used from Chapter~\ref{ch:method} on.}
+\label{tab:bg-notation}
+\end{table}

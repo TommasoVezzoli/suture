@@ -1,0 +1,278 @@
+\section{Experimental setup}
+\label{ch:setup}
+\suppressfloats[t]
+
+This chapter fixes what every measurement in Chapter~\ref{ch:results} shares; the
+procedure particular to each experiment is stated there, beside its results.
+
+\subsection{Research questions and networks considered}
+\label{sec:exp-ladder}
+
+Four questions are asked of the method:
+\begin{enumerate}\itemsep2pt
+  \item Does the closed-form repair recover the task score that physical filter
+        removal loses?
+  \item Which of the five repair variants of Chapter~\ref{ch:method} recovers
+        most, and how stable is their order?
+  \item What does the allocator build from the single-layer measurements, and
+        does the sum of single-layer drops it bounds predict the drop the plan
+        realises?
+  \item Within each network, is the solve's gain in task score over the
+        mean-shift correction associated with a statistic of the repaired
+        layer, computed from its weights and the calibration images without
+        any task score?
+\end{enumerate}
+
+The first three are asked of the four networks of
+Section~\ref{sec:bg-architectures} (Table~\ref{tab:exp-models}); the fourth only of
+ResNet-20, YOLO-NAS-Pose-N and RF-DETR-Large, because SimpleCNN has four layers that
+can be cut, too few to measure an association across layers
+(Section~\ref{sec:res-mechanism}). The two detectors are chosen to cover two
+different tasks, pose estimation and object detection, so that with the classifiers
+the repair is measured on three vision tasks. 
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}lYcrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Task and measure} & \textbf{Input} & \textbf{Parameters} & \textbf{MACs} & \textbf{\shortstack[r]{Dense\\reference}} \\
+\midrule
+SimpleCNN       & classification, top-1 & $32^2$  & 0.55\,M  & 6.14\,M  & $0.8588$ \\
+ResNet-20       & classification, top-1 & $32^2$  & 0.27\,M  & 40.81\,M & $0.9184$ \\
+YOLO-NAS-Pose-N & pose estimation, OKS AP & $640^2$ & 6.86\,M & 9.37\,G  & $0.6008$ \\
+RF-DETR-Large   & detection, box AP     & $704^2$ & 33.93\,M & 62.78\,G & $0.5652$ \\
+\bottomrule
+\end{tabularx}
+\caption{The four networks and their dense scores on the evaluation split
+(Table~\ref{tab:exp-splits}). CIFAR-10~\cite{krizhevsky2009cifar} has ten classes;
+COCO~\cite{lin2014coco} has 80 object classes, and its pose task annotates persons
+only. Parameters and MACs per image are counted as in Section~\ref{sec:exp-cost}.}
+\label{tab:exp-models}
+\end{table}
+
+The four networks differ at once
+in architecture, task, measure, data, software and trained weights, so no result
+is compared across networks: every claim in Chapter~\ref{ch:results} is about one
+network against its own dense reference. Each network is one trained instance:
+SimpleCNN and ResNet-20 were trained for this thesis, and the detectors are the
+published pretrained networks, never retrained.
+
+
+
+\subsection{Evaluation}
+\label{sec:exp-protocol}
+
+Each detector is evaluated with its own package's preprocessing, decoding of raw
+outputs into a list of objects (Section~\ref{sec:bg-detection}), and scoring
+(Table~\ref{tab:exp-decode}); the classifiers need no decoding. RF-DETR-Large is
+evaluated, dense and pruned, with its self-attentions in the equivalent form of
+Section~\ref{sec:m-linear}.
+RF-DETR-Large is scored by the standard COCO evaluation and YOLO-NAS-Pose-N by
+its package's keypoint metric~\cite{aharon2021sg}, which differs from it in one
+setting (Appendix~\ref{sec:app-baselines}). Every score of a network, dense or
+pruned, comes from that one evaluation. No setting is tuned against the evaluation measure.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\linewidth}{@{}p{0.24\linewidth}YY@{}}
+\toprule
+ & \textbf{YOLO-NAS-Pose-N} & \textbf{RF-DETR-Large} \\
+\midrule
+Resize            & letterbox to $640^2$ & square resize to $704^2$ \\
+Confidence threshold & $0.01$            & $0.0$ \\
+Candidates        & $300$ before suppression, $30$ after & the $300$ highest scores over all queries and classes, so one query can give several \\
+Detections scored & $30$ per image & $100$ per image and class \\
+Suppression       & overlap threshold $0.7$ & none \\
+Scored in         & the letterboxed frame, by the package's keypoint metric & original image coordinates, by the standard COCO evaluation \\
+\bottomrule
+\end{tabularx}
+\caption{Decoding and scoring of the two detectors.}
+\label{tab:exp-decode}
+\end{table}
+
+\subsection{Data roles}
+\label{sec:exp-calibration}
+
+Every network's data serve three roles (Table~\ref{tab:exp-splits}).
+\emph{Calibration} images are what the repair fits on and the selector ranks
+filters on; neither reads their annotations. On the detectors they are checked to
+be representative of the training pool: statistics of their annotations, such as
+how many persons or objects an image holds and how large they are, lie within the
+range of 1{,}000 random draws of the same size (Appendix~\ref{sec:app-draws}).
+\emph{Planning} images are where the single-layer table is measured and the plan
+is chosen, with their annotations. Both are drawn
+from the training pool and are disjoint. \emph{Evaluation} is the held-out split;
+the repair, the selection, the single-layer table and the choice of plan never
+read it. The planning images were seen in training, so their scores rank layers
+and plans and never report performance. Two analyses of the method are also
+measured on them, because both read the single-layer table: how well the allocator predicts a plan's drop
+(Section~\ref{sec:res-allocator}) and the association of
+Section~\ref{sec:res-mechanism}. The repair is label-free; the pipeline
+around it is not.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}lYrrY@{}}
+\toprule
+\textbf{Network} & \textbf{Training pool} & \textbf{Calibration} & \textbf{Planning} & \textbf{Evaluation} \\
+\midrule
+SimpleCNN       & CIFAR-10 training     & 16{,}384 & 10{,}000 & CIFAR-10 test, 10{,}000 \\
+ResNet-20       & CIFAR-10 training     & 512      & 10{,}000 & CIFAR-10 test, 10{,}000 \\
+YOLO-NAS-Pose-N & COCO \texttt{train2017} & 256    & 1{,}024  & \texttt{val2017}, 5{,}000 \\
+RF-DETR-Large   & COCO \texttt{train2017} & 512    & 1{,}024  & \texttt{val2017}, 5{,}000 \\
+\bottomrule
+\end{tabularx}
+\caption{The three data roles, in images. Calibration and planning images are
+disjoint draws from the training pool.}
+\label{tab:exp-splits}
+\end{table}
+
+\emph{The planning size.} On the classifiers the planning images number
+10{,}000, as many as the test split, so that the single-layer table ranks layers
+on as many images as the evaluation scores them. On the detectors every entry of
+the table is a full COCO evaluation, and the table has hundreds of entries, so the
+planning images are limited to 1{,}024, about a fifth of the evaluation split, to
+keep its cost within reach; the price is noisier entries
+(Section~\ref{sec:res-allocator}).
+
+\emph{The calibration size.} The repair of a consumer is a linear regression:
+from examples of the layer's input and of the output it should produce, it fits
+one weight per input. Like any regression, it needs more examples than
+weights; with too few, it reproduces the calibration images and not others. How
+many examples one image provides depends on the layer. A convolution applies the
+same weights at every position of its input, so each position is one example,
+tens to thousands per image, and the same holds for a linear layer applied to every
+token of a transformer: a few hundred images give these layers many more examples
+than weights. A fully connected layer reads the flattened features of the whole
+image at once and receives one example per image. SimpleCNN's first fully connected
+layer has $4{,}096$ inputs, which sets that network's size at $16{,}384$ images,
+four per input. Each size is then checked on a separate block of training images
+that the repair has not seen: doubling the number of calibration images raises the
+share of the reconstruction error that the repair removes there by at most $0.01$,
+on every consumer checked (Appendix~\ref{sec:app-calib}). The check reads the
+layer's output, not the task score.
+
+\emph{The ridge} is $\lambda = \nu s$ (Section~\ref{sec:m-closedform}): it grows
+with $s$, the average variance of the consumer's inputs before the cut, so that one
+coefficient $\nu$ regularises every layer to the same degree whatever the scale of
+its inputs. The bias is not penalised. The coefficient is $\nu = 10^{-3}$ on all
+four networks, chosen among four values, from $10^{-4}$ to $10^{-1}$, by the same
+check, on reconstruction alone (Appendix~\ref{sec:app-calib}).
+
+\emph{Replicate calibration draws} measure how much the results depend on which
+calibration images were used. A replicate has the calibration draw's size and
+shares no image with it, with the planning images or with another replicate: one on
+SimpleCNN, whose training pool has room for no more, and two on each other network.
+Every allocated operating point (Section~\ref{sec:exp-allocator}) is repaired again
+with each replicate, keeping the same plan and kept filters, and scored on the same
+evaluation images, so only the calibration images change. The reported scores are
+those of the main draw. Section~\ref{sec:res-variants} uses the replicates to check
+whether the order of the repair variants holds, and Appendix~\ref{sec:app-draws}
+counts where it changes.
+
+\subsection{Prunable layers}
+\label{sec:exp-e0}
+
+A producer is admitted only after the test of Section~\ref{sec:m-graph}: cut alone
+to half its width, it must leave every consumer's surviving inputs equal to the
+original network's. Table~\ref{tab:exp-reachable} gives the admitted producers and
+the share of each network's parameters they hold.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l r r r Y@{}}
+\toprule
+\textbf{Network} & \textbf{Admitted} & \textbf{Narrowable} & \textbf{$+$ re-solved} & \textbf{Not admitted} \\
+\midrule
+SimpleCNN       & 4  & $99.88\,\%$ & $100.0\,\%$ & the output layer \\
+ResNet-20       & 9  & $44.82\,\%$ & $98.09\,\%$ & every convolution writing into the residual sum, and the output layer \\
+YOLO-NAS-Pose-N & 70 & $83.53\,\%$ & $98.52\,\%$ & 39 of 109 convolutions: residual-sum writers, prediction layers, structures the method does not handle \\
+RF-DETR-Large   & 37 & $34.28\,\%$ & $67.54\,\%$ & queries, keys, residual-stream writers, the deformable cross-attention, the projector convolutions, prediction layers \\
+\bottomrule
+\end{tabularx}
+\caption{Admitted producers, and two shares of each network's parameters: those
+held in the admitted producers, which the method can narrow, and those held in the
+producers and their consumers, which it narrows or re-solves. Neither is a
+compression: cutting a producer removes only the matching input columns of each
+consumer, and what a plan removes is counted on the finished network.}
+\label{tab:exp-reachable}
+\end{table}
+
+The narrowable share is low on ResNet-20 because every convolution writing into
+its residual sum shares one width with the others and can only be cut together
+with them, which this thesis excludes by policy (Section~\ref{sec:m-couplings}).
+On RF-DETR-Large the layers writing into the residual stream are excluded for the
+same reason, and the queries, keys, deformable cross-attention and projector
+convolutions for the reasons of Section~\ref{sec:m-linear}. RF-DETR-Large's 37
+producers are mostly the first linear layer of each feed-forward block and each
+value projection (Appendix~\ref{sec:app-reach}).
+
+\FloatBarrier
+\subsection{The two measurement settings}
+\label{sec:exp-operating-points}
+
+Every pruned network in Chapter~\ref{ch:results} comes from one of two settings, named
+wherever a number is read. They differ in how the cut is chosen and in what the
+measurement is used to infer, so a number from one is never carried into a
+statement about the other.
+
+Both settings cut a layer in the same way. Its filters are chosen by the one
+selector of Section~\ref{sec:m-selection}, and no other is measured. How many it
+keeps follows one grid: a layer of width $c$ keeps $c\,i/8$ filters for
+$i = 1,\dots,7$, exactly, since every admitted width on the four networks is a
+multiple of eight. The allocator chooses among these seven fractions or leaves the
+layer uncut, and nothing between them.\label{sec:exp-selection}
+
+\paragraph{The single-layer measurement.}
+\label{sec:exp-sensitivity}
+One admitted producer is cut alone, at one fraction of the grid, and repaired,
+with the rest of the network intact. The sensitivity table applies it to every
+admitted producer at every fraction and scores it on the planning images; it
+prices each layer, and it is the table the allocator reads.
+Chapter~\ref{ch:results} also scores one such cut on the evaluation split, with
+its own protocol stated there. A single-layer measurement does not, in general,
+predict the score of a plan that cuts several layers.
+
+\paragraph{The allocated operating points.}
+\label{sec:exp-allocator}
+The allocator of Section~\ref{sec:m-allocation} distributes cuts unequally across
+the layers. Given a penalty budget, it returns the plan that removes the most while
+the single-layer drops of its cuts add up to no more than the budget; each drop is
+rounded up to a multiple of $\delta = 0.01$ percentage points. A plan's real drop differs from
+that sum (Section~\ref{sec:res-allocator}), so the budget is not set directly.
+Plans are built for a range of budgets, and each is repaired by the solve and
+scored on the planning images. For a \emph{target}, the largest drop in task score
+accepted on those images, the plan kept is the most compressed one that stays
+within it. The plans kept in this way are the allocated operating points. Each is
+cut once, repaired by each of the five variants and scored on the evaluation split.
+The cut is identical across the variants, so a difference between two of them
+belongs to the repair, on a cut chosen for the solve (Section~\ref{sec:res-repair}).
+Two allocation objectives are measured: the parameters removed, which is primary,
+and the multiply-accumulates removed.
+
+\subsection{Cost}
+\label{sec:exp-cost}
+
+The parameter count is the number of learned weights and biases, each counted
+once; the running statistics stored by normalisation layers are not counted.
+YOLO-NAS-Pose-N is counted with its re-parameterised blocks merged into single
+convolutions, the form in which it is evaluated (Section~\ref{sec:bg-architectures}).
+The multiply-accumulate count is that of one forward pass on one image at the
+input size of Table~\ref{tab:exp-models}, counted by PyTorch's operation
+counter. Attention is computed in its plain matrix form, so that the counter
+includes its two matrix products, queries with keys and attention weights with
+values, which belong to no layer. Activation functions, normalisation and other
+elementwise operations are not counted.
+
+Both counts are read on the finished network, never from the sum the allocator
+maximises (Section~\ref{sec:m-allocation}). The solve can write a bias into a
+consumer that had none, so at one
+plan a repaired network can hold a few more parameters than the unrepaired one;
+the repaired network's count is reported. A reduction is a percentage of the dense
+count, and a difference in accuracy or average precision is in percentage points (pp).
+Neither count is a latency, which depends as much on the hardware, the runtime
+and the work outside the network.

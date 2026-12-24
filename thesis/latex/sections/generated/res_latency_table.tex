@@ -1,0 +1,21 @@
+% Generated from the experiment results; do not edit by hand.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Device} & \textbf{\shortstack[r]{Dense, ms\\per image}} & \textbf{\shortstack[r]{Speed-up over\\the plans}} & \textbf{\shortstack[r]{Time saved per share\\of MACs removed}} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{YOLO-NAS-Pose-N}} \\
+\quad GPU, batch 32 & $2.85$ & $1.016$ to $1.169$ & $0.36$ \\
+\quad CPU, batch 1 & $120.5$ & $1.047$ to $1.304$ & $0.80$ \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{RF-DETR-Large}} \\
+\quad GPU, batch 32 & $14.18$ & $1.028$ to $1.116$ & $0.41$ \\
+\quad CPU, batch 1 & $828.9$ & $1.054$ to $1.272$ & $0.90$ \\
+\bottomrule
+\end{tabular}
+\caption{Time per image of every allocated network of both objectives against the dense one, single precision: on one NVIDIA A10G in PyTorch at batch 32, and on a CPU with 4 logical cores in ONNX Runtime at batch 1. No score is read. The speed-up is the dense time over the network's; the last column is the median, over the plans, of the share of time saved over the share of multiply-accumulates removed.}
+\label{tab:res-latency}
+\end{table}

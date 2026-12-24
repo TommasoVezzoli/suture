@@ -1,0 +1,18 @@
+% Generated from the experiment results; do not edit by hand.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Measure} & \textbf{Dense} & \textbf{\shortstack[r]{No\\repair}} & \textbf{Solve} & \textbf{\shortstack[r]{Loss\\(pp)}} & \textbf{Recovered} & \textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} \\
+\midrule
+SimpleCNN & top-1 & $0.8588$ & $0.6221$ & $0.8230$ & $3.58$ & $84.9\,\%$ & $45.1\,\%$ & $40.6\,\%$ \\
+ResNet-20 & top-1 & $0.9184$ & $0.3673$ & $0.8789$ & $3.95$ & $92.8\,\%$ & $28.1\,\%$ & $28.5\,\%$ \\
+YOLO-NAS-Pose-N & OKS AP & $0.6008$ & $0.2388$ & $0.5664$ & $3.44$ & $90.5\,\%$ & $30.3\,\%$ & $13.3\,\%$ \\
+RF-DETR-Large & box AP & $0.5652$ & $0.3820$ & $0.5265$ & $3.86$ & $78.9\,\%$ & $16.0\,\%$ & $11.6\,\%$ \\
+\bottomrule
+\end{tabular}
+\caption{One allocated operating point per network, on the evaluation split: the dense score, the score with no repair and after the closed-form solve, the loss that remains after the solve, in points of the network's own measure, and the share of the unrepaired loss the solve recovers. The point shown is the most compressed plan whose loss under the solve is below $5\pp$, a rule applied after the evaluation scores were read; the plans themselves were chosen on the planning split. Compression is the repaired network's.}
+\label{tab:res-representative}
+\end{table}

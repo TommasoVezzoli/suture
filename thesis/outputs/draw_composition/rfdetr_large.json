@@ -1,0 +1,151 @@
+{
+ "model": "rfdetr_large",
+ "pool": "train2017",
+ "pool_images": 118287,
+ "draw_size": 512,
+ "random_draws": 1000,
+ "random_from": "pool images in no draw and not planning",
+ "random_seed": 0,
+ "quantity": "per-image means over each draw; percentile = share of the random draws whose mean is below the block's",
+ "pool_mean": {
+  "has_object": 0.9913684513091041,
+  "objects": 7.185481075688791,
+  "categories": 2.899693119277689,
+  "has_person": 0.5420291325335835,
+  "crowd_regions": 0.08497975263553899,
+  "object_area_share": 0.30095566676017677,
+  "megapixels": 0.2759290215915528
+ },
+ "random_draw_mean_range": {
+  "has_object": [
+   0.97265625,
+   0.9921875,
+   1.0
+  ],
+  "objects": [
+   6.1875,
+   7.162109375,
+   8.23828125
+  ],
+  "categories": [
+   2.681640625,
+   2.89453125,
+   3.119140625
+  ],
+  "has_person": [
+   0.4765625,
+   0.541015625,
+   0.615234375
+  ],
+  "crowd_regions": [
+   0.041015625,
+   0.083984375,
+   0.138671875
+  ],
+  "object_area_share": [
+   0.26723082539619214,
+   0.3014863875084474,
+   0.34232557568505234
+  ],
+  "megapixels": [
+   0.26867786328125,
+   0.2758498935546875,
+   0.28160809375
+  ]
+ },
+ "blocks": {
+  "draw 0 (protocol)": {
+   "pool_positions": [
+    0,
+    511
+   ],
+   "mean": {
+    "has_object": 0.990234375,
+    "objects": 6.947265625,
+    "categories": 2.86328125,
+    "has_person": 0.51171875,
+    "crowd_regions": 0.080078125,
+    "object_area_share": 0.29203610086255544,
+    "megapixels": 0.27607219921875
+   },
+   "percentile_among_random": {
+    "has_object": 30.9,
+    "objects": 24.4,
+    "categories": 32.9,
+    "has_person": 9.0,
+    "crowd_regions": 35.6,
+    "object_area_share": 19.400000000000002,
+    "megapixels": 52.6
+   }
+  },
+  "draw 1": {
+   "pool_positions": [
+    512,
+    1030
+   ],
+   "mean": {
+    "has_object": 0.986328125,
+    "objects": 7.78125,
+    "categories": 3.017578125,
+    "has_person": 0.5703125,
+    "crowd_regions": 0.103515625,
+    "object_area_share": 0.3040851559822436,
+    "megapixels": 0.282825771484375
+   },
+   "percentile_among_random": {
+    "has_object": 9.2,
+    "objects": 97.0,
+    "categories": 92.9,
+    "has_person": 88.9,
+    "crowd_regions": 90.4,
+    "object_area_share": 59.4,
+    "megapixels": 100.0
+   }
+  },
+  "draw 2": {
+   "pool_positions": [
+    1031,
+    1543
+   ],
+   "mean": {
+    "has_object": 0.98828125,
+    "objects": 7.033203125,
+    "categories": 2.736328125,
+    "has_person": 0.544921875,
+    "crowd_regions": 0.11328125,
+    "object_area_share": 0.30214125014699733,
+    "megapixels": 0.2757806171875
+   },
+   "percentile_among_random": {
+    "has_object": 17.5,
+    "objects": 33.800000000000004,
+    "categories": 1.6,
+    "has_person": 54.1,
+    "crowd_regions": 97.6,
+    "object_area_share": 52.6,
+    "megapixels": 48.9
+   }
+  }
+ },
+ "category_mix_tv_distance": {
+  "random_min_median_max": [
+   0.0673774587435456,
+   0.09496945136656264,
+   0.1358435693469034
+  ],
+  "blocks": {
+   "draw 0 (protocol)": {
+    "distance": 0.09933125118136008,
+    "percentile_among_random": 64.9
+   },
+   "draw 1": {
+    "distance": 0.09493638541062287,
+    "percentile_among_random": 49.8
+   },
+   "draw 2": {
+    "distance": 0.13610403699707546,
+    "percentile_among_random": 100.0
+   }
+  }
+ }
+}

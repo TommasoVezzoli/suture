@@ -1,0 +1,1015 @@
+{
+ "model": "resnet20",
+ "registry_name": "resnet20",
+ "display_name": "ResNet-20",
+ "task": "CIFAR-10 classification",
+ "measure": "top-1 accuracy",
+ "trained_instances": [
+  0
+ ],
+ "generated_by": "scripts/build_result_manifests.py",
+ "inputs": {
+  "inputs_dir": "pipeline/rung2_resnet20",
+  "note": "the inputs are never copied; build_plan.py resolves cell.json and prunable_<model>.json as siblings of the CSV. SimpleCNN's are in results_final/, the others in pipeline/",
+  "sensitivity_table": {
+   "path": "pipeline/rung2_resnet20/sensitivity_resnet20.csv",
+   "sha256": "ed1ad0a7fd65",
+   "bytes": 17918
+  },
+  "selector_panel": {
+   "path": "pipeline/rung2_resnet20/filter_scores_resnet20.json",
+   "sha256": "5e3ad927a680",
+   "bytes": 14891
+  },
+  "wiring": {
+   "path": "pipeline/rung2_resnet20/prunable_resnet20.json",
+   "sha256": "92260b2892a3",
+   "bytes": 3172
+  },
+  "planning_split_dense": {
+   "path": "pipeline/rung2_resnet20/dense_resnet20.json",
+   "sha256": "d3993ae1147c",
+   "bytes": 703
+  }
+ },
+ "sensitivity": {
+  "variant_mean_shift": {
+   "path": "results_final/resnet20/sensitivity/mean_shift/sensitivity_resnet20.csv",
+   "sha256": "e389faadaf28",
+   "bytes": 18286
+  },
+  "variant_none": {
+   "path": "results_final/resnet20/sensitivity/none/sensitivity_resnet20.csv",
+   "sha256": "9757c3aa1f08",
+   "bytes": 15641
+  },
+  "primary": {
+   "path": "pipeline/rung2_resnet20/sensitivity_resnet20.csv",
+   "sha256": "ed1ad0a7fd65",
+   "bytes": 17918
+  },
+  "primary_is_authoritative": true
+ },
+ "plans": {
+  "dir": "results_final/resnet20/plans",
+  "candidates": {
+   "path": "results_final/resnet20/plans/candidates.json",
+   "sha256": "9bcb9332e53f",
+   "bytes": 4391
+  },
+  "manifest": null,
+  "files": [
+   "plan_tau0.5.json",
+   "plan_tau1.5.json",
+   "plan_tau1.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "plans_macs": {
+  "dir": "results_final/resnet20/plans_macs",
+  "candidates": {
+   "path": "results_final/resnet20/plans_macs/candidates.json",
+   "sha256": "d67ebc5f4c3e",
+   "bytes": 4816
+  },
+  "manifest": null,
+  "files": [
+   "plan_tau0.25.json",
+   "plan_tau0.5.json",
+   "plan_tau1.5.json",
+   "plan_tau1.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "measurements": {
+  "allocated": [
+   {
+    "cell": "results_final/resnet20/allocated/budget_0.05",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 7.569,
+      "param_red_pct_uncompensated": 7.634,
+      "drop_pp_solve": 1.12,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_0.05/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau0.5.json",
+     "plan_sha256": "e6d45fbb162c"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_0.15",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 11.791,
+      "param_red_pct_uncompensated": 11.868,
+      "drop_pp_solve": 1.07,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_0.15/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau1.json",
+     "plan_sha256": "0d8a8d2eb80f"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_0.3",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 17.048,
+      "param_red_pct_uncompensated": 17.166,
+      "drop_pp_solve": 1.79,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_0.3/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau1.5.json",
+     "plan_sha256": "a56427112bfe"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_0.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 20.649,
+      "param_red_pct_uncompensated": 20.773,
+      "drop_pp_solve": 2.7,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_0.5/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau3.json",
+     "plan_sha256": "728096633618"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_0.75",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 24.463,
+      "param_red_pct_uncompensated": 24.587,
+      "drop_pp_solve": 3.18,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_0.75/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau4.json",
+     "plan_sha256": "83ecf26d61bd"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 28.064,
+      "param_red_pct_uncompensated": 28.188,
+      "drop_pp_solve": 3.95,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_1.0/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau5.json",
+     "plan_sha256": "d67774a10580"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_1.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 32.303,
+      "param_red_pct_uncompensated": 32.426,
+      "drop_pp_solve": 5.45,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_1.5/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau7.5.json",
+     "plan_sha256": "bff8df2f1c92"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_2.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 34.848,
+      "param_red_pct_uncompensated": 34.971,
+      "drop_pp_solve": 7.03,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_2.0/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau10.json",
+     "plan_sha256": "86f21144cfed"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 38.875,
+      "param_red_pct_uncompensated": 38.998,
+      "drop_pp_solve": 9.26,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_3.0/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau15.json",
+     "plan_sha256": "f26474b32d67"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated/budget_5.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 46.291,
+      "param_red_pct_uncompensated": 46.415,
+      "drop_pp_solve": 14.07,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated/budget_5.0/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans/plan_tau20.json",
+     "plan_sha256": "bb5ed82c435b"
+    }
+   }
+  ],
+  "allocated_macs": [
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_0.02",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 2.939,
+      "param_red_pct_uncompensated": 2.974,
+      "drop_pp_solve": 0.55,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_0.02/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau0.25.json",
+     "plan_sha256": "a5b8d15ed628"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_0.05",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 3.572,
+      "param_red_pct_uncompensated": 3.613,
+      "drop_pp_solve": 0.95,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_0.05/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau0.5.json",
+     "plan_sha256": "85261a57fd0c"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_0.15",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 8.835,
+      "param_red_pct_uncompensated": 8.911,
+      "drop_pp_solve": 1.76,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_0.15/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau1.json",
+     "plan_sha256": "a0dd3eafde55"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_0.2",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 9.047,
+      "param_red_pct_uncompensated": 9.124,
+      "drop_pp_solve": 2.15,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_0.2/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau1.5.json",
+     "plan_sha256": "bcb00db6ede7"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_0.3",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 12.649,
+      "param_red_pct_uncompensated": 12.725,
+      "drop_pp_solve": 2.65,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_0.3/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau3.json",
+     "plan_sha256": "e0b4065e6fab"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_0.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 16.865,
+      "param_red_pct_uncompensated": 16.965,
+      "drop_pp_solve": 3.22,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_0.5/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau4.json",
+     "plan_sha256": "1102115ac223"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 22.141,
+      "param_red_pct_uncompensated": 22.264,
+      "drop_pp_solve": 5.29,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_1.0/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau7.5.json",
+     "plan_sha256": "c25c7a280e58"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_1.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 23.415,
+      "param_red_pct_uncompensated": 23.538,
+      "drop_pp_solve": 7.41,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_1.5/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau10.json",
+     "plan_sha256": "97448ca8b6b0"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_2.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 29.349,
+      "param_red_pct_uncompensated": 29.472,
+      "drop_pp_solve": 9.26,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_2.0/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau15.json",
+     "plan_sha256": "0fe7cb92d38e"
+    }
+   },
+   {
+    "cell": "results_final/resnet20/allocated_macs/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "5e3ad927a680",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.9184,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": "0",
+      "kind": "allocated",
+      "param_red_pct": 34.436,
+      "param_red_pct_uncompensated": 34.559,
+      "drop_pp_solve": 14.5,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/resnet20/allocated_macs/budget_3.0/ladder_resnet20.csv",
+    "plan": {
+     "path": "results_final/resnet20/plans_macs/plan_tau20.json",
+     "plan_sha256": "c8de6123fec3"
+    }
+   }
+  ]
+ },
+ "canonical_operating_points": {
+  "rule": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "purpose": "which four of N points the chapter's variant tables print. NOT a headline and NOT the diagnostic points.",
+  "param_red_pct": [
+   7.569,
+   28.064,
+   32.303,
+   46.291
+  ]
+ },
+ "diagnostic_operating_points": {
+  "rule": "the MOST COMPRESSED allocated point whose solve accuracy drop is still under the threshold; thresholds 5 and 10 percentage points",
+  "purpose": "where the architecture profile, activation propagation and any cached bundle are measured.",
+  "relation_to_the_headline": "NOT the headline. The thesis headline is ONE cell on ONE network, named with its figures in results_final/RESULTS.md; the deepest point of a network is a STRESS TEST, not the headline. budget_5.0 is NOT the headline on every network: the directory name is a PLANNING-split penalty budget, not a promise about evaluation loss, and on this model it may select a far deeper loss. The chapter's four-setting representative table uses `under_5pp` below, which IS an evaluation-loss rule.",
+  "measure_variant": "full",
+  "points": {
+   "under_5pp": {
+    "cell": "budget_1.0",
+    "param_red_pct": 28.064,
+    "drop_pp_solve": 3.95
+   },
+   "under_10pp": {
+    "cell": "budget_3.0",
+    "param_red_pct": 38.875,
+    "drop_pp_solve": 9.26
+   }
+  }
+ },
+ "diagnostics": [
+  {
+   "path": "results_final/resnet20/diagnostics/activation_propagation_budget_1.0.json",
+   "sha256": "9f30da02441e",
+   "bytes": 7771
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/activation_propagation_budget_3.0.json",
+   "sha256": "efb701943d15",
+   "bytes": 7769
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/arch_profile_budget_1.0.json",
+   "sha256": "d9032391963a",
+   "bytes": 14213
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/arch_profile_budget_3.0.json",
+   "sha256": "e62e4b9eb399",
+   "bytes": 14212
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/calibration_check_admitted_x4.json",
+   "sha256": "417d1fb441fe",
+   "bytes": 79487
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/calibration_check_budget_5.0.json",
+   "sha256": "8090a07962ea",
+   "bytes": 67619
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/calibration_check_budget_5.0_x2.json",
+   "sha256": "c87d9d8582ef",
+   "bytes": 73576
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/calibration_check_budget_5.0_x4.json",
+   "sha256": "8988923ada8f",
+   "bytes": 79806
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/conditional_covariance_seed0.json",
+   "sha256": "00fc41f43285",
+   "bytes": 36029
+  },
+  {
+   "path": "results_final/resnet20/diagnostics/eval_bootstrap.json",
+   "sha256": "5b57310a4055",
+   "bytes": 14083
+  }
+ ],
+ "variant_matrix": {
+  "required": [
+   "none",
+   "mean_shift",
+   "mean_var",
+   "full",
+   "full_var"
+  ],
+  "complete": true,
+  "incomplete_points": []
+ }
+}

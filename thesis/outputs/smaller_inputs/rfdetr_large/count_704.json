@@ -1,0 +1,17 @@
+{
+ "model": "rfdetr_large",
+ "input_px": 704,
+ "input_size": [
+  1,
+  3,
+  704,
+  704
+ ],
+ "macs": 62783389696,
+ "macs_by_op": {
+  "aten.convolution": 3362258944,
+  "aten.addmm": 44061975552,
+  "aten.bmm": 15359155200
+ },
+ "params": 33933218
+}

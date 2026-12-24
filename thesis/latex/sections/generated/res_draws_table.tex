@@ -1,0 +1,27 @@
+% Generated from the experiment results; do not edit by hand.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{\textbf{\shortstack{Solve minus the\\mean-and-variance\\correction (pp)}}} & \multicolumn{3}{c}{\textbf{\shortstack{Solve with the\\variance correction\\minus the solve (pp)}}} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+\textbf{Network} & smallest & median & largest & smallest & median & largest \\
+\midrule
+\multicolumn{7}{@{}l}{\emph{Parameter objective}} \\
+SimpleCNN & $-0.06$ & $+1.89$ & $+13.63$ & $-0.06$ & $0.00$ & $+0.15$ \\
+ResNet-20 & $+1.03$ & $+7.16$ & $+19.39$ & $-0.18$ & $+0.08$ & $+1.57$ \\
+YOLO-NAS-Pose-N & $+3.56$ & $+11.31$ & $+41.99$ & $-0.13$ & $+0.05$ & $+0.73$ \\
+RF-DETR-Large & $+4.21$ & $+8.81$ & $+29.61$ & $-0.15$ & $0.00$ & $+0.24$ \\
+\addlinespace
+\multicolumn{7}{@{}l}{\emph{Multiply-accumulate objective}} \\
+SimpleCNN & $-0.06$ & $+4.42$ & $+28.79$ & $-0.15$ & $0.00$ & $+0.26$ \\
+ResNet-20 & $+1.84$ & $+3.52$ & $+16.70$ & $-0.03$ & $+0.23$ & $+3.62$ \\
+YOLO-NAS-Pose-N & $+3.40$ & $+7.80$ & $+33.98$ & $-0.06$ & $+0.05$ & $+1.75$ \\
+RF-DETR-Large & $+4.06$ & $+9.90$ & $+27.64$ & $-0.07$ & $+0.03$ & $+0.38$ \\
+\bottomrule
+\end{tabular}
+\caption{Difference between the scores of two repair variants on the same cut, in points of each network's measure, main calibration draw, evaluation split. The difference is taken at every allocated operating point of a network and objective; the columns give its smallest, median and largest value over those points. A positive difference means the first variant scores higher.}
+\label{tab:res-draws}
+\end{table}

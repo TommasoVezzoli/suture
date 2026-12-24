@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[oc]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Environment
+.venv
+
+# Data, weights and generated artefacts: never committed
+/data
+/outputs
+*.pth
+*.pt
+*.onnx
+*.npz
+*.safetensors
+networks/resnet20/checkpoints/*_seed42*
+networks/resnet20/checkpoints/*_seed7*
+# The two small classifiers trained for the thesis are the exception
+!networks/simplecnn/checkpoints/simple_cnn_cifar10.pt
+!networks/resnet20/checkpoints/resnet20_cifar10_seed0.pt
+
+# LaTeX build products
+thesis/latex/*.aux
+thesis/latex/*.bbl
+thesis/latex/*.bcf
+thesis/latex/*.blg
+thesis/latex/*.log
+thesis/latex/*.out
+thesis/latex/*.run.xml
+thesis/latex/*.toc

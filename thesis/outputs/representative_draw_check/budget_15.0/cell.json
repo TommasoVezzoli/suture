@@ -1,0 +1,41 @@
+{
+ "model": "yolo_nas_pose_n",
+ "target": "propagated",
+ "l2": 0.001,
+ "ridge_form": "relative",
+ "varcorr_sigma": "captured",
+ "max_samples": null,
+ "calib_seed": 0,
+ "calib_batches": null,
+ "calib_batch": null,
+ "metric": "obc_greedy",
+ "scores_sha256": "5c1b2de7db89",
+ "plan_metric": "obc_greedy",
+ "plan_sha256": "ef05b8294599",
+ "selection_ablation": false,
+ "decompose": true,
+ "points": [
+  "allocated"
+ ],
+ "arms": [
+  "none",
+  "full"
+ ],
+ "seeds": [
+  null
+ ],
+ "invocations": [
+  {
+   "arms": [
+    "none",
+    "full"
+   ],
+   "points": [
+    "allocated"
+   ],
+   "seeds": [
+    null
+   ]
+  }
+ ]
+}

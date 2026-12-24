@@ -1,0 +1,384 @@
+{
+  "generated_by": "scripts/mac_table.py",
+  "torch_version": "2.5.1+cu121",
+  "torch_versions_verified": [
+    "2.5.1+cu121"
+  ],
+  "counter": "torch.utils.flop_counter.FlopCounterMode, math attention backend forced; FLOPs halved to multiply-accumulates",
+  "covers": "every convolution, matrix product and attention product one forward pass executes, over the whole model, for one sample at the network's own input size",
+  "note": "a multiply-accumulate count does not depend on the repair variant: the solve writes biases, and a bias is an addition",
+  "models": {
+    "simplecnn": {
+      "display_name": "SimpleCNN",
+      "input_size": [
+        1,
+        3,
+        32,
+        32
+      ],
+      "macs_dense": 6136448,
+      "macs_dense_by_op": {
+        "aten.convolution": 5603328,
+        "aten.addmm": 533120
+      },
+      "params_dense": 552714,
+      "points": [
+        {
+          "cell": "results_final/simplecnn/allocated/budget_0.2",
+          "plan": "results_final/simplecnn/plans/plan_tau0.25.json",
+          "seed": null,
+          "param_red_pct": 0.201,
+          "macs": 6135344,
+          "mac_red_pct": 0.018
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_0.5",
+          "plan": "results_final/simplecnn/plans/plan_tau0.5.json",
+          "seed": null,
+          "param_red_pct": 0.437,
+          "macs": 5436032,
+          "mac_red_pct": 11.414
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_1.0",
+          "plan": "results_final/simplecnn/plans/plan_tau1.json",
+          "seed": null,
+          "param_red_pct": 12.482,
+          "macs": 5369472,
+          "mac_red_pct": 12.499
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_1.5",
+          "plan": "results_final/simplecnn/plans/plan_tau1.5.json",
+          "seed": null,
+          "param_red_pct": 22.839,
+          "macs": 5422720,
+          "mac_red_pct": 11.631
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_2.0",
+          "plan": "results_final/simplecnn/plans/plan_tau2.json",
+          "seed": null,
+          "param_red_pct": 23.58,
+          "macs": 4794080,
+          "mac_red_pct": 21.875
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_3.0",
+          "plan": "results_final/simplecnn/plans/plan_tau3.json",
+          "seed": null,
+          "param_red_pct": 34.321,
+          "macs": 4220640,
+          "mac_red_pct": 31.22
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_5.0",
+          "plan": "results_final/simplecnn/plans/plan_tau5.json",
+          "seed": null,
+          "param_red_pct": 45.062,
+          "macs": 3647200,
+          "mac_red_pct": 40.565
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_7.5",
+          "plan": "results_final/simplecnn/plans/plan_tau7.5.json",
+          "seed": null,
+          "param_red_pct": 55.981,
+          "macs": 3072784,
+          "mac_red_pct": 49.926
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_10.0",
+          "plan": "results_final/simplecnn/plans/plan_tau10.json",
+          "seed": null,
+          "param_red_pct": 62.257,
+          "macs": 2633872,
+          "mac_red_pct": 57.078
+        },
+        {
+          "cell": "results_final/simplecnn/allocated/budget_15.0",
+          "plan": "results_final/simplecnn/plans/plan_tau15.json",
+          "seed": null,
+          "param_red_pct": 75.853,
+          "macs": 2448912,
+          "mac_red_pct": 60.092
+        }
+      ]
+    },
+    "resnet20": {
+      "display_name": "ResNet-20",
+      "input_size": [
+        1,
+        3,
+        32,
+        32
+      ],
+      "macs_dense": 40813184,
+      "macs_dense_by_op": {
+        "aten.convolution": 40812544,
+        "aten.addmm": 640
+      },
+      "params_dense": 272474,
+      "points": [
+        {
+          "cell": "results_final/resnet20/allocated/budget_0.1",
+          "plan": "results_final/resnet20/plans/plan_tau0.25.json",
+          "seed": 0,
+          "param_red_pct": 6.929,
+          "macs": 38158976,
+          "mac_red_pct": 6.503
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_0.15",
+          "plan": "results_final/resnet20/plans/plan_tau0.5.json",
+          "seed": 0,
+          "param_red_pct": 8.186,
+          "macs": 36389504,
+          "mac_red_pct": 10.839
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_0.3",
+          "plan": "results_final/resnet20/plans/plan_tau1.5.json",
+          "seed": 0,
+          "param_red_pct": 12.198,
+          "macs": 35799680,
+          "mac_red_pct": 12.284
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_0.5",
+          "plan": "results_final/resnet20/plans/plan_tau2.json",
+          "seed": 0,
+          "param_red_pct": 16.411,
+          "macs": 34620032,
+          "mac_red_pct": 15.174
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_1.0",
+          "plan": "results_final/resnet20/plans/plan_tau4.json",
+          "seed": 0,
+          "param_red_pct": 23.616,
+          "macs": 31818368,
+          "mac_red_pct": 22.039
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_1.5",
+          "plan": "results_final/resnet20/plans/plan_tau7.5.json",
+          "seed": 0,
+          "param_red_pct": 28.277,
+          "macs": 30786176,
+          "mac_red_pct": 24.568
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_2.0",
+          "plan": "results_final/resnet20/plans/plan_tau10.json",
+          "seed": 0,
+          "param_red_pct": 32.301,
+          "macs": 27984512,
+          "mac_red_pct": 31.433
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_3.0",
+          "plan": "results_final/resnet20/plans/plan_tau15.json",
+          "seed": 0,
+          "param_red_pct": 37.814,
+          "macs": 24593024,
+          "mac_red_pct": 39.742
+        },
+        {
+          "cell": "results_final/resnet20/allocated/budget_5.0",
+          "plan": "results_final/resnet20/plans/plan_tau20.json",
+          "seed": 0,
+          "param_red_pct": 45.866,
+          "macs": 22528640,
+          "mac_red_pct": 44.801
+        }
+      ]
+    },
+    "yolo_nas_pose_n": {
+      "display_name": "YOLO-NAS-Pose-N",
+      "input_size": [
+        1,
+        3,
+        640,
+        640
+      ],
+      "macs_dense": 9368891200,
+      "macs_dense_by_op": {
+        "aten.convolution": 9368891200
+      },
+      "params_dense": 6856107,
+      "points": [
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.2",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau0.25.json",
+          "seed": null,
+          "param_red_pct": 10.572,
+          "macs": 8819848000,
+          "mac_red_pct": 5.86
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau0.5.json",
+          "seed": null,
+          "param_red_pct": 11.526,
+          "macs": 8793776800,
+          "mac_red_pct": 6.139
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau1.json",
+          "seed": null,
+          "param_red_pct": 15.135,
+          "macs": 8694940000,
+          "mac_red_pct": 7.194
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau1.5.json",
+          "seed": null,
+          "param_red_pct": 15.44,
+          "macs": 8634816000,
+          "mac_red_pct": 7.835
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau2.json",
+          "seed": null,
+          "param_red_pct": 18.324,
+          "macs": 8480719200,
+          "mac_red_pct": 9.48
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau3.json",
+          "seed": null,
+          "param_red_pct": 21.039,
+          "macs": 8471426400,
+          "mac_red_pct": 9.579
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau5.json",
+          "seed": null,
+          "param_red_pct": 24.398,
+          "macs": 8298847200,
+          "mac_red_pct": 11.421
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau7.5.json",
+          "seed": null,
+          "param_red_pct": 28.366,
+          "macs": 8042469600,
+          "mac_red_pct": 14.158
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau10.json",
+          "seed": null,
+          "param_red_pct": 34.587,
+          "macs": 7573528800,
+          "mac_red_pct": 19.163
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau15.json",
+          "seed": null,
+          "param_red_pct": 38.072,
+          "macs": 7400436000,
+          "mac_red_pct": 21.011
+        },
+        {
+          "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+          "plan": "results_final/yolo_nas_pose_n/plans/plan_tau20.json",
+          "seed": null,
+          "param_red_pct": 43.432,
+          "macs": 7036443600,
+          "mac_red_pct": 24.896
+        }
+      ]
+    },
+    "rfdetr_large": {
+      "display_name": "RF-DETR-Large",
+      "input_size": [
+        1,
+        3,
+        704,
+        704
+      ],
+      "macs_dense": 62783389696,
+      "macs_dense_by_op": {
+        "aten.convolution": 3362258944,
+        "aten.addmm": 44061975552,
+        "aten.bmm": 15359155200
+      },
+      "params_dense": 33933218,
+      "points": [
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_0.15",
+          "plan": "results_final/rfdetr_large/plans/plan_tau1.json",
+          "seed": null,
+          "param_red_pct": 7.316,
+          "macs": 60001124352,
+          "mac_red_pct": 4.432
+        },
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_0.5",
+          "plan": "results_final/rfdetr_large/plans/plan_tau1.5.json",
+          "seed": null,
+          "param_red_pct": 9.68,
+          "macs": 59307393024,
+          "mac_red_pct": 5.536
+        },
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_1.0",
+          "plan": "results_final/rfdetr_large/plans/plan_tau3.json",
+          "seed": null,
+          "param_red_pct": 11.804,
+          "macs": 58986881024,
+          "mac_red_pct": 6.047
+        },
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+          "plan": "results_final/rfdetr_large/plans/plan_tau4.json",
+          "seed": null,
+          "param_red_pct": 13.784,
+          "macs": 57694060544,
+          "mac_red_pct": 8.106
+        },
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_2.0",
+          "plan": "results_final/rfdetr_large/plans/plan_tau5.json",
+          "seed": null,
+          "param_red_pct": 15.477,
+          "macs": 56796545024,
+          "mac_red_pct": 9.536
+        },
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_3.0",
+          "plan": "results_final/rfdetr_large/plans/plan_tau10.json",
+          "seed": null,
+          "param_red_pct": 18.076,
+          "macs": 55312154624,
+          "mac_red_pct": 11.9
+        },
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_5.0",
+          "plan": "results_final/rfdetr_large/plans/plan_tau15.json",
+          "seed": null,
+          "param_red_pct": 22.533,
+          "macs": 52588101632,
+          "mac_red_pct": 16.239
+        },
+        {
+          "cell": "results_final/rfdetr_large/allocated/budget_7.5",
+          "plan": "results_final/rfdetr_large/plans/plan_tau20.json",
+          "seed": null,
+          "param_red_pct": 27.127,
+          "macs": 50428362752,
+          "mac_red_pct": 19.679
+        }
+      ]
+    }
+  }
+}

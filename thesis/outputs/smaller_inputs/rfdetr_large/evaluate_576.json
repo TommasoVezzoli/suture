@@ -1,0 +1,32 @@
+{
+ "model": "rfdetr_large",
+ "input_px": 576,
+ "native_px": 704,
+ "spec": "rfdetr_large@576",
+ "device": "cuda",
+ "seconds": 212.2,
+ "metric_name": "AP",
+ "metric": 0.5470364061874461,
+ "n_images": 5000,
+ "eval_split": "evaluation",
+ "eval_split_name": "coco-val2017",
+ "params": 33933218,
+ "timings": {
+  "build": 8.914,
+  "cost": 0.064,
+  "evaluate": 199.927,
+  "total": 208.908,
+  "unaccounted": 0.003
+ },
+ "extra": {
+  "ap": 0.5470364061874461,
+  "ap50": 0.7358946719137712,
+  "ap75": 0.5925745299070732,
+  "ar": 0.7226486925855333,
+  "n_results": 1499999,
+  "conf": 0.0,
+  "max_det": 300,
+  "eval_batch_size": 4,
+  "input_px": 576
+ }
+}

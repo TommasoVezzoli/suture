@@ -1,0 +1,118 @@
+{
+ "model": "yolo_nas_pose_n",
+ "pool": "train2017",
+ "pool_images": 118287,
+ "draw_size": 256,
+ "random_draws": 1000,
+ "random_from": "pool images in no draw and not planning",
+ "random_seed": 0,
+ "quantity": "per-image means over each draw; percentile = share of the random draws whose mean is below the block's",
+ "pool_mean": {
+  "has_person": 0.4784887603878702,
+  "persons": 1.2665212576191804,
+  "visible_keypoints": 13.88388411237076,
+  "crowd_regions": 0.044062322994073734,
+  "person_area_share": 0.08668127666671596,
+  "megapixels": 0.27592902159155275
+ },
+ "random_draw_mean_range": {
+  "has_person": [
+   0.39453125,
+   0.48046875,
+   0.58203125
+  ],
+  "persons": [
+   0.84375,
+   1.265625,
+   1.79296875
+  ],
+  "visible_keypoints": [
+   9.47265625,
+   13.93359375,
+   19.953125
+  ],
+  "crowd_regions": [
+   0.0078125,
+   0.04296875,
+   0.0859375
+  ],
+  "person_area_share": [
+   0.05947021497825153,
+   0.08666898469660507,
+   0.12118855086202573
+  ],
+  "megapixels": [
+   0.26621251171875004,
+   0.27588461132812503,
+   0.2862569453125
+  ]
+ },
+ "blocks": {
+  "draw 0 (protocol)": {
+   "pool_positions": [
+    0,
+    255
+   ],
+   "mean": {
+    "has_person": 0.30859375,
+    "persons": 0.765625,
+    "visible_keypoints": 8.5546875,
+    "crowd_regions": 0.03515625,
+    "person_area_share": 0.04431768535275804,
+    "megapixels": 0.27438646875000006
+   },
+   "percentile_among_random": {
+    "has_person": 0.0,
+    "persons": 0.0,
+    "visible_keypoints": 0.0,
+    "crowd_regions": 20.4,
+    "person_area_share": 0.0,
+    "megapixels": 30.7
+   }
+  },
+  "draw 1": {
+   "pool_positions": [
+    256,
+    512
+   ],
+   "mean": {
+    "has_person": 0.37890625,
+    "persons": 1.0,
+    "visible_keypoints": 11.50390625,
+    "crowd_regions": 0.05078125,
+    "person_area_share": 0.055463245665406835,
+    "megapixels": 0.27695067187499994
+   },
+   "percentile_among_random": {
+    "has_person": 0.0,
+    "persons": 2.4,
+    "visible_keypoints": 5.3,
+    "crowd_regions": 65.2,
+    "person_area_share": 0.0,
+    "megapixels": 63.1
+   }
+  },
+  "draw 2": {
+   "pool_positions": [
+    513,
+    771
+   ],
+   "mean": {
+    "has_person": 0.62109375,
+    "persons": 1.5234375,
+    "visible_keypoints": 17.53125,
+    "crowd_regions": 0.03125,
+    "person_area_share": 0.13925917790698172,
+    "megapixels": 0.27480193750000004
+   },
+   "percentile_among_random": {
+    "has_person": 100.0,
+    "persons": 95.8,
+    "visible_keypoints": 98.4,
+    "crowd_regions": 11.3,
+    "person_area_share": 100.0,
+    "megapixels": 36.4
+   }
+  }
+ }
+}

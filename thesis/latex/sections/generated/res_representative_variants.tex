@@ -1,0 +1,18 @@
+% Generated from the experiment results; do not edit by hand.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Measure} & \textbf{Dense} & \textbf{\shortstack[r]{No\\repair}} & \textbf{\shortstack[r]{Mean\\shift}} & \textbf{\shortstack[r]{Mean and\\variance}} & \textbf{\shortstack[r]{Solve}} & \textbf{\shortstack[r]{Solve with\\variance}} \\
+\midrule
+SimpleCNN & top-1 & $0.8588$ & $0.6221$ & $0.7276$ & $0.7624$ & $0.8230$ & $\mathbf{0.8231}$ \\
+ResNet-20 & top-1 & $0.9184$ & $0.3673$ & $0.5545$ & $0.8013$ & $\mathbf{0.8789}$ & $0.8771$ \\
+YOLO-NAS-Pose-N & OKS AP & $0.6008$ & $0.2388$ & $0.2500$ & $0.4046$ & $0.5664$ & $\mathbf{0.5691}$ \\
+RF-DETR-Large & box AP & $0.5652$ & $0.3820$ & $0.3905$ & $0.4265$ & $0.5265$ & $\mathbf{0.5267}$ \\
+\bottomrule
+\end{tabular}
+\caption{The five repair variants at the operating points of Table~\ref{tab:res-representative}, on the evaluation split, each variant applied to the same cut. Bold marks the highest score of each row; between the two solves the order can change with the calibration draw (Appendix~\ref{sec:app-draws}). The solve scores above the mean-shift and the mean-and-variance corrections on every network.}
+\label{tab:res-variants-point}
+\end{table}

@@ -1,0 +1,388 @@
+{
+ "plan": [
+  {
+   "conv_name": "backbone.stage4.downsample.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage4.blocks.conv1.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    },
+    {
+     "name": "backbone.stage4.blocks.conv2.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage4.downsample.post_bn",
+   "ratio": 0.125,
+   "keep_count": 448,
+   "_single_layer_damage_pp": 0.1338
+  },
+  {
+   "conv_name": "heads.head1.bbox_stem.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.cls_convs.0.seq.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    },
+    {
+     "name": "heads.head1.reg_convs.0.seq.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.bbox_stem.seq.bn",
+   "ratio": 0.875,
+   "keep_count": 6,
+   "_single_layer_damage_pp": 0.0613
+  },
+  {
+   "conv_name": "heads.head1.cls_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.cls_pred",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.cls_convs.0.seq.bn",
+   "ratio": 0.25,
+   "keep_count": 36,
+   "_single_layer_damage_pp": -0.0187
+  },
+  {
+   "conv_name": "heads.head1.pose_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.pose_convs.1.seq.conv",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.pose_convs.0.seq.bn",
+   "ratio": 0.125,
+   "keep_count": 42,
+   "_single_layer_damage_pp": 0.0167
+  },
+  {
+   "conv_name": "heads.head1.reg_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head1.reg_pred",
+     "offset": 0,
+     "length": 48,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head1.reg_convs.0.seq.bn",
+   "ratio": 0.875,
+   "keep_count": 6,
+   "_single_layer_damage_pp": -0.0354
+  },
+  {
+   "conv_name": "heads.head3.reg_convs.0.seq.conv",
+   "next_layer_names": [
+    {
+     "name": "heads.head3.reg_pred",
+     "offset": 0,
+     "length": 168,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "heads.head3.reg_convs.0.seq.bn",
+   "ratio": 0.125,
+   "keep_count": 147,
+   "_single_layer_damage_pp": 0.0583
+  }
+ ],
+ "metric": "obc_greedy",
+ "scores_sha256": "0af1e3b66993",
+ "metric_source": "sensitivity-table",
+ "proto": "B",
+ "operating_point": {
+  "rule": "accuracy-target",
+  "rule_note": "largest compression AMONG THE CANDIDATE BUDGETS on the grid; the grid is not a continuous search",
+  "target_damage_pp": 0.5,
+  "selection_metric": "obc_greedy",
+  "scores_sha256": "0af1e3b66993",
+  "measured_on": "planning",
+  "measure_arm": "mean_shift",
+  "measure_seeds": [
+   null
+  ],
+  "l2": 0.001,
+  "ridge_form": "relative",
+  "penalty_budget_pp": 0.3,
+  "realised_damage_pp": 0.2791,
+  "param_red_pct": 3.606,
+  "grid": [
+   {
+    "penalty_budget_pp": 0.02,
+    "n_layers": 4,
+    "predicted_damage_pp": 0.0167,
+    "realised_damage_pp": 0.001,
+    "realised_damage_pp_per_seed": [
+     0.001
+    ],
+    "param_red_pct": 0.539,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.05,
+    "n_layers": 4,
+    "predicted_damage_pp": 0.041,
+    "realised_damage_pp": 0.0478,
+    "realised_damage_pp_per_seed": [
+     0.0478
+    ],
+    "param_red_pct": 0.578,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.1,
+    "n_layers": 4,
+    "predicted_damage_pp": 0.0826,
+    "realised_damage_pp": 0.1008,
+    "realised_damage_pp_per_seed": [
+     0.1008
+    ],
+    "param_red_pct": 0.987,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.15,
+    "n_layers": 4,
+    "predicted_damage_pp": 0.1338,
+    "realised_damage_pp": 0.1766,
+    "realised_damage_pp_per_seed": [
+     0.1766
+    ],
+    "param_red_pct": 2.852,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.2,
+    "n_layers": 5,
+    "predicted_damage_pp": 0.1921,
+    "realised_damage_pp": 0.2349,
+    "realised_damage_pp_per_seed": [
+     0.2349
+    ],
+    "param_red_pct": 3.337,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.3,
+    "n_layers": 6,
+    "predicted_damage_pp": 0.2701,
+    "realised_damage_pp": 0.2791,
+    "realised_damage_pp_per_seed": [
+     0.2791
+    ],
+    "param_red_pct": 3.606,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.5,
+    "n_layers": 6,
+    "predicted_damage_pp": 0.4759,
+    "realised_damage_pp": 0.6957,
+    "realised_damage_pp_per_seed": [
+     0.6957
+    ],
+    "param_red_pct": 4.453,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.75,
+    "n_layers": 7,
+    "predicted_damage_pp": 0.7238,
+    "realised_damage_pp": 0.8855,
+    "realised_damage_pp_per_seed": [
+     0.8855
+    ],
+    "param_red_pct": 5.395,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.0,
+    "n_layers": 6,
+    "predicted_damage_pp": 0.961,
+    "realised_damage_pp": 0.9044,
+    "realised_damage_pp_per_seed": [
+     0.9044
+    ],
+    "param_red_pct": 6.032,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.5,
+    "n_layers": 8,
+    "predicted_damage_pp": 1.4684,
+    "realised_damage_pp": 1.4319,
+    "realised_damage_pp_per_seed": [
+     1.4319
+    ],
+    "param_red_pct": 8.051,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 2.0,
+    "n_layers": 7,
+    "predicted_damage_pp": 1.9883,
+    "realised_damage_pp": 2.2389,
+    "realised_damage_pp_per_seed": [
+     2.2389
+    ],
+    "param_red_pct": 10.142,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 3.0,
+    "n_layers": 9,
+    "predicted_damage_pp": 2.9058,
+    "realised_damage_pp": 4.0791,
+    "realised_damage_pp_per_seed": [
+     4.0791
+    ],
+    "param_red_pct": 12.299,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 5.0,
+    "n_layers": 11,
+    "predicted_damage_pp": 4.9336,
+    "realised_damage_pp": 6.3395,
+    "realised_damage_pp_per_seed": [
+     6.3395
+    ],
+    "param_red_pct": 15.881,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 7.5,
+    "n_layers": 11,
+    "predicted_damage_pp": 7.4192,
+    "realised_damage_pp": 10.0895,
+    "realised_damage_pp_per_seed": [
+     10.0895
+    ],
+    "param_red_pct": 18.91,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 10.0,
+    "n_layers": 13,
+    "predicted_damage_pp": 9.9109,
+    "realised_damage_pp": 14.8732,
+    "realised_damage_pp_per_seed": [
+     14.8732
+    ],
+    "param_red_pct": 21.5,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 15.0,
+    "n_layers": 18,
+    "predicted_damage_pp": 14.838,
+    "realised_damage_pp": 22.5542,
+    "realised_damage_pp_per_seed": [
+     22.5542
+    ],
+    "param_red_pct": 24.807,
+    "meets_target": false,
+    "n_seeds": 1
+   }
+  ],
+  "note": "realised damage is measured on the PLANNING slice; the evaluation-split damage at this point is a separate measurement and is not expected to be equal"
+ },
+ "provenance": {
+  "model": "yolo_nas_pose_n",
+  "built_by": "scripts/build_plan.py",
+  "allocator": "suture.algo.allocation.spdy_allocate",
+  "sensitivity_source": "results_final/yolo_nas_pose_n/sensitivity/mean_shift/sensitivity_yolo_nas_pose_n.csv",
+  "sensitivity_arm": "mean_shift",
+  "selection_metric": "obc_greedy",
+  "candidate_restriction": null,
+  "damage_units": "pp",
+  "scores_sha256": "0af1e3b66993",
+  "sensitivity_cell": {
+   "model": "yolo_nas_pose_n",
+   "arm": "mean_shift",
+   "ratios": null,
+   "seeds": [
+    null
+   ],
+   "max_samples": null,
+   "l2": 0.001,
+   "ridge_form": "relative",
+   "calib_seed": 0,
+   "calib_batches": null,
+   "calib_batch": null,
+   "metric": "obc_greedy",
+   "scores_sha256": "0af1e3b66993",
+   "keep_points": 7,
+   "split": "planning",
+   "split_provenance": {
+    "role": "planning",
+    "split_name": "coco-train2017-keypoints",
+    "n_images": 1024,
+    "sha256": "4b3476cc7dd9",
+    "split_seed": 20260905
+   }
+  },
+  "wiring_source": "pipeline/rung3_yolo_nas_pose/prunable_yolo_nas_pose_n.json",
+  "seed": null,
+  "penalty_budget_pp": 0.3,
+  "penalty_step_pp": 0.01,
+  "n_candidate_layers": 70,
+  "labels": "the sensitivity table reads labels; the repair does not",
+  "plan_provenance_split": "coco-train2017-keypoints",
+  "plan_provenance_role": "planning",
+  "plan_provenance_sha256": "4b3476cc7dd9",
+  "plan_provenance_n_images": 1024,
+  "plan_provenance_split_seed": 20260905
+ },
+ "predicted_damage_pp": 0.2701,
+ "predicted_params_removed": 267618,
+ "cost": {
+  "params0": 6856107,
+  "params_final": 6608847,
+  "params_removed": 247260,
+  "param_red_pct": 3.6064197947902503,
+  "macs0": 9315891200,
+  "macs_final": 8916136000,
+  "macs_removed": 399755200,
+  "mac_red_pct": 4.291110656165671,
+  "macs_linear0": 0,
+  "macs_linear_final": 0,
+  "macs_linear_removed": 0,
+  "macs_total0": 9315891200,
+  "macs_total_final": 8916136000,
+  "macs_total_removed": 399755200,
+  "mac_total_red_pct": 4.291110656165671
+ }
+}

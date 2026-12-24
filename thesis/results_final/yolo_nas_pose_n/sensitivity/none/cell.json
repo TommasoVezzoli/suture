@@ -1,0 +1,25 @@
+{
+ "model": "yolo_nas_pose_n",
+ "arm": "none",
+ "ratios": null,
+ "seeds": [
+  null
+ ],
+ "max_samples": null,
+ "l2": 0.001,
+ "ridge_form": "relative",
+ "calib_seed": 0,
+ "calib_batches": null,
+ "calib_batch": null,
+ "metric": "obc_greedy",
+ "scores_sha256": "0af1e3b66993",
+ "keep_points": 7,
+ "split": "planning",
+ "split_provenance": {
+  "role": "planning",
+  "split_name": "coco-train2017-keypoints",
+  "n_images": 1024,
+  "sha256": "4b3476cc7dd9",
+  "split_seed": 20260905
+ }
+}

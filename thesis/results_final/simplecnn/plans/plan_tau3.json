@@ -1,0 +1,302 @@
+{
+ "plan": [
+  {
+   "conv_name": "conv1",
+   "next_layer_names": [
+    {
+     "name": "conv2",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.125,
+   "keep_count": 28,
+   "_single_layer_damage_pp": 0.34
+  },
+  {
+   "conv_name": "conv2",
+   "next_layer_names": [
+    {
+     "name": "fc1",
+     "offset": 0,
+     "length": 64,
+     "kind": "linear",
+     "patch": [
+      8,
+      8
+     ]
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.25,
+   "keep_count": 48,
+   "_single_layer_damage_pp": 1.65
+  },
+  {
+   "conv_name": "fc1",
+   "next_layer_names": [
+    {
+     "name": "fc2",
+     "offset": 0,
+     "length": 128,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.125,
+   "keep_count": 112,
+   "_single_layer_damage_pp": 0.53
+  },
+  {
+   "conv_name": "fc2",
+   "next_layer_names": [
+    {
+     "name": "fc3",
+     "offset": 0,
+     "length": 64,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.25,
+   "keep_count": 48,
+   "_single_layer_damage_pp": 0.27
+  }
+ ],
+ "metric": "obc_greedy",
+ "scores_sha256": "7fb61babf6a2",
+ "metric_source": "sensitivity-table",
+ "proto": "B",
+ "operating_point": {
+  "rule": "accuracy-target",
+  "rule_note": "largest compression AMONG THE CANDIDATE BUDGETS on the grid; the grid is not a continuous search",
+  "target_damage_pp": 3.0,
+  "selection_metric": "obc_greedy",
+  "scores_sha256": "7fb61babf6a2",
+  "measured_on": "planning",
+  "measure_arm": "full",
+  "measure_seeds": [
+   null
+  ],
+  "l2": 0.001,
+  "ridge_form": "relative",
+  "penalty_budget_pp": 3.0,
+  "realised_damage_pp": 2.82,
+  "param_red_pct": 34.321,
+  "grid": [
+   {
+    "penalty_budget_pp": 0.2,
+    "n_layers": 1,
+    "predicted_damage_pp": 0.18,
+    "realised_damage_pp": 0.18,
+    "realised_damage_pp_per_seed": [
+     0.18
+    ],
+    "param_red_pct": 0.201,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.3,
+    "n_layers": 1,
+    "predicted_damage_pp": 0.27,
+    "realised_damage_pp": 0.27,
+    "realised_damage_pp_per_seed": [
+     0.27
+    ],
+    "param_red_pct": 0.402,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.5,
+    "n_layers": 1,
+    "predicted_damage_pp": 0.34,
+    "realised_damage_pp": 0.34,
+    "realised_damage_pp_per_seed": [
+     0.34
+    ],
+    "param_red_pct": 0.437,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.75,
+    "n_layers": 2,
+    "predicted_damage_pp": 0.71,
+    "realised_damage_pp": 0.57,
+    "realised_damage_pp_per_seed": [
+     0.57
+    ],
+    "param_red_pct": 12.223,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.0,
+    "n_layers": 2,
+    "predicted_damage_pp": 0.87,
+    "realised_damage_pp": 0.75,
+    "realised_damage_pp_per_seed": [
+     0.75
+    ],
+    "param_red_pct": 12.482,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.5,
+    "n_layers": 2,
+    "predicted_damage_pp": 1.33,
+    "realised_damage_pp": 1.24,
+    "realised_damage_pp_per_seed": [
+     1.24
+    ],
+    "param_red_pct": 22.839,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 2.0,
+    "n_layers": 4,
+    "predicted_damage_pp": 1.94,
+    "realised_damage_pp": 1.97,
+    "realised_damage_pp_per_seed": [
+     1.97
+    ],
+    "param_red_pct": 23.58,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 3.0,
+    "n_layers": 4,
+    "predicted_damage_pp": 2.79,
+    "realised_damage_pp": 2.82,
+    "realised_damage_pp_per_seed": [
+     2.82
+    ],
+    "param_red_pct": 34.321,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 5.0,
+    "n_layers": 4,
+    "predicted_damage_pp": 4.97,
+    "realised_damage_pp": 4.82,
+    "realised_damage_pp_per_seed": [
+     4.82
+    ],
+    "param_red_pct": 45.062,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 7.5,
+    "n_layers": 4,
+    "predicted_damage_pp": 7.5,
+    "realised_damage_pp": 7.54,
+    "realised_damage_pp_per_seed": [
+     7.54
+    ],
+    "param_red_pct": 55.854,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 10.0,
+    "n_layers": 4,
+    "predicted_damage_pp": 9.87,
+    "realised_damage_pp": 9.68,
+    "realised_damage_pp_per_seed": [
+     9.68
+    ],
+    "param_red_pct": 62.257,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 15.0,
+    "n_layers": 4,
+    "predicted_damage_pp": 14.64,
+    "realised_damage_pp": 13.89,
+    "realised_damage_pp_per_seed": [
+     13.89
+    ],
+    "param_red_pct": 75.853,
+    "meets_target": false,
+    "n_seeds": 1
+   }
+  ],
+  "note": "realised damage is measured on the PLANNING slice; the evaluation-split damage at this point is a separate measurement and is not expected to be equal"
+ },
+ "provenance": {
+  "model": "simplecnn",
+  "built_by": "scripts/build_plan.py",
+  "allocator": "suture.algo.allocation.spdy_allocate",
+  "sensitivity_source": "results_final/simplecnn/sensitivity/sensitivity_simplecnn.csv",
+  "sensitivity_arm": "full",
+  "selection_metric": "obc_greedy",
+  "candidate_restriction": null,
+  "damage_units": "pp",
+  "scores_sha256": "7fb61babf6a2",
+  "sensitivity_cell": {
+   "model": "simplecnn",
+   "arm": "full",
+   "ratios": null,
+   "seeds": [
+    null
+   ],
+   "max_samples": null,
+   "l2": 0.001,
+   "ridge_form": "relative",
+   "calib_seed": 0,
+   "calib_batches": null,
+   "calib_batch": null,
+   "metric": "obc_greedy",
+   "scores_sha256": "7fb61babf6a2",
+   "keep_points": 7,
+   "split": "planning",
+   "split_provenance": {
+    "role": "planning",
+    "split_name": "cifar10-train",
+    "n_images": 10000,
+    "sha256": "da28ee11acde",
+    "split_seed": 20260905
+   }
+  },
+  "wiring_source": "results_final/simplecnn/sensitivity/prunable_simplecnn.json",
+  "seed": null,
+  "penalty_budget_pp": 3.0,
+  "penalty_step_pp": 0.01,
+  "n_candidate_layers": 4,
+  "labels": "the sensitivity table reads labels; the repair does not",
+  "plan_provenance_split": "cifar10-train",
+  "plan_provenance_role": "planning",
+  "plan_provenance_sha256": "da28ee11acde",
+  "plan_provenance_n_images": 10000,
+  "plan_provenance_split_seed": 20260905
+ },
+ "predicted_damage_pp": 2.79,
+ "predicted_params_removed": 206912,
+ "cost": {
+  "params0": 552714,
+  "params_final": 363018,
+  "params_removed": 189696,
+  "param_red_pct": 34.32082415136942,
+  "macs0": 5603328,
+  "macs_final": 3870720,
+  "macs_removed": 1732608,
+  "mac_red_pct": 30.92105263157895,
+  "macs_linear0": 533120,
+  "macs_linear_final": 349920,
+  "macs_linear_removed": 183200,
+  "macs_total0": 6136448,
+  "macs_total_final": 4220640,
+  "macs_total_removed": 1915808,
+  "mac_total_red_pct": 31.220145595627958
+ }
+}

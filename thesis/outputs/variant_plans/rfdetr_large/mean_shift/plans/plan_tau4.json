@@ -1,0 +1,456 @@
+{
+ "plan": [
+  {
+   "conv_name": "backbone.0.encoder.encoder.encoder.layer.0.attention.attention.value",
+   "next_layer_names": [
+    {
+     "name": "backbone.0.encoder.encoder.encoder.layer.0.attention.output.dense",
+     "offset": 0,
+     "length": 384,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.75,
+   "keep_count": 96,
+   "_single_layer_damage_pp": -0.0758,
+   "groups": 6
+  },
+  {
+   "conv_name": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc1",
+   "next_layer_names": [
+    {
+     "name": "backbone.0.encoder.encoder.encoder.layer.0.mlp.fc2",
+     "offset": 0,
+     "length": 1536,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.125,
+   "keep_count": 1344,
+   "_single_layer_damage_pp": 0.028
+  },
+  {
+   "conv_name": "backbone.0.encoder.encoder.encoder.layer.1.attention.attention.value",
+   "next_layer_names": [
+    {
+     "name": "backbone.0.encoder.encoder.encoder.layer.1.attention.output.dense",
+     "offset": 0,
+     "length": 384,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.25,
+   "keep_count": 288,
+   "_single_layer_damage_pp": -0.0379,
+   "groups": 6
+  },
+  {
+   "conv_name": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc1",
+   "next_layer_names": [
+    {
+     "name": "backbone.0.encoder.encoder.encoder.layer.11.mlp.fc2",
+     "offset": 0,
+     "length": 1536,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.25,
+   "keep_count": 1152,
+   "_single_layer_damage_pp": -0.2413
+  },
+  {
+   "conv_name": "backbone.0.encoder.encoder.encoder.layer.2.attention.attention.value",
+   "next_layer_names": [
+    {
+     "name": "backbone.0.encoder.encoder.encoder.layer.2.attention.output.dense",
+     "offset": 0,
+     "length": 384,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.5,
+   "keep_count": 192,
+   "_single_layer_damage_pp": -0.1529,
+   "groups": 6
+  },
+  {
+   "conv_name": "backbone.0.encoder.encoder.encoder.layer.4.attention.attention.value",
+   "next_layer_names": [
+    {
+     "name": "backbone.0.encoder.encoder.encoder.layer.4.attention.output.dense",
+     "offset": 0,
+     "length": 384,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.25,
+   "keep_count": 288,
+   "_single_layer_damage_pp": -0.0938,
+   "groups": 6
+  },
+  {
+   "conv_name": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc1",
+   "next_layer_names": [
+    {
+     "name": "backbone.0.encoder.encoder.encoder.layer.4.mlp.fc2",
+     "offset": 0,
+     "length": 1536,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.125,
+   "keep_count": 1344,
+   "_single_layer_damage_pp": 0.0051
+  },
+  {
+   "conv_name": "bbox_embed.layers.1",
+   "next_layer_names": [
+    {
+     "name": "bbox_embed.layers.2",
+     "offset": 0,
+     "length": 256,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.375,
+   "keep_count": 160,
+   "_single_layer_damage_pp": 0.0
+  },
+  {
+   "conv_name": "transformer.decoder.layers.0.linear1",
+   "next_layer_names": [
+    {
+     "name": "transformer.decoder.layers.0.linear2",
+     "offset": 0,
+     "length": 2048,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.375,
+   "keep_count": 1280,
+   "_single_layer_damage_pp": 0.1989
+  },
+  {
+   "conv_name": "transformer.decoder.layers.3.self_attn.value",
+   "next_layer_names": [
+    {
+     "name": "transformer.decoder.layers.3.self_attn.out",
+     "offset": 0,
+     "length": 256,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.125,
+   "keep_count": 224,
+   "_single_layer_damage_pp": 0.0188,
+   "groups": 8
+  },
+  {
+   "conv_name": "transformer.decoder.ref_point_head.layers.0",
+   "next_layer_names": [
+    {
+     "name": "transformer.decoder.ref_point_head.layers.1",
+     "offset": 0,
+     "length": 256,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "ratio": 0.75,
+   "keep_count": 64,
+   "_single_layer_damage_pp": -0.0004
+  }
+ ],
+ "metric": "obc_greedy",
+ "scores_sha256": "18f818f24a93",
+ "metric_source": "sensitivity-table",
+ "proto": "B",
+ "operating_point": {
+  "rule": "accuracy-target",
+  "rule_note": "largest compression AMONG THE CANDIDATE BUDGETS on the grid; the grid is not a continuous search",
+  "target_damage_pp": 4.0,
+  "selection_metric": "obc_greedy",
+  "scores_sha256": "18f818f24a93",
+  "measured_on": "planning",
+  "measure_arm": "mean_shift",
+  "measure_seeds": [
+   null
+  ],
+  "l2": 0.001,
+  "ridge_form": "relative",
+  "penalty_budget_pp": 0.3,
+  "realised_damage_pp": 3.8489,
+  "param_red_pct": 4.982,
+  "grid": [
+   {
+    "penalty_budget_pp": 0.02,
+    "n_layers": 8,
+    "predicted_damage_pp": 0.0051,
+    "realised_damage_pp": 3.6078,
+    "realised_damage_pp_per_seed": [
+     3.6078
+    ],
+    "param_red_pct": 3.337,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.05,
+    "n_layers": 9,
+    "predicted_damage_pp": 0.0331,
+    "realised_damage_pp": 3.6663,
+    "realised_damage_pp_per_seed": [
+     3.6663
+    ],
+    "param_red_pct": 3.772,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.1,
+    "n_layers": 10,
+    "predicted_damage_pp": 0.0519,
+    "realised_damage_pp": 3.6841,
+    "realised_damage_pp_per_seed": [
+     3.6841
+    ],
+    "param_red_pct": 3.821,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.15,
+    "n_layers": 11,
+    "predicted_damage_pp": 0.1266,
+    "realised_damage_pp": 4.1159,
+    "realised_damage_pp_per_seed": [
+     4.1159
+    ],
+    "param_red_pct": 4.147,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.2,
+    "n_layers": 11,
+    "predicted_damage_pp": 0.1857,
+    "realised_damage_pp": 3.7898,
+    "realised_damage_pp_per_seed": [
+     3.7898
+    ],
+    "param_red_pct": 4.256,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.3,
+    "n_layers": 11,
+    "predicted_damage_pp": 0.2508,
+    "realised_damage_pp": 3.8489,
+    "realised_damage_pp_per_seed": [
+     3.8489
+    ],
+    "param_red_pct": 4.982,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.5,
+    "n_layers": 13,
+    "predicted_damage_pp": 0.4593,
+    "realised_damage_pp": 4.5475,
+    "realised_damage_pp_per_seed": [
+     4.5475
+    ],
+    "param_red_pct": 5.743,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.75,
+    "n_layers": 13,
+    "predicted_damage_pp": 0.724,
+    "realised_damage_pp": 5.1174,
+    "realised_damage_pp_per_seed": [
+     5.1174
+    ],
+    "param_red_pct": 6.613,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.0,
+    "n_layers": 13,
+    "predicted_damage_pp": 0.9788,
+    "realised_damage_pp": 5.6599,
+    "realised_damage_pp_per_seed": [
+     5.6599
+    ],
+    "param_red_pct": 7.387,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.5,
+    "n_layers": 15,
+    "predicted_damage_pp": 1.4477,
+    "realised_damage_pp": 6.7813,
+    "realised_damage_pp_per_seed": [
+     6.7813
+    ],
+    "param_red_pct": 8.645,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 2.0,
+    "n_layers": 16,
+    "predicted_damage_pp": 1.9608,
+    "realised_damage_pp": 8.4158,
+    "realised_damage_pp_per_seed": [
+     8.4158
+    ],
+    "param_red_pct": 9.866,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 3.0,
+    "n_layers": 17,
+    "predicted_damage_pp": 2.9433,
+    "realised_damage_pp": 10.5187,
+    "realised_damage_pp_per_seed": [
+     10.5187
+    ],
+    "param_red_pct": 12.201,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 5.0,
+    "n_layers": 20,
+    "predicted_damage_pp": 4.9093,
+    "realised_damage_pp": 15.1693,
+    "realised_damage_pp_per_seed": [
+     15.1693
+    ],
+    "param_red_pct": 15.609,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 7.5,
+    "n_layers": 22,
+    "predicted_damage_pp": 7.4153,
+    "realised_damage_pp": 21.1424,
+    "realised_damage_pp_per_seed": [
+     21.1424
+    ],
+    "param_red_pct": 18.644,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 10.0,
+    "n_layers": 24,
+    "predicted_damage_pp": 9.9117,
+    "realised_damage_pp": 25.8994,
+    "realised_damage_pp_per_seed": [
+     25.8994
+    ],
+    "param_red_pct": 20.82,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 15.0,
+    "n_layers": 27,
+    "predicted_damage_pp": 14.8902,
+    "realised_damage_pp": 34.4856,
+    "realised_damage_pp_per_seed": [
+     34.4856
+    ],
+    "param_red_pct": 24.821,
+    "meets_target": false,
+    "n_seeds": 1
+   }
+  ],
+  "note": "realised damage is measured on the PLANNING slice; the evaluation-split damage at this point is a separate measurement and is not expected to be equal"
+ },
+ "provenance": {
+  "model": "rfdetr_large",
+  "built_by": "scripts/build_plan.py",
+  "allocator": "suture.algo.allocation.spdy_allocate",
+  "sensitivity_source": "results_final/rfdetr_large/sensitivity/mean_shift/sensitivity_rfdetr_large.csv",
+  "sensitivity_arm": "mean_shift",
+  "selection_metric": "obc_greedy",
+  "candidate_restriction": null,
+  "damage_units": "pp",
+  "scores_sha256": "18f818f24a93",
+  "sensitivity_cell": {
+   "model": "rfdetr_large",
+   "arm": "mean_shift",
+   "ratios": null,
+   "seeds": [
+    null
+   ],
+   "max_samples": null,
+   "l2": 0.001,
+   "ridge_form": "relative",
+   "calib_seed": 0,
+   "calib_batches": null,
+   "calib_batch": null,
+   "metric": "obc_greedy",
+   "scores_sha256": "18f818f24a93",
+   "keep_points": 7,
+   "split": "planning",
+   "split_provenance": {
+    "role": "planning",
+    "split_name": "coco-train2017",
+    "n_images": 1024,
+    "sha256": "70bc616daa7c",
+    "split_seed": 20260905
+   }
+  },
+  "wiring_source": "pipeline/rung4_rfdetr_large/prunable_rfdetr_large.json",
+  "seed": null,
+  "penalty_budget_pp": 0.3,
+  "penalty_step_pp": 0.01,
+  "n_candidate_layers": 37,
+  "labels": "the sensitivity table reads labels; the repair does not",
+  "plan_provenance_split": "coco-train2017",
+  "plan_provenance_role": "planning",
+  "plan_provenance_sha256": "70bc616daa7c",
+  "plan_provenance_n_images": 1024,
+  "plan_provenance_split_seed": 20260905
+ },
+ "predicted_damage_pp": 0.2508,
+ "predicted_params_removed": 1690464,
+ "cost": {
+  "params0": 33933218,
+  "params_final": 32242754,
+  "params_removed": 1690464,
+  "param_red_pct": 4.981737953647662,
+  "macs0": 3362258944,
+  "macs_final": 3362258944,
+  "macs_removed": 0,
+  "mac_red_pct": 0.0,
+  "macs_linear0": 44061975552,
+  "macs_linear_final": 41719421952,
+  "macs_linear_removed": 2342553600,
+  "macs_total0": 47424234496,
+  "macs_total_final": 45081680896,
+  "macs_total_removed": 2342553600,
+  "mac_total_red_pct": 4.9395707171564
+ }
+}

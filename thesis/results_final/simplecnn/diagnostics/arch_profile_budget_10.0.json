@@ -1,0 +1,177 @@
+{
+ "model": "simplecnn",
+ "display_name": "SimpleCNN",
+ "seed": null,
+ "cell": "results_final/simplecnn/allocated/budget_10.0",
+ "plan": "results_final/simplecnn/plans/plan_tau10.json",
+ "selector": {
+  "metric": "obc_greedy",
+  "scores_sha256": "7fb61babf6a2"
+ },
+ "input_size": [
+  1,
+  3,
+  32,
+  32
+ ],
+ "param_red_pct_cell": 62.257,
+ "note": "structural only: no repair is run, so the bias vectors the solve writes onto consumers that had none are NOT counted here. The cell's own parameter count is the one the thesis prints.",
+ "totals": {
+  "params_dense_weighted_layers": 552714,
+  "params_pruned_weighted_layers": 208610,
+  "param_red_pct_whole_model_from_cell": 62.257,
+  "params_whole_model_from_cell": 208610,
+  "macs_dense": 6136448,
+  "macs_pruned": 2633872,
+  "param_red_pct_weighted_layers": 62.25715288557916,
+  "mac_red_pct": 57.078231576312554,
+  "denominator_note": "param_red_pct_weighted_layers is over Conv2d and Linear parameters ONLY, in both numerator and denominator, and is NOT comparable with any figure the thesis prints. The comparable whole-model reduction is param_red_pct_whole_model_from_cell, quoted from the cell that measured it off the finished pruned network.",
+  "coverage": {
+   "conv_linear_modules_in_model": 5,
+   "modules_traced": 5,
+   "modules_not_traced": [],
+   "params_traced": 552714,
+   "params_whole_model": 552714,
+   "params_coverage_pct": 100.0,
+   "note": "macs_dense here counts ONLY the traced Conv2d and Linear layers. It is NOT the thesis's multiply-accumulate convention and must never be quoted as one: the authority is results_final/cross_model/derived_tables/mac_costs.json, which also counts attention products. On RF-DETR-Large the two differ by about 15.7 G."
+  }
+ },
+ "whole_model": {
+  "params_dense": 552714,
+  "params_pruned": 208610,
+  "macs_dense": 6136448,
+  "macs_pruned": 2633872,
+  "param_red_pct": 62.2572,
+  "mac_red_pct": 57.0782,
+  "coverage_dense": {
+   "params_attributed": 552714,
+   "params_coverage_pct": 100.0,
+   "macs_partition_sum": 6136448,
+   "macs_residual_outside_roots": 0,
+   "negative_buckets": {},
+   "negative_share_pct": 0.0,
+   "note": "params cover 100 % by ownership. MACs are an exact partition of the ATen-level total, which includes attention products; a negative bucket means a module was entered twice under nested scopes and is reported, never clipped."
+  },
+  "coverage_pruned": {
+   "params_attributed": 208610,
+   "params_coverage_pct": 100.0,
+   "macs_partition_sum": 2633872,
+   "macs_residual_outside_roots": 0,
+   "negative_buckets": {},
+   "negative_share_pct": 0.0,
+   "note": "params cover 100 % by ownership. MACs are an exact partition of the ATen-level total, which includes attention products; a negative bucket means a module was entered twice under nested scopes and is reported, never clipped."
+  },
+  "per_module_params_dense": {
+   "conv1": 896,
+   "conv2": 18496,
+   "fc1": 524416,
+   "fc2": 8256,
+   "fc3": 650
+  },
+  "per_module_macs_dense": {
+   "SimpleCNN.conv1": 884736,
+   "SimpleCNN": 0,
+   "SimpleCNN.conv2": 4718592,
+   "SimpleCNN.fc1": 524288,
+   "SimpleCNN.fc2": 8192,
+   "SimpleCNN.fc3": 640
+  },
+  "per_module_params_pruned": {
+   "conv1": 672,
+   "conv2": 6944,
+   "fc1": 196704,
+   "fc2": 3880,
+   "fc3": 410
+  },
+  "per_module_macs_pruned": {
+   "SimpleCNN.conv1": 663552,
+   "SimpleCNN": 0,
+   "SimpleCNN.conv2": 1769472,
+   "SimpleCNN.fc1": 196608,
+   "SimpleCNN.fc2": 3840,
+   "SimpleCNN.fc3": 400
+  }
+ },
+ "layers": [
+  {
+   "index": 0,
+   "layer": "conv1",
+   "kind": "conv",
+   "section": "backbone",
+   "c_in": 3,
+   "c_out": 32,
+   "params": 896,
+   "macs": 884736,
+   "h_out": 32,
+   "w_out": 32,
+   "params_pruned": 672,
+   "macs_pruned": 663552,
+   "is_producer": true,
+   "keep_count": 24
+  },
+  {
+   "index": 1,
+   "layer": "conv2",
+   "kind": "conv",
+   "section": "backbone",
+   "c_in": 32,
+   "c_out": 64,
+   "params": 18496,
+   "macs": 4718592,
+   "h_out": 16,
+   "w_out": 16,
+   "params_pruned": 6944,
+   "macs_pruned": 1769472,
+   "is_producer": true,
+   "keep_count": 32
+  },
+  {
+   "index": 2,
+   "layer": "fc1",
+   "kind": "linear",
+   "section": "head",
+   "c_in": 4096,
+   "c_out": 128,
+   "params": 524416,
+   "macs": 524288,
+   "h_out": null,
+   "w_out": null,
+   "params_pruned": 196704,
+   "macs_pruned": 196608,
+   "is_producer": true,
+   "keep_count": 96
+  },
+  {
+   "index": 3,
+   "layer": "fc2",
+   "kind": "linear",
+   "section": "head",
+   "c_in": 128,
+   "c_out": 64,
+   "params": 8256,
+   "macs": 8192,
+   "h_out": null,
+   "w_out": null,
+   "params_pruned": 3880,
+   "macs_pruned": 3840,
+   "is_producer": true,
+   "keep_count": 40
+  },
+  {
+   "index": 4,
+   "layer": "fc3",
+   "kind": "linear",
+   "section": "head",
+   "c_in": 64,
+   "c_out": 10,
+   "params": 650,
+   "macs": 640,
+   "h_out": null,
+   "w_out": null,
+   "params_pruned": 410,
+   "macs_pruned": 400,
+   "is_producer": false,
+   "keep_count": null
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "torch_version": "2.11.0+cu130",
+  "wall_time_seconds": 1996.93,
+  "seed": 0,
+  "epochs": 200,
+  "optimizer": "SGD",
+  "lr": 0.1,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "batch_size": 128,
+  "scheduler": "CosineAnnealingLR",
+  "dataset": "CIFAR-10",
+  "augmentation": "RandomCrop(32,pad=4)+HFlip",
+  "final_acc": 0.9184
+}

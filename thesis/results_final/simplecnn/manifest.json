@@ -1,0 +1,909 @@
+{
+ "model": "simplecnn",
+ "registry_name": "simplecnn",
+ "display_name": "SimpleCNN",
+ "task": "CIFAR-10 classification",
+ "measure": "top-1 accuracy",
+ "trained_instances": [
+  null
+ ],
+ "generated_by": "scripts/build_result_manifests.py",
+ "inputs": {
+  "inputs_dir": "results_final/simplecnn/sensitivity",
+  "note": "the inputs are never copied; build_plan.py resolves cell.json and prunable_<model>.json as siblings of the CSV. SimpleCNN's are in results_final/, the others in pipeline/",
+  "sensitivity_table": {
+   "path": "results_final/simplecnn/sensitivity/sensitivity_simplecnn.csv",
+   "sha256": "e7ba387272bd",
+   "bytes": 7897
+  },
+  "selector_panel": {
+   "path": "results_final/simplecnn/sensitivity/filter_scores_simplecnn.json",
+   "sha256": "7fb61babf6a2",
+   "bytes": 12331
+  },
+  "wiring": {
+   "path": "results_final/simplecnn/sensitivity/prunable_simplecnn.json",
+   "sha256": "be8b6ea4b34a",
+   "bytes": 1003
+  },
+  "planning_split_dense": {
+   "path": "results_final/simplecnn/sensitivity/dense_simplecnn.json",
+   "sha256": "b26430b5ec98",
+   "bytes": 685
+  }
+ },
+ "sensitivity": {
+  "primary": {
+   "path": "results_final/simplecnn/sensitivity/sensitivity_simplecnn.csv",
+   "sha256": "e7ba387272bd",
+   "bytes": 7897
+  },
+  "primary_is_authoritative": true
+ },
+ "plans": {
+  "dir": "results_final/simplecnn/plans",
+  "candidates": {
+   "path": "results_final/simplecnn/plans/candidates.json",
+   "sha256": "c073c3987229",
+   "bytes": 3442
+  },
+  "manifest": null,
+  "files": [
+   "plan_tau0.25.json",
+   "plan_tau0.5.json",
+   "plan_tau1.5.json",
+   "plan_tau1.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "plans_macs": {
+  "dir": "results_final/simplecnn/plans_macs",
+  "candidates": {
+   "path": "results_final/simplecnn/plans_macs/candidates.json",
+   "sha256": "3e73a286982e",
+   "bytes": 3769
+  },
+  "manifest": null,
+  "files": [
+   "plan_tau0.25.json",
+   "plan_tau0.5.json",
+   "plan_tau1.5.json",
+   "plan_tau1.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "measurements": {
+  "allocated": [
+   {
+    "cell": "results_final/simplecnn/allocated/budget_0.2",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 0.201,
+      "param_red_pct_uncompensated": 0.201,
+      "drop_pp_solve": 0.18,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_0.2/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau0.25.json",
+     "plan_sha256": "09da5a589aaa"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_0.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 0.437,
+      "param_red_pct_uncompensated": 0.437,
+      "drop_pp_solve": 0.45,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_0.5/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau0.5.json",
+     "plan_sha256": "c2cf254e576e"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 12.482,
+      "param_red_pct_uncompensated": 12.482,
+      "drop_pp_solve": 0.99,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_1.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau1.json",
+     "plan_sha256": "d4e0225397e0"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_1.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 22.839,
+      "param_red_pct_uncompensated": 22.839,
+      "drop_pp_solve": 1.15,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_1.5/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau1.5.json",
+     "plan_sha256": "89c9c86fc0ee"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_10.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 62.257,
+      "param_red_pct_uncompensated": 62.257,
+      "drop_pp_solve": 7.62,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_10.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau10.json",
+     "plan_sha256": "dd428decc01c"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_15.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 75.853,
+      "param_red_pct_uncompensated": 75.853,
+      "drop_pp_solve": 10.24,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_15.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau15.json",
+     "plan_sha256": "923eb8adeebf"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_2.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 23.58,
+      "param_red_pct_uncompensated": 23.58,
+      "drop_pp_solve": 1.72,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_2.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau2.json",
+     "plan_sha256": "25a5982cd199"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 34.321,
+      "param_red_pct_uncompensated": 34.321,
+      "drop_pp_solve": 2.5,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_3.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau3.json",
+     "plan_sha256": "d116d05ebfb5"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated/budget_5.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 45.062,
+      "param_red_pct_uncompensated": 45.062,
+      "drop_pp_solve": 3.58,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated/budget_5.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans/plan_tau5.json",
+     "plan_sha256": "78cd37c8507f"
+    }
+   }
+  ],
+  "allocated_macs": [
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_0.2",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 0.201,
+      "param_red_pct_uncompensated": 0.201,
+      "drop_pp_solve": 0.18,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_0.2/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau0.25.json",
+     "plan_sha256": "09da5a589aaa"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_0.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 0.437,
+      "param_red_pct_uncompensated": 0.437,
+      "drop_pp_solve": 0.45,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_0.5/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau0.5.json",
+     "plan_sha256": "c2cf254e576e"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 12.482,
+      "param_red_pct_uncompensated": 12.482,
+      "drop_pp_solve": 0.99,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_1.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau1.json",
+     "plan_sha256": "d4e0225397e0"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_1.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 1.277,
+      "param_red_pct_uncompensated": 1.277,
+      "drop_pp_solve": 1.4,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_1.5/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau1.5.json",
+     "plan_sha256": "d0c82bdfa369"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_15.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 56.896,
+      "param_red_pct_uncompensated": 56.896,
+      "drop_pp_solve": 10.73,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_15.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau15.json",
+     "plan_sha256": "65504ce236c0"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_2.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 1.311,
+      "param_red_pct_uncompensated": 1.311,
+      "drop_pp_solve": 2.11,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_2.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau2.json",
+     "plan_sha256": "7c7686c90f8e"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 13.833,
+      "param_red_pct_uncompensated": 13.833,
+      "drop_pp_solve": 2.51,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_3.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau3.json",
+     "plan_sha256": "45cd9bddc688"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_5.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 35.165,
+      "param_red_pct_uncompensated": 35.165,
+      "drop_pp_solve": 3.79,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_5.0/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau5.json",
+     "plan_sha256": "272ab4c0dea3"
+    }
+   },
+   {
+    "cell": "results_final/simplecnn/allocated_macs/budget_7.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "7fb61babf6a2",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "accuracy",
+    "baseline": 0.8588,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 35.498,
+      "param_red_pct_uncompensated": 35.498,
+      "drop_pp_solve": 4.89,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/simplecnn/allocated_macs/budget_7.5/ladder_simplecnn.csv",
+    "plan": {
+     "path": "results_final/simplecnn/plans_macs/plan_tau10.json",
+     "plan_sha256": "059c30147e1a"
+    }
+   }
+  ]
+ },
+ "canonical_operating_points": {
+  "rule": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "purpose": "which four of N points the chapter's variant tables print. NOT a headline and NOT the diagnostic points.",
+  "param_red_pct": [
+   0.201,
+   23.58,
+   45.062,
+   75.853
+  ]
+ },
+ "diagnostic_operating_points": {
+  "rule": "the MOST COMPRESSED allocated point whose solve accuracy drop is still under the threshold; thresholds 5 and 10 percentage points",
+  "purpose": "where the architecture profile, activation propagation and any cached bundle are measured.",
+  "relation_to_the_headline": "NOT the headline. The thesis headline is ONE cell on ONE network, named with its figures in results_final/RESULTS.md; the deepest point of a network is a STRESS TEST, not the headline. budget_5.0 is NOT the headline on every network: the directory name is a PLANNING-split penalty budget, not a promise about evaluation loss, and on this model it may select a far deeper loss. The chapter's four-setting representative table uses `under_5pp` below, which IS an evaluation-loss rule.",
+  "measure_variant": "full",
+  "points": {
+   "under_5pp": {
+    "cell": "budget_5.0",
+    "param_red_pct": 45.062,
+    "drop_pp_solve": 3.58
+   },
+   "under_10pp": {
+    "cell": "budget_10.0",
+    "param_red_pct": 62.257,
+    "drop_pp_solve": 7.62
+   }
+  }
+ },
+ "diagnostics": [
+  {
+   "path": "results_final/simplecnn/diagnostics/activation_propagation_budget_10.0.json",
+   "sha256": "f6232d459eb7",
+   "bytes": 2303
+  },
+  {
+   "path": "results_final/simplecnn/diagnostics/activation_propagation_budget_5.0.json",
+   "sha256": "cb86b3f1eb28",
+   "bytes": 2302
+  },
+  {
+   "path": "results_final/simplecnn/diagnostics/arch_profile_budget_10.0.json",
+   "sha256": "4ba66423f874",
+   "bytes": 4908
+  },
+  {
+   "path": "results_final/simplecnn/diagnostics/arch_profile_budget_5.0.json",
+   "sha256": "7883ea169e0a",
+   "bytes": 4907
+  },
+  {
+   "path": "results_final/simplecnn/diagnostics/calibration_check_budget_5.0.json",
+   "sha256": "2e003413ce3d",
+   "bytes": 23552
+  },
+  {
+   "path": "results_final/simplecnn/diagnostics/calibration_check_budget_5.0_x2.json",
+   "sha256": "5346fa91fcd8",
+   "bytes": 25617
+  },
+  {
+   "path": "results_final/simplecnn/diagnostics/eval_bootstrap.json",
+   "sha256": "50a89f10d92d",
+   "bytes": 18229
+  }
+ ],
+ "variant_matrix": {
+  "required": [
+   "none",
+   "mean_shift",
+   "mean_var",
+   "full",
+   "full_var"
+  ],
+  "complete": true,
+  "incomplete_points": []
+ }
+}

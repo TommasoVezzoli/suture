@@ -1,0 +1,1029 @@
+\section{Method}
+\label{ch:method}
+
+
+
+Removing filters from a layer deletes some of its output channels, and with them
+some inputs of every layer that reads that output. Those layers were trained with
+all their inputs present, so their outputs change, and the error is carried
+forward to the network's prediction. The method studied in this thesis repairs
+each such layer without training: on a small set of unlabelled calibration
+images, it computes new values for the layer's surviving weights and its bias so
+that its output changes as little as possible. The computation is a least-squares
+fit with a closed-form solution. What is removed is decided by two other steps:
+which filters of a layer go, and how many filters each layer keeps.
+
+Section~\ref{sec:m-pipeline} sets out the whole procedure in five steps, and the
+rest of the chapter has three parts. The first derives the repair. Following
+GRAIL~\cite{tang2026grail}, it is stated for one \emph{producer}, a layer whose
+filters are removed, and one \emph{consumer}, a layer that reads the producer's
+output. Sections~\ref{sec:m-producer-consumer} and~\ref{sec:m-objective} state
+what the removal changes and the fit that repairs it.
+Section~\ref{sec:m-twoviews} shows how much error the fit removes, and how much a
+simpler correction that changes only the bias removes.
+Section~\ref{sec:m-sequential} extends the repair to a network in which many
+layers are cut, and Section~\ref{sec:m-varcorr} adds a correction of the repaired
+output's variance, which completes the five repair variants compared in
+Chapter~\ref{ch:results}. The second part, Sections~\ref{sec:m-graph}
+and~\ref{sec:m-linear}, states which layers of a detector and of a transformer can
+be cut and repaired. The third, Sections~\ref{sec:m-selection}
+and~\ref{sec:m-allocation}, describes the two steps that decide what is removed;
+both use existing methods and are held fixed whenever repair variants are
+compared. Each step is attributed where it is stated, and
+Table~\ref{tab:m-attribution} in Appendix~\ref{app:attribution} collects the
+attributions.
+
+
+\subsection{Overview of the procedure}
+\label{sec:m-pipeline}
+
+Given a trained network and a set of calibration images, the procedure has five
+steps (Figure~\ref{fig:m-pipeline}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{pipeline.pdf}
+\caption{The five steps of the procedure, and the data each reads. Step 4 runs
+once per planned layer, in the order the forward pass executes them. When repair
+variants are compared, steps 1 to 3 are fixed, so any difference between variants
+comes from step 4.}
+\label{fig:m-pipeline}
+\end{figure}
+
+\begin{enumerate}
+  \item \textbf{Select.} Rank each layer's filters once, on the original
+        network, by the elimination of Section~\ref{sec:m-selection}.
+  \item \textbf{Measure.} Cut each layer that can be pruned alone, at several
+        fractions of its filters, compensate it, and score the network on a
+        labelled planning split; the resulting accuracy drops are the layer's
+        sensitivities (Section~\ref{sec:m-allocation}).
+  \item \textbf{Allocate.} Decide the fraction of filters each layer keeps, one
+        option per layer, so that the summed sensitivity stays within a budget
+        $\tau$ (Section~\ref{sec:m-allocation}). The result is a \emph{plan}:
+        the layers to cut and how many filters each keeps.
+  \item \textbf{Prune and compensate.} Layer by layer, in the order the forward
+        pass executes them, remove the selected filters and the matching input
+        channels of every layer that reads them
+        (Sections~\ref{sec:m-producer-consumer} and~\ref{sec:m-graph}), and
+        re-solve the surviving weights in closed form
+        (Sections~\ref{sec:m-objective} to~\ref{sec:m-varcorr}). This
+        least-squares re-solve, called \emph{the solve} from here on, is the
+        repair the thesis studies.
+  \item \textbf{Evaluate} the compressed network on its task measure, and count
+        its parameters and multiply-accumulates (Sections~\ref{sec:exp-protocol}
+        and~\ref{sec:exp-cost}).
+\end{enumerate}
+Steps 1 to 3 use existing methods, described in Sections~\ref{sec:m-selection}
+and~\ref{sec:m-allocation}. The symbols are those of Table~\ref{tab:bg-notation}.
+
+\subsection{The producer--consumer pair}
+\label{sec:m-producer-consumer}
+
+Removing filters from the producer \emph{narrows} it, that is, reduces its number of output channels. 
+Each removed filter deletes one of those channels and the matching input channel of every consumer.
+By \eqref{eq:bg-conv} the producer's other filters never referred to the deleted one, so they are unaffected. 
+The consumers are not: their weights were fitted with every input channel present,
+and the repair \emph{re-solves} them (Figure~\ref{fig:m-pc}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{producer_consumer.pdf}
+\caption{What a cut breaks, and what compensation re-fits. Removing two of the
+producer's filters deletes two channels of its output and, with them, the
+matching input slice of every filter of the consumer. Compensation re-solves the
+consumer's surviving weights so that its output stays close to the original.}
+\label{fig:m-pc}
+\end{figure}
+
+In the matrix form of Section~\ref{sec:bg-convnets}, a consumer with $c$ output
+channels, $c_{\text{in}}$ input channels and a $K_h\times K_w$ kernel computes
+\begin{equation}
+  y \;=\; W x + b, \qquad
+  W \in \R^{c \times d}, \quad
+  d = c_{\text{in}} K, \quad K = K_hK_w ,
+  \label{eq:m-consumer}
+\end{equation}
+on one flattened input patch $x$. Over the $N$ patches gathered from the
+calibration images, $Y = WX + b\mathbf 1\T$ with $X \in \R^{d\times N}$.
+
+Let $S$ index the input coordinates that survive the cut and $P$ those removed.
+Each input channel owns a contiguous block of $K$ rows of $X$, so $S$ and $P$
+are unions of such blocks. Splitting the weight matrix to match,
+$W = [\,W_S \;\; W_P\,]$,
+\begin{equation}
+  y \;=\; W_S x_S \;+\; W_P x_P \;+\; b ,
+  \label{eq:m-split}
+\end{equation}
+and the cut deletes the middle term. The repair chooses new values of $W_S$ and
+$b$ to make up for it.
+
+Both sides of that fit can be read from the network before any cut is made. Run
+the original network over the calibration images and record the consumer's input
+$X$ and output $Y$. Then
+\begin{equation}
+  X_S \;=\; \text{input the pruned consumer receives},
+  \qquad
+  Y \;=\; \text{output it must reproduce}.
+  \label{eq:m-capture}
+\end{equation}
+The second identity holds by definition. The first holds when no operation
+between the producer and the consumer mixes channels. Batch normalisation at inference,
+activation functions, pooling and resizing transform each channel on its own,
+concatenation places channels side by side, and the attention weighting combines
+positions, never channels. A surviving channel therefore takes the same values
+whether or not other channels were removed. A normalisation across channels breaks
+the identity:
+layer normalisation over the channel axis, or group normalisation with several
+channels per group, renormalises the survivors once the others are gone, and the
+recorded $X_S$ no longer describes what the consumer receives. Such producers
+are refused (Section~\ref{sec:m-couplings}). Where the identity holds, the repair
+needs no pruned network to exist. When several producers are cut, a later consumer's input has already
+been changed by the earlier repairs; Section~\ref{sec:m-sequential} treats that
+case.
+
+
+\subsection{The repair as a least-squares problem}
+\label{sec:m-objective}
+
+Equation~\eqref{eq:m-capture} gives both sides of the fit: the input $X_S$ that the pruned consumer receives, and the output $Y$ that it must reproduce. 
+The repair chooses new weights $\widehat W_S$ for the surviving coordinates and a new bias $\widehat b$ so that the consumer, applied to $X_S$, reproduces $Y$ as closely as possible. 
+Its objective is the \emph{local reconstruction error} of the consumer's output
+\begin{equation}
+  J\bigl(\widehat W_S,\, \widehat b\bigr)
+  \;=\; \tfrac1N \bigl\lVert\, Y - \bigl(\widehat W_S X_S + \widehat b\,\mathbf 1\T\bigr) \,\bigr\rVert_F^2
+  \;=\; \E\,\bigl\lVert\, y - \widehat W_S x_S - \widehat b \,\bigr\rVert_2^2 ,
+  \label{eq:m-objective}
+\end{equation}
+where $\widehat W_S \in \R^{c\times d_S}$, with $d_S = |S|$, and
+$\widehat b \in \R^{c}$ are the unknowns of the fit: the consumer's new weights on
+its surviving inputs and its new bias. 
+A hat marks a value after the repair, and $W_S$ and $b$ without one are the trained values.
+$x_S$ and $y$ are one column of $X_S$ and of $Y$, and the expectation is the average over the $N$ calibration patches.
+The minimiser of $J$ and its minimum
+are marked with a star:
+\begin{equation}
+  \bigl(\widehat W_S^\star,\, \widehat b^\star\bigr)
+  \;=\; \operatorname*{arg\,min}_{\widehat W_S,\; \widehat b} \; J\bigl(\widehat W_S, \widehat b\bigr),
+  \qquad
+  J^\star \;=\; J\bigl(\widehat W_S^\star, \widehat b^\star\bigr)
+  \label{eq:m-argmin}
+\end{equation}
+$J$ is the layer-wise objective of~\cite{frantar2022obc}, with
+a bias added; as in~\cite{meng2024osscar}, the filters removed belong to the
+producer and the weights re-solved belong to the consumer. It needs no labels, because
+its target is the network's own output, and no gradients, because that target
+comes from a forward pass. Every reconstruction error reported in this thesis is
+a value of $J$.
+
+
+\subsubsection{Optimal bias and centring}
+The objective is minimised in two steps: over the bias first, for any fixed weights, and then over the weights.
+
+\begin{proposition}[Optimal bias, and centring]
+\label{prop:m-bias}
+For any fixed $\widehat W_S$, objective~\eqref{eq:m-objective} is minimised over
+$\widehat b$ at
+\begin{equation}
+  \widehat b^\star \;=\; \mu_y - \widehat W_S\,\mu_S ,
+  \label{eq:m-bias}
+\end{equation}
+and substituting \eqref{eq:m-bias} reduces the problem to
+\begin{equation*}
+  \min_{\widehat W_S}\; \tfrac1N\bigl\lVert Y_c - \widehat W_S X_{S,c}\bigr\rVert_F^2 ,
+\end{equation*}
+where $Y_c$ and $X_{S,c}$ are $Y$ and $X_S$ with their means $\mu_y$ and $\mu_S$ removed.
+\end{proposition}
+
+Fitting a bias and centring are therefore one operation~\cite{zhang2026corp,lee2026dvbp}. The bias absorbs the
+constant amount the removed channels were contributing, and the weights only have
+to explain the fluctuations around the mean. The proofs of this proposition and
+of the next are in Appendix~\ref{app:proofs}.
+
+\subsubsection{The closed-form solution}
+\label{sec:m-closedform}
+
+What remains is a least-squares regression with several outputs. A ridge term is
+carried because trained networks contain channels that are dead or nearly
+duplicate others, either of which leaves $\Sigma_{SS}$ ill-conditioned.
+
+\begin{proposition}[The repair]
+\label{prop:m-closedform}
+For $\lambda > 0$ the regularised centred problem
+\begin{equation*}
+  \min_{\widehat W_S}\; \bigl\lVert Y_c - \widehat W_SX_{S,c}\bigr\rVert_F^2
+  + \lambda N \bigl\lVert \widehat W_S\bigr\rVert_F^2
+\end{equation*}
+has the unique minimiser
+\begin{equation}
+  \widehat W_S^\star \;=\; \bigl(Y_cX_{S,c}\T\bigr)
+     \bigl(X_{S,c}X_{S,c}\T + \lambda N I\bigr)^{-1}
+  \;=\; \Sigma_{yS}\bigl(\Sigma_{SS} + \lambda I\bigr)^{-1},
+  \qquad
+  \widehat b^\star \;=\; \mu_y - \widehat W_S^\star \mu_S ,
+  \label{eq:m-closedform}
+\end{equation}
+where $\Sigma_{SS}$ is the covariance of the surviving inputs and $\Sigma_{yS}$
+the covariance between the output and those inputs.
+\end{proposition}
+
+Equation~\eqref{eq:m-closedform} is not new:~\cite{meng2024osscar} state it
+without a bias,~\cite{tang2026grail} in regularised form, and~\cite{zhang2026corp}
+in the parameterisation of Section~\ref{sec:m-predictive}.
+The solve needs only $\Sigma_{SS}$ and
+$\Sigma_{yS}$, whose sizes are set by $d_S$ and $c$ and not by $N$. Both are
+accumulated in fixed memory over one forward pass and centred at the end by a
+rank-one correction, $X_{S,c}X_{S,c}\T = X_SX_S\T - N\mu_S\mu_S\T$. Repairing a
+layer costs that pass and one linear solve, shared by all output channels.
+
+\paragraph{Choice of the ridge.} The ridge is set in proportion to the scale of the consumer's input,
+$\lambda = \nu s$, where $s = \tr(\Sigma_{xx})/d$ is the average variance of the
+consumer's $d$ input coordinates and $\nu$ is one coefficient shared by every
+consumer of every network (Chapter~\ref{ch:setup} gives its value and how it was
+chosen). The bias is not penalised, so \eqref{eq:m-bias} still holds and the
+repaired output keeps its target's mean exactly.
+
+Scaling the ridge this way lets one coefficient serve every layer. If a layer's
+inputs were ten times larger, $s$ and $\lambda$ would be a hundred times larger
+and the repaired outputs would be unchanged; a fixed $\lambda$ would instead
+regularise a layer with small inputs heavily and one with large inputs hardly at
+all. Two further choices keep the ridge's strength fixed. $s$ is measured over all
+of the consumer's inputs before the cut, so it is the same whichever filters are
+removed, and the selection of Section~\ref{sec:m-selection}, which compares
+different sets of survivors, compares them under one objective. And the ridge is
+multiplied by $N$, like the squared error it is added to, so its strength does not
+depend on how many calibration images are used.
+
+From here on, starred weights denote the ridge solution unless $\lambda = 0$ is
+stated. $J^\star$ always denotes the smallest value of $J$ without the ridge, and
+$J_\lambda \ge J^\star$ the value of $J$ at the ridge solution.
+
+\paragraph{Effect of the ridge.} The ridge pulls the surviving weights towards zero, as in GRAIL's equivalent
+formulation~\cite{tang2026grail}; CORP~\cite{zhang2026corp} instead penalises the
+predictor $B$ of Section~\ref{sec:m-predictive}, which pulls them towards their
+unrepaired values. Without a ridge the solve can never fit the calibration images
+worse than no repair, since keeping the unrepaired weights is one of the options it
+minimises over. With this ridge it can, on a consumer with almost nothing to
+recover; this happens on one RF-DETR-Large consumer (Appendix~\ref{sec:app-calib}).
+
+\paragraph{The unregularised case.} At $\lambda = 0$ the minimiser is unique only if $X_{S,c}$ has full row rank, which
+a dead or duplicated channel prevents: several weight matrices then fit equally
+well. A statement below made at $\lambda = 0$ refers to the one of smallest norm,
+which is what the Moore--Penrose pseudoinverse, written $M^\dagger$, gives in place
+of the inverse. Section~\ref{sec:m-twoviews} and the cost of
+the correction in Section~\ref{sec:m-varcorr} are stated at $\lambda = 0$, where
+the fitted output $\widehat W_S^\star X_{S,c}$ is the orthogonal projection of
+$Y_c$ onto the row space of $X_{S,c}$. Under the small ridge the implementation
+uses, they hold approximately.
+
+
+\paragraph{Shared solve across output channels.}
+\label{sec:m-sharedmask}
+The squared Frobenius norm in \eqref{eq:m-objective} is a sum over the $c$ output
+channels, and output channel $i$ depends only on row $i$ of $\widehat W_S$. The
+problem separates into $c$ regressions, and all of them invert the same matrix
+$\Sigma_{SS} + \lambda I$, which is built from the layer's inputs alone. One
+linear solve with $c$ right-hand sides gives every row. This is why structured pruning is cheaper to
+repair than unstructured pruning: if different output channels kept different
+input coordinates, each would need its own matrix inverse~\cite{frantar2022obc,meng2024osscar}.
+
+\subsection{What the solve recovers}
+\label{sec:m-twoviews}
+
+The closed form says which weights reproduce the output best. A second question
+leads to the same weights: what is the best affine prediction of the consumer's
+removed inputs from its surviving inputs? This second view yields the error left
+after the repair, and with it a split of the error the repair removes into two terms
+(Section~\ref{sec:m-twoterms}).
+
+\subsubsection{Predicting the removed channels}
+\label{sec:m-predictive}
+
+Fit an affine predictor of the removed activations from the kept ones~\cite{zhang2026corp},
+as LIAR does with the intercept fixed at the removed
+channels' mean~\cite{wang2024liar},
+\begin{equation}
+  \min_{B, \kappa} \; \E\,\bigl\lVert\, x_P - Bx_S - \kappa \,\bigr\rVert_2^2 ,
+  \label{eq:m-predictive}
+\end{equation}
+whose solution is $B^\star = \Sigma_{PS}\Sigma_{SS}^{\dagger}$ and
+$\kappa^\star = \mu_P - B^\star\mu_S$, and substitute the prediction for the
+missing term of \eqref{eq:m-split}:
+\begin{equation}
+  \widehat W_S \;=\; W_S + W_P B^\star ,
+  \qquad
+  \widehat b \;=\; b + W_P \kappa^\star .
+  \label{eq:m-fold}
+\end{equation}
+At $\lambda = 0$ these are the weights of the closed form: when $\Sigma_{SS}$ is
+nonsingular they coincide, and when it is singular the two give the same output
+on every input the calibration data spans (Appendix~\ref{app:twoterms}). In
+words, \eqref{eq:m-fold} moves the removed inputs' weights onto the survivors:
+each surviving input's weight receives a weighted sum of the removed inputs'
+weights, with the entries of $B^\star$ as the weights. GRAIL~\cite{tang2026grail}
+states the repair in this form. The implementation computes the same weights directly from
+\eqref{eq:m-closedform}.
+
+\subsubsection{Orthogonality and invariance}
+\label{sec:m-orthogonality}
+
+The error left after the repair (Section~\ref{sec:m-twoterms}) and the cost of the correction in Section~\ref{sec:m-varcorr} both rest on one property of every least-squares fit: 
+its residual has zero mean and is uncorrelated with everything the fit could use.
+
+\begin{lemma}[Orthogonality, and invariance under a fixed reweighting]
+\label{lem:m-orth}
+Let $(A^\star, a^\star)$ minimise $\E\lVert t - Ax_S - a\rVert^2$ for any target
+$t$, and let $r = t - A^\star x_S - a^\star$ be the residual. Then
+\begin{equation}
+  \E[r] = 0
+  \qquad\text{and}\qquad
+  \E\bigl[\,r\,x_S\T\,\bigr] = 0 .
+  \label{eq:m-orth}
+\end{equation}
+Consequently, for any \emph{fixed} symmetric $M \succeq 0$, the same
+$(A^\star,a^\star)$ also minimises
+$\E[(t - Ax_S - a)\T M (t - Ax_S - a)]$.
+\end{lemma}
+
+A normalisation with fixed inference statistics that follows the consumer multiplies each output channel by a fixed number, 
+so by the lemma it makes no difference, at $\lambda = 0$ and with no channel scaled to zero, whether the
+repair targets the consumer's output before or after that normalisation (Corollary~\ref{cor:m-prepost} in Appendix~\ref{app:proofs});
+under the ridge the two differ slightly. The repair, the selection of
+Section~\ref{sec:m-selection} and every reported error use the output before it.
+
+\subsubsection{The mean and correlation terms}
+\label{sec:m-twoterms}
+With the predictor of Section~\ref{sec:m-predictive}, the reconstruction error before and after the repair can be written in closed form~\cite{zhang2026corp},
+and the error the repair removes splits into two terms. 
+Left alone, the layer keeps $\widehat W_S = W_S$ and $\widehat b = b$, 
+so by \eqref{eq:m-split} the residual is exactly the deleted term $W_Px_P$, whose mean square splits into a variance part and a mean part:
+\begin{equation}
+  J_{\text{no repair}}
+  \;=\; \E\,\bigl\lVert W_Px_P\bigr\rVert_2^2
+  \;=\; \tr\bigl(W_P\,\Sigma_{PP}\,W_P\T\bigr) \;+\; \norm{W_P\mu_P}_2^2 .
+  \label{eq:m-jnorepair}
+\end{equation}
+After the repair, \eqref{eq:m-fold} replaces $W_Px_P$ by its prediction
+$W_P(B^\star x_S + \kappa^\star)$, so the residual is $W_Pe$, where
+$e = x_P - B^\star x_S - \kappa^\star$ is the part of the removed activations the
+survivors fail to predict. By Lemma~\ref{lem:m-orth} the error $e$ has zero
+mean, so no mean term remains, and the covariance of $e$ is
+\begin{equation}
+  \Sigma_{P|S} \;=\; \Sigma_{PP} - \Sigma_{PS}\Sigma_{SS}^{\dagger}\Sigma_{SP},
+  \qquad
+  J^\star \;=\; \tr\bigl(W_P\,\Sigma_{P|S}\,W_P\T\bigr) .
+  \label{eq:m-jstar}
+\end{equation}
+The matrix $\Sigma_{P|S}$, the \emph{conditional residual covariance}, is the
+covariance of the removed activations that remains once the surviving ones are
+known: from $\Sigma_{PP}$ it subtracts the part that the survivors explain,
+$\Sigma_{PS}\Sigma_{SS}^{\dagger}\Sigma_{SP}$. In matrix algebra it is called the
+Schur complement of $\Sigma_{SS}$ in the joint covariance of $(x_S, x_P)$. The
+repair therefore works well when the survivors predict the removed activations
+well along the directions that the removed weights $W_P$ use most. Appendix~\ref{app:twoterms} derives both expressions.
+
+Subtracting \eqref{eq:m-jstar} from \eqref{eq:m-jnorepair} splits the benefit of
+the repair into two non-negative terms:
+\begin{equation}
+  \underbrace{J_{\text{no repair}} - J^\star}_{\text{error the repair removes}}
+  \;=\; \underbrace{\tr\bigl(W_P \Sigma_{PS}\Sigma_{SS}^{\dagger}\Sigma_{SP} W_P\T\bigr)}_{\text{correlation term}}
+  \;+\; \underbrace{\norm{W_P \mu_P}_2^2}_{\text{mean term}} .
+  \label{eq:m-twoterms}
+\end{equation}
+The first is non-negative because $\Sigma_{SS}^{\dagger}$ is positive
+semi-definite. The decomposition is~\cite{zhang2026corp}'s. The \textbf{mean
+term} is the constant amount the removed channels were adding to the consumer's
+output. In the convolutional networks studied here, the removed activations have
+passed through an activation function that sets negative values to zero or near
+zero, so they are mostly positive and this amount is usually far from zero. The
+\textbf{correlation term} is the part of their fluctuation that the survivors
+move with, and can therefore stand in for.
+
+Chapter~\ref{ch:results} measures whether, within a network, the layers whose
+survivors reproduce a larger share of the removed contribution are those where
+the solve recovers more of the task score than the mean shift of
+Section~\ref{sec:m-datafree}.
+
+\subsubsection{The mean-shift correction}
+\label{sec:m-datafree}
+
+The mean term needs no new weights. Keeping the surviving weights and changing only the bias,
+\begin{equation}
+  \widehat W_S \;=\; W_S ,
+  \qquad
+  \widehat b \;=\; b + W_P\mu_P ,
+  \label{eq:m-meanshift}
+\end{equation}
+cancels the mean term of \eqref{eq:m-twoterms} exactly and leaves the
+correlation term untouched. This is the bias compensation of FLAP~\cite{an2024flap},
+called \emph{mean-shift compensation} in~\cite{berisha2025vbp},
+and it is what the fitted bias \eqref{eq:m-bias} reduces to
+when the weights are held fixed; it needs only the mean of each removed channel.
+
+The mean shift is the best repair available from per-channel statistics alone,
+the kind the data-free repairs of Section~\ref{sec:rw-detectors} use, such as the
+scale and shift a normalisation layer learns for each channel
+(Section~\ref{sec:bg-norm}). Such statistics say nothing about how two channels
+vary together, so they cannot supply $\Sigma_{PS}$; a repair built on them can
+only treat the surviving and removed inputs as uncorrelated.
+
+\begin{assumption}[Uncorrelated inputs]
+\label{ass:m-indep}
+The centred surviving and removed inputs are uncorrelated, $\Sigma_{PS} = 0$.
+\end{assumption}
+
+\begin{proposition}[Without correlations, the best repair is the mean shift]
+\label{prop:m-bnlemma}
+Under Assumption~\ref{ass:m-indep}, the mean-shift correction
+\eqref{eq:m-meanshift} minimises the unregularised objective, and it is the unique
+minimiser when $\Sigma_{SS}$ is nonsingular. For $\lambda > 0$ the solution is
+$W_S\Sigma_{SS}(\Sigma_{SS}+\lambda I)^{-1}$, which in general differs from $W_S$.
+As $\lambda \to 0$ it tends to $W_S$ when $\Sigma_{SS}$ is nonsingular, and
+otherwise to weights that give the same output as $W_S$ on every input the
+calibration data spans.
+\end{proposition}
+
+Without the ridge, the correlation term of \eqref{eq:m-twoterms} is therefore
+exactly how much lower the solve brings $J$ than the mean shift does, and it can
+be estimated only from activations recorded on data. The proposition concerns
+only the weights that minimise $J$. The mean-and-variance correction of
+Section~\ref{sec:m-varcorr} also uses per-channel statistics but does not
+minimise $J$, so it is not covered, and the task score follows $J$ only loosely;
+methods that estimate part of $\Sigma_{PS}$ from synthesised inputs~\cite{chawla2021diode}
+are not covered either. In this thesis every repair, the
+mean shift included, estimates its statistics from the calibration activations.
+
+\subsection{Repairing many layers}
+\label{sec:m-sequential}
+Sections~\ref{sec:m-producer-consumer} to~\ref{sec:m-twoviews} repair one cut producer in an otherwise intact network.
+When many layers are pruned they cannot all be repaired against the original
+network, because pruning one layer changes what the next one sees. The order of
+operations is part of the method.
+
+\begin{definition}[Sequential protocol]
+\label{def:m-sequential}
+Process the planned layers in the order the forward pass executes them. For layer $\ell$, pass the calibration images through
+the network with every \emph{earlier} planned layer already pruned \emph{and}
+repaired, obtaining the input $\widehat X^{(\ell)}$ that layer $\ell$ will
+receive. Take as target what layer $\ell$ would produce from that same input
+with its weights as they stand before this step, $W^{(\ell)}$ and $b^{(\ell)}$,
+and solve
+\begin{equation}
+  \min_{\widehat W_S, \widehat b}\;
+  \tfrac1N\bigl\lVert\, W^{(\ell)}\widehat X^{(\ell)} + b^{(\ell)}\mathbf 1\T
+  \;-\;\bigl(\widehat W_S \widehat X^{(\ell)}_S + \widehat b\,\mathbf 1\T\bigr) \,\bigr\rVert_F^2 .
+  \label{eq:m-sequential}
+\end{equation}
+At a layer's first repair these are its original weights. A consumer that reads
+several planned producers side by side is re-solved at each of them, and every
+solve after the first takes as $W^{(\ell)}$ and $b^{(\ell)}$ the consumer as the
+previous repair left it, since targeting the original weights would undo that
+repair.
+\end{definition}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{sequential.pdf}
+\caption{The sequential protocol. Layer 3 receives the input $\widehat X$ that
+the already pruned and compensated layers 1 and 2 deliver, and is fitted so that
+its output matches what its weights before the cut, here its original ones,
+produce from that same input.
+Layer 4 follows, on the input the compensated layer 3 delivers.}
+\label{fig:m-sequential}
+\end{figure}
+
+The forward order and this target come from SparseGPT and GPTQ~\cite{frantar2023sparsegpt,frantar2022gptq},
+which compress the layers in order
+and fit each one with the same input on both sides, taken from the network already
+compressed upstream. Each step therefore accounts for its own removal only, and
+whatever earlier cuts changed is accepted and passed on. Without the ridge, and
+with the consumer's other inputs unchanged, the successive solves of a consumer
+that reads several pruned producers give the same result as one solve over all the
+removed inputs.
+
+The alternative target is the original network's activation at that layer, used
+by channel pruning~\cite{he2017channelpruning} and OSSCAR~\cite{meng2024osscar},
+which also asks the layer to absorb the drift left by earlier cuts and repairs. At
+$\lambda = 0$ the two targets give the same weights unless that drift is
+correlated with the surviving inputs. There is no drift at the first cut, but
+further in, after non-linearities, there generally is. The propagating target is
+used here because it isolates the current cut. Its price is that a systematic
+distortion in $\widehat X^{(\ell)}$ enters the target and can compound;
+Section~\ref{sec:m-varcorr} identifies one.
+
+\subsection{Restoring the output's spread}
+\label{sec:m-varcorr}
+
+The repair of Section~\ref{sec:m-closedform} makes the repaired output's mean
+exactly right, by \eqref{eq:m-bias}. Its variance is necessarily too low.
+
+\begin{proposition}[Shrinkage is unavoidable]
+\label{prop:m-shrink}
+Write $\widehat y = \widehat W_S^\star x_S + \widehat b^\star$ for the repaired
+output, $\widehat w_i$ for row $i$ of $\widehat W_S^\star$, $\sigma_i^2$ for the
+variance of channel $i$ of the target $y$, the original consumer applied to the
+input it now receives, $\sigma_i^{\star2}$ for that of $\widehat y$, and
+$r = y - \widehat y$ for the residual. For any $\lambda \ge 0$,
+\begin{equation}
+  \sigma_i^2 \;=\; \sigma_i^{\star2} \;+\; \Var(r_i) \;+\; 2\lambda\,\lVert\widehat w_i\rVert^2 ,
+  \label{eq:m-shrink}
+\end{equation}
+hence $\sigma_i^\star \le \sigma_i$. At $\lambda = 0$ equality holds only if
+channel $i$ is reconstructed exactly.
+\end{proposition}
+
+\begin{proof}
+Write $y = \widehat y + r$, so that
+$\sigma_i^2 = \sigma_i^{\star2} + \Var(r_i) + 2\Cov(\widehat y_i, r_i)$. The normal
+equations of \eqref{eq:m-closedform}, $\widehat W_S^\star(\Sigma_{SS} + \lambda I)
+= \Sigma_{yS}$, give
+\begin{equation*}
+  \Cov(r, x_S) \;=\; \Sigma_{yS} - \widehat W_S^\star\Sigma_{SS} \;=\; \lambda\,\widehat W_S^\star ,
+\end{equation*}
+and since $\widehat y_i$ is $\widehat w_i x_S$ plus a constant,
+$\Cov(\widehat y_i, r_i) = \widehat w_i \Cov(x_S, r_i) = \lambda\lVert\widehat
+w_i\rVert^2$. Every term on the right of \eqref{eq:m-shrink} is non-negative.
+\end{proof}
+
+At $\lambda = 0$ the last term vanishes: the residual is uncorrelated with the
+fitted output, as Lemma~\ref{lem:m-orth} requires; a ridge only lowers the
+fitted output's variance further.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.5\linewidth]{shrinkage.pdf}
+\caption{Why the repaired output has lower variance, on illustrative data. The fit builds $\widehat y$
+only from directions present in the surviving input, so the part of $y$ outside
+them is missing from $\widehat y$, and the fitted line is flatter than the ideal
+one.}
+\label{fig:m-shrinkage}
+\end{figure}
+
+The fitted output varies less than the target (Figure~\ref{fig:m-shrinkage}),
+as the output of any least-squares fit does.
+
+\paragraph{Effect of normalisation.} A following normalisation with statistics fixed at inference, such as batch normalisation, does not change this. Such a layer multiplies each channel by a fixed number, \eqref{eq:bg-bn}, so it scales
+the target and the repaired output alike and leaves the ratio
+$\sigma_i^\star/\sigma_i$ as it was. Because its statistics are frozen, it cannot
+restore the lost variance; a normalisation whose statistics were re-estimated on
+the compressed network would, which makes re-estimating them an alternative to an
+explicit correction.
+
+
+\paragraph{Accumulation across a plan.} Under the sequential protocol the target of layer $\ell$ is its weights before the current cut applied
+to the input the compressed network delivers, so variance lost upstream is already missing
+from $\ell$'s target, and $\ell$ loses some of its own. Nothing in the layer-local objective sees or
+corrects this, because each layer is judged only against its own target. How
+these losses combine along a path depends on what lies between the repaired
+layers: an activation function, a bias, a normalisation shift or a sum with
+another branch each act on lost variance differently, so the algebra gives no
+general
+rate. Chapter~\ref{ch:results} measures the effect on the task.
+
+\paragraph{The variance correction.} The correction used here rescales the solved weights by one factor per output
+channel, $\eta_i = \sigma_i/\sigma_i^\star$:
+\begin{equation}
+  \widetilde W_S \;=\; \diag(\eta_i)\,\widehat W_S^\star ,
+  \qquad
+  \widetilde b \;=\; \mu_y - \widetilde W_S\,\mu_S ,
+  \label{eq:m-varcorr}
+\end{equation}
+where the second equation restores the mean. On the calibration images the
+corrected layer matches the target in mean, $\E[\widetilde y] = \mu_y$, and in
+spread on every channel with non-zero fitted spread,
+$\Var(\widetilde y_i) = \eta_i^2\sigma_i^{\star2} = \sigma_i^2$. The spread
+matched is that of the target, the original consumer applied to the input the
+compressed network delivers, not that of the original network.
+Where $\sigma_i^\star$ is numerically zero the factor is set to one: such a channel
+carries no surviving variation to rescale, and it is left as the solve left it.
+
+\paragraph{Cost on the local objective.} Equation~\eqref{eq:m-varcorr} no longer minimises $J$; at $\lambda = 0$ the
+increase it causes can be computed exactly.
+
+\begin{proposition}[What the correction costs on the local objective]
+\label{prop:m-varcost}
+Let $\lambda = 0$, and let $C$ be the set of channels with $\sigma_i^\star > 0$.
+Then
+\begin{equation*}
+  J\bigl(\widetilde W_S, \widetilde b\bigr) \;=\; J^\star \;+\;
+  \sum_{i \in C}\bigl(\sigma_i - \sigma_i^\star\bigr)^2 .
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+Both layers reproduce $\mu_y$, so work centred. On a channel outside $C$ the factor
+is one and the residual is unchanged. On a channel in $C$ the corrected residual
+is $y_{c,i} - \eta_i\widehat y_{c,i} = (1-\eta_i)\widehat y_{c,i} + r_i$, using
+$y_c = \widehat y_c + r$. By Lemma~\ref{lem:m-orth} the two summands are
+uncorrelated and have zero mean, so their variances add:
+\begin{equation*}
+  (1-\eta_i)^2\sigma_i^{\star2} + \Var(r_i) \;=\; (\sigma_i - \sigma_i^\star)^2 + \Var(r_i),
+\end{equation*}
+since $(1-\eta_i)\sigma_i^\star = \sigma_i^\star - \sigma_i$. Summing over $i$ and
+using $\sum_i\Var(r_i) = J^\star$ gives the claim.
+\end{proof}
+
+Under the ridge the residual and the fitted output are correlated, as in
+\eqref{eq:m-shrink}: with $J_\lambda$ in place of $J^\star$, each channel of $C$
+adds the further term $-2(\eta_i - 1)\lambda\lVert\widehat w_i\rVert^2 \le 0$ to the
+excess.
+
+At $\lambda = 0$ the excess is, for each channel, the square of the standard
+deviation the repair lost. Write
+\begin{equation}
+  u_i \;=\; 1 - \frac{\sigma_i^{\star2}}{\sigma_i^2} \;\in\; [0,1] ,
+  \qquad
+  \sigma_i^\star \;=\; \sigma_i\sqrt{1 - u_i} ,
+  \label{eq:m-unexplained}
+\end{equation}
+for the fraction of channel $i$'s variance missing from the repaired output,
+defined for a channel whose target varies, $\sigma_i > 0$; at $\lambda = 0$ it is
+the fraction the fit failed to explain, $\Var(r_i)/\sigma_i^2$.
+Substituting $\sigma_i^\star = \sigma_i\sqrt{1-u_i}$,
+\begin{equation}
+  \underbrace{\sigma_i - \sigma_i^\star \;=\; \sigma_i\bigl(1-\sqrt{1-u_i}\bigr)
+              \;\approx\; \tfrac12\sigma_i u_i}_{\text{standard deviation restored}} ,
+  \qquad
+  \underbrace{\bigl(\sigma_i - \sigma_i^\star\bigr)^2 \;\approx\;
+              \tfrac14\sigma_i^2 u_i^2}_{\text{objective paid}} .
+  \label{eq:m-varcosttrade}
+\end{equation}
+The correction restores a standard deviation that is \emph{first} order in the
+missing fraction and pays for it with an objective term of \emph{second} order: against
+$J^\star = \sum_i \sigma_i^2 u_i$ at $\lambda = 0$, the excess is smaller by a
+factor of about $4/u_i$. If the lost variance accumulates across layers, it is the
+first-order quantity that accumulates, and this asymmetry is the argument for
+leaving the least-squares solution on purpose. Whether the trade pays off on the   task score is measured in Chapter~\ref{ch:results}.
+
+\paragraph{The mean-and-variance correction.} The same rescaling can be applied to the unchanged surviving weights instead of
+the solved ones. With $\sigma_i^{\mathrm{ms}}$ the standard deviation of channel
+$i$ of $W_Sx_S$, the output of the cut layer with its weights left alone, the
+\emph{mean-and-variance correction} is
+\begin{equation}
+  \widetilde W_S \;=\; \diag\bigl(\sigma_i/\sigma_i^{\mathrm{ms}}\bigr)\, W_S ,
+  \qquad
+  \widetilde b \;=\; \mu_y - \widetilde W_S\,\mu_S ,
+  \label{eq:m-meanvar}
+\end{equation}
+with the factor again set to one where $\sigma_i^{\mathrm{ms}}$ is numerically
+zero. Like \eqref{eq:m-varcorr}, it matches the target's mean, and its spread on
+every channel where $\sigma_i^{\mathrm{ms}}$ is non-zero. It needs only
+per-channel statistics: the means of the input and of the target, and the
+variances of the target and of the cut layer's output. It does not minimise $J$;
+with every factor fixed at one it is the mean-shift correction
+\eqref{eq:m-meanshift}.
+
+Correcting output statistics after compression is taken from Optimal Brain
+Compression~\cite{frantar2022obc}. There it is applied once to the whole network,
+to the normalisation layers' scale and shift, and includes the drift accumulated
+upstream; here it is applied to the solved weights of each repaired layer.
+
+The five repair variants compared in Chapter~\ref{ch:results} are now defined:
+no repair; the mean-shift correction \eqref{eq:m-meanshift}; the
+mean-and-variance correction \eqref{eq:m-meanvar}; the closed-form solve
+\eqref{eq:m-closedform}; and the solve with the variance correction
+\eqref{eq:m-varcorr}.
+
+\subsection{Dependencies between layers}
+\label{sec:m-graph}
+
+The derivation is written for one producer and one consumer. What varies with
+the architecture is the bookkeeping that says which layers a cut touches and
+where.
+A network in which each layer feeds only the next needs none of it, a residual network adds summations, and a detector adds
+layers read by several consumers and channels joined side by side.
+
+For a producer $p$ and each layer $q$ that reads it, the implementation records
+\begin{equation}
+  p \;\longmapsto\; \bigl(q,\; o,\; \omega,\; \pi\bigr) ,
+  \label{eq:m-slice}
+\end{equation}
+where the producer's channels enter $q$'s input axis at offset $o$ and occupy
+$\omega$ of it, and $\pi$ is the number of $q$'s input coordinates one producer
+channel owns: $K_hK_w$ for a convolutional consumer, $1$ for a linear consumer fed
+directly, and $HW$ where a convolution's output is flattened into a linear layer.
+The consumers and their offsets are found by tracing one forward pass, because
+the order in which a network's layers are declared does not say which layer
+reads which.
+Figure~\ref{fig:m-graph} shows the four patterns this bookkeeping meets.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.7\linewidth]{graph.pdf}
+\caption{Four wiring patterns of a detector. A column of cells is a layer's output
+channels; red cells are the ones a cut removes, grey cells are channels no cut may
+change. (a) A producer read by two consumers: one cut, applied to both. (b) A
+producer joined side by side with another branch: the cut removes channels from
+its own window of the joined input. (c) A producer whose output is added to a skip
+connection: both sides of the sum must keep the same channels, so the group is
+excluded. (d) A prediction layer, whose output channels are the network's answer.}
+\label{fig:m-graph}
+\end{figure}
+
+\paragraph{Several consumers.} One layer's output is often read by several
+layers. In YOLO-NAS-Pose-N, for example, a backbone layer feeds both the next
+stage and the neck, and the first layer of each head feeds its parallel branches
+(Figure~\ref{fig:bg-yolo}). Every consumer must be sliced: missing one
+corrupts the forward pass, silently whenever the shapes still agree. The repair
+is solved per consumer, and a criterion that scores a producer filter must sum
+over the consumers, since one filter is one input channel of each.
+
+\paragraph{Side-by-side joins.} Where several producers are concatenated
+(Figure~\ref{fig:m-graph}b), each owns a window $[o, o+\omega)$ of the consumer's input, and a cut must stay inside
+it. Under the sequential protocol another producer feeding the same join has
+often been cut already, so an offset stored on the original network points at
+the wrong channels. Each consumer therefore carries the list of original channel
+indices it still holds, and every cut is expressed as positions in that list.
+
+\paragraph{Admission.} A producer is admitted only after a test: it is cut alone
+to half its width, one fixed random input is passed forward, and the surviving
+inputs of each of its consumers must equal those of the original network up to
+rounding error. A forward pass that runs shows only that the shapes agree. The
+comparison checks \eqref{eq:m-capture} on that input; the reason it holds in
+general is the channel-wise argument of Section~\ref{sec:m-producer-consumer}.
+
+\subsubsection{Which layers can be cut}
+\label{sec:m-couplings}
+
+A producer is \emph{eligible} if the objective of
+Section~\ref{sec:m-objective} is well posed for its consumers on inputs recorded
+from the original network, which requires \eqref{eq:m-capture}, and
+\emph{reached} if the implementation can also cut it and re-slice every consumer
+correctly. An eligible producer can still be excluded by \emph{policy}, where a
+cut would be well posed but would require a choice this thesis does not make.
+Table~\ref{tab:m-reach} separates the three.
+
+\begin{table}[t]
+\centering
+\begin{spacing}{1.0}
+\small
+\begin{tabular}{@{}p{0.31\textwidth} p{0.15\textwidth} p{0.46\textwidth}@{}}
+\toprule
+\textbf{Structure} & \textbf{Status} & \textbf{Why} \\
+\midrule
+Chain consumer & reached & the base case: offset $0$, full length \\
+Several consumers & reached & one record and one solve per consumer \\
+Side-by-side join & reached & the offset locates the producer's window \\
+Flattened linear consumer & reached & one producer channel owns $HW$ coordinates \\
+Attention value projection & reached & after the conversion of Section~\ref{sec:m-linear} \\
+Transposed convolution & not reached & its weights store the input axis first \\
+Producer at several offsets & not reached & it would need one slice per offset \\
+Cross-channel normalisation & refused & survivors renormalised, so \eqref{eq:m-capture} fails \\
+Summation group & policy & its members must keep the same channels \\
+Shared input channels & policy & their producers must be cut identically \\
+Prediction layer & out of scope & its output channels have fixed meanings \\
+\bottomrule
+\end{tabular}
+\end{spacing}
+\caption{Which layers can be cut. Every structure
+except cross-channel normalisation and the prediction layer is eligible;
+\emph{refused} means the recorded inputs would not describe the pruned network,
+\emph{not reached} that cutting it is not implemented, and
+\emph{policy} that a cut would need a choice this thesis does not make.}
+\label{tab:m-reach}
+\end{table}
+
+The summation group (Figure~\ref{fig:m-graph}c) is excluded because every layer
+writing into the sum must keep the same channels, chosen by some rule that
+combines their scores, a choice made before any repair and not corrected by it.
+Tools that resolve such groups exist~\cite{fang2023depgraph};
+Chapter~\ref{ch:setup} states what the exclusions cost in reachable parameters.
+
+\subsection{Linear layers and attention}
+\label{sec:m-linear}
+
+A linear layer is the base case of the objective: \eqref{eq:m-consumer} holds
+with $K = 1$. What changes is only which widths can be cut, and
+\eqref{eq:m-slice} answers that in the same form.
+
+\paragraph{What is reached.} A transformer block has two parts. Its feed-forward
+part is two linear layers with a wider hidden layer between them: the first
+layer's outputs and the second layer's inputs form one producer--consumer pair,
+and the hidden width appears nowhere else, so it can be cut like the channels of a
+convolution.
+
+Its attention part is reached through the value projection. Self-attention
+computes three linear projections of its input, the queries, the keys and the
+values. The attention weights, a softmax of the products of queries and keys, mix
+the values of different positions, and an output projection maps the result back
+to the width of the block. Because the weights combine positions and never
+channels, each value channel reaches exactly one input channel of the output
+projection, so the value projection and the output projection form a
+producer--consumer pair under the objective. What prevents cutting it is
+bookkeeping: the usual implementations split queries, keys and values into heads
+of one shared width, so the value width cannot change on its own. The
+self-attentions are therefore converted, without changing what they compute, into
+a form in which each head's value width is read from the value projection
+(Appendix~\ref{app:attention}). Value
+channels can then be cut, the same number in every head, while queries and keys
+are untouched and the attention weights stay as they were. Cutting the value width
+equally in every head is how NViT prunes attention, recovering by training~\cite{yang2023nvit};
+here the cut is repaired by the solve. On RF-DETR-Large this
+reaches the feed-forward hidden widths and the self-attention value projections of
+the backbone blocks and the decoder layers, and the hidden widths of the small
+feed-forward networks that predict boxes and query positions; Chapter~\ref{ch:setup} gives the counts.
+
+\paragraph{What is not reached.} The \emph{query and key}
+projections are outside the objective. They are consumed through the softmax of
+their product, so no consumer is linear in either of them, and pruning them would
+also change the width that scales the attention logits. This limits the
+objective, not repair in general:~\cite{zhang2026corp} prune these dimensions with
+a construction aimed at the query-key product. The \emph{output projection} of an
+attention and the \emph{second layer} of a feed-forward network write into the
+residual stream, so cutting their outputs is a summation group, excluded as in
+Section~\ref{sec:m-couplings}. The decoder's \emph{deformable cross-attention} is
+not converted, so its value projection is not reached, an implementation boundary
+rather than a mathematical one. Finally, the eight convolutions of
+RF-DETR-Large's projector, which turns the backbone's output into the one feature
+map the decoder reads, are each followed by a layer normalisation across channels,
+which the condition of Section~\ref{sec:m-producer-consumer} excludes.
+
+\subsection{Which filters are removed}
+\label{sec:m-selection}
+Sections~\ref{sec:m-producer-consumer} to~\ref{sec:m-linear} repair a cut that is
+given. Two steps choose the cut: which filters each layer loses, described here,
+and how many it keeps, described in Section~\ref{sec:m-allocation}.
+
+Selection is held fixed whenever repair variants are compared, and it is not
+itself studied. Every result in this thesis is cut by the greedy structured
+elimination of ZipLM~\cite{kurtic2023ziplm}, applied to the consumer's calibration
+statistics. What it scores is the repair's own
+objective, the ridge-penalised reconstruction error, computed on the original
+network's statistics.
+
+The unit it scores is the block $G$ of $\pi$ consumer input coordinates that one
+producer channel owns (Section~\ref{sec:m-graph}), nine for a $3\times3$ kernel;
+its cost is computed for the block as a whole, not as a sum of the costs of
+removing each coordinate. Write $H = 2(\Sigma_{xx} + \lambda I)$ for the Hessian
+(Section~\ref{sec:bg-importance}) of the objective of
+Proposition~\ref{prop:m-closedform}, divided by $N$, with respect to one row of the
+consumer's weights, with $\Sigma_{xx}$ the covariance of the consumer's input. It
+is taken before any input is removed and is the same for every row. Write
+$[H^{-1}]_{GG}$ for the matching block of its inverse. Removing the block and
+re-solving the remaining weights raises the objective by exactly
+\begin{equation}
+  \mathcal C_G \;=\; \tfrac12 \sum_{i=1}^{c}
+      W_{i,G}\,\bigl([H^{-1}]_{GG}\bigr)^{-1} W_{i,G}\T ,
+  \label{eq:m-groupcost}
+\end{equation}
+the filter's \emph{saliency}. It is the Optimal Brain Surgeon cost of removing the
+block, the block form of \eqref{eq:bg-obs}, obtained from the second-order
+expansion of the objective around its current optimum; because the objective is
+quadratic the expansion is exact, and so is the cost of one removal from that
+optimum (Appendix~\ref{app:obs}). At each step the filter with the smallest
+saliency is removed and the others are re-solved, so their saliencies change from
+one step to the next (Figure~\ref{fig:m-selection}). Being greedy, the sequence is
+not guaranteed to find the best set of survivors of a given size.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{selection.pdf}
+\caption{The greedy elimination on one layer, with illustrative saliencies. At
+each step the filter whose removal raises the objective least is removed, and the
+remaining weights are re-solved. Filter 6, next in line at step $t+1$, rises once
+filter 1 is gone, and filter 5 is removed instead.}
+\label{fig:m-selection}
+\end{figure}
+
+Three conventions of the implementation complete the criterion. The weights in
+\eqref{eq:m-groupcost} are the current ridge optimum maintained by the
+elimination, not the pretrained ones: after each removal the weights and the
+inverse are updated by the block Schur complement, which costs $O(d^2\pi)$ instead
+of a new inversion (Appendix~\ref{app:obs}). Where a producer feeds several
+consumers, each consumer's costs are divided by that consumer's output energy
+before they are summed, so that one high-energy consumer does not decide the
+ranking; the summed score is then a relative cost rather than the increase of one
+objective. And the elimination order is computed once per producer, on the
+original network, with the repair's
+calibration images and ridge, and reused for every plan and every keep-count.
+This keeps the selection a fixed input to every comparison, at the price of
+ignoring how earlier cuts in a plan change a later layer's statistics. On an
+attention value projection, each step removes the cheapest channel among the
+heads with the most channels left, so every keep-count cuts the heads equally.
+
+No comparison between selection criteria is measured in this thesis. Published
+evidence under a repair, from classification and language modelling, indicates
+that the criterion matters little at mild compression and more as the cut
+deepens; the one comparison found on a detector has no closed-form repair
+(Section~\ref{sec:rw-ranking}), so whether the trend holds on a repaired detector
+is left open (Chapter~\ref{ch:limitations}).
+
+\subsection{Sensitivity measurement and allocation}
+\label{sec:m-allocation}
+
+Steps 2 and 3 of the procedure (Section~\ref{sec:m-pipeline}), measuring and
+allocating, set the plan: a measurement prices each layer on its own, and a rule
+turns the resulting table into a plan (Figure~\ref{fig:m-allocation}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.8\linewidth]{allocation.pdf}
+\caption{The two steps that set the plan, with illustrative values. (a) Each
+admitted layer is cut alone at seven fractions of its filters and compensated,
+and the network is scored on the planning split; the accuracy drop against the
+fraction removed is that layer's row of the sensitivity table. (b) The allocation
+picks one option per layer, each box showing that option's drop, so as to
+maximise the summed saving, in parameters or multiply-accumulates removed, while the
+summed drop of the chosen options stays within the budget $\tau$.}
+\label{fig:m-allocation}
+\end{figure}
+
+\paragraph{The measurement.} Each admitted producer is cut alone to each candidate
+keep-count, repaired by the solve, and scored on a labelled planning split
+(Section~\ref{sec:exp-sensitivity}). Cutting one layer at a time is what makes the
+table affordable, and also its weakness: every entry prices a layer in a network
+where nothing else has been cut.
+
+\paragraph{The rule.} Index the admitted producers by $\ell = 1,\dots,L$, each
+with a finite set $\mathcal K_\ell$ of candidate keep-counts. Cutting layer $\ell$ alone to
+keep-count $k$ yields a \emph{saving} $g_\ell(k) \ge 0$, the cost the cut removes,
+counted on the original architecture, so it includes the consumer weights the cut
+removes and ignores every other cut. It also yields a \emph{penalty}, the measured
+accuracy drop $d_\ell(k)$ clamped at zero,
+\begin{equation}
+  p_\ell(k) \;=\; \max\bigl\{0,\; d_\ell(k)\bigr\} .
+  \label{eq:m-penalty}
+\end{equation}
+A cut that scores above the original network on the planning split is counted
+as no drop rather than a gain, so the allocation cannot spend that gain on other
+cuts. With $\tau$ the penalty budget, the plan solves
+\begin{equation}
+  \max_{k_\ell \in \mathcal K_\ell \cup \{c_\ell\}} \; \sum_{\ell=1}^{L} g_\ell(k_\ell)
+  \qquad \text{subject to} \qquad
+  \sum_{\ell=1}^{L} p_\ell(k_\ell) \;\le\; \tau ,
+  \label{eq:m-knapsack}
+\end{equation}
+where keeping the full width $c_\ell$ is always allowed and carries
+$g_\ell = p_\ell = 0$, so a layer may be left uncut. This is a multiple-choice
+knapsack: one option per layer, a shared budget and a maximised total.
+
+The dynamic program is the one SPDY uses to allocate sparsity across layers~\cite{frantar2022spdy},
+with the objective and the constraint exchanged: SPDY
+fixes an execution-time target and minimises a summed error, which it models and
+tunes by search, whereas here the tolerated accuracy drop is fixed and the
+compression maximised, because the question here is how much can be removed for a
+given loss of accuracy. Knapsack formulations of filter pruning go back to~\cite{aflalo2020knapsack},
+with one binary choice per filter valued by a
+gradient-based importance estimate. Here each option is priced by the measured
+task drop of the layer cut alone and repaired, the single-layer sensitivity
+analysis of~\cite{li2017pruning} carried out after the repair. SPDY's
+authors found that their tuned search allocated better than a single-layer
+measurement of the calibration model loss~\cite{frantar2022spdy}. The measured
+drop is used here because it states the budget directly in points of the task
+score, and because the allocation is a fixed input rather than the object of
+study (Section~\ref{sec:bg-pruning}). Chapter~\ref{ch:results} measures how far
+the summed penalty misjudges a plan's drop.
+
+What the saving counts is a choice, and two are measured here: the parameters
+removed, the primary objective, and the multiply-accumulate operations removed,
+counted for one sample at the network's input size. The two objectives share the
+penalty, the budgets, the selection and the repair; only what the knapsack
+maximises differs.
+
+The discretised problem is solved exactly by dynamic programming over the
+penalty axis (Appendix~\ref{app:dp}), at a cost negligible beside measuring the
+table. Each penalty is rounded \emph{up} to a whole number of bins of width
+$\delta$, set in Chapter~\ref{ch:setup}, so discretisation can make a plan
+under-spend the budget, never exceed it.
+
+Two assumptions in \eqref{eq:m-knapsack} are approximations, and
+Chapter~\ref{ch:results} measures the first. The penalties are summed, so the accuracy
+cost of several cuts is taken to be the sum of their single costs, although
+Section~\ref{sec:m-sequential} has shown that the layers of a plan interact. The
+budget $\tau$ therefore bounds a proxy: a plan's real drop is known only once the
+plan is cut, repaired and measured. The savings are summed too, and that overstates
+a plan's compression.
+
+A convolution's parameter count is bilinear in its two channel counts,
+$c_\ell\,c_{\ell-1}K_hK_w$, so a layer that keeps a fraction $\rho_\ell$ of its
+filters, after one that keeps $\rho_{\ell-1}$, keeps $\rho_\ell\rho_{\ell-1}$ of its
+parameters, and likewise of its multiply-accumulates. Pruning a producer therefore also removes
+its consumers' matching input weights, which is why $g_\ell$ includes them; but
+pruning two adjacent layers saves less than the two savings added:
+\begin{equation}
+  1 - \rho_\ell\rho_{\ell-1}
+  \;=\; (1-\rho_\ell) + (1-\rho_{\ell-1}) - (1-\rho_\ell)(1-\rho_{\ell-1})
+  \;<\; (1-\rho_\ell) + (1-\rho_{\ell-1}) ,
+  \label{eq:m-planoverlap}
+\end{equation}
+the product term being the interface counted twice. A plan's compression is
+therefore always read from the channel counts of the finished network.
+
+\subsection{Summary}
+\label{sec:m-summary}
+
+The repair re-solves, by least squares on calibration activations, the surviving
+weights of every consumer of a cut producer, one layer at a time in the order the
+forward pass executes them. Without the ridge, the error it removes splits into a mean
+term, which a bias shift alone recovers, and a correlation term, which only
+re-weighting the survivors recovers. Its output has lower variance than its
+target, and rescaling it restores that variance. Five
+repair variants follow: no repair, the mean-shift correction, the
+mean-and-variance correction, the closed-form solve, and the solve with the
+variance correction. The bookkeeping of Sections~\ref{sec:m-graph}
+and~\ref{sec:m-linear} decides which layers a cut touches and refuses the
+producers whose recorded inputs would not describe the pruned network. Which
+filters go and what fraction each layer keeps are fixed inputs, a greedy
+elimination on the repair's own objective and a knapsack over measured
+single-layer drops. Chapter~\ref{ch:setup} sets the protocol under which all of
+this is measured, and Chapter~\ref{ch:results} reports what it changes on the
+task.

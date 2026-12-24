@@ -1,0 +1,16 @@
+{
+ "model": "rfdetr_large",
+ "objective": "macs",
+ "cell": "results_final/rfdetr_large/allocated_macs/budget_0.5",
+ "plan_sha256": "dc35bae7c029",
+ "input_px": 576,
+ "input_size": [
+  1,
+  3,
+  576,
+  576
+ ],
+ "macs": 35497891776,
+ "params": 31459314,
+ "param_red_pct": 7.291
+}

@@ -1,0 +1,815 @@
+{
+ "model": "rfdetr_large",
+ "registry_name": "rfdetr_large",
+ "display_name": "RF-DETR-Large",
+ "task": "COCO detection",
+ "measure": "box average precision",
+ "trained_instances": [
+  null
+ ],
+ "generated_by": "scripts/build_result_manifests.py",
+ "inputs": {
+  "inputs_dir": "pipeline/rung4_rfdetr_large",
+  "note": "the inputs are never copied; build_plan.py resolves cell.json and prunable_<model>.json as siblings of the CSV. SimpleCNN's are in results_final/, the others in pipeline/",
+  "sensitivity_table": {
+   "path": "pipeline/rung4_rfdetr_large/sensitivity_rfdetr_large.csv",
+   "sha256": "72164d08cd78",
+   "bytes": 86117
+  },
+  "selector_panel": {
+   "path": "pipeline/rung4_rfdetr_large/filter_scores_rfdetr_large.json",
+   "sha256": "18f818f24a93",
+   "bytes": 1390546
+  },
+  "wiring": {
+   "path": "pipeline/rung4_rfdetr_large/prunable_rfdetr_large.json",
+   "sha256": "6c8fac68c610",
+   "bytes": 27985
+  },
+  "planning_split_dense": {
+   "path": "pipeline/rung4_rfdetr_large/dense_rfdetr_large.json",
+   "sha256": "1e285b8bb551",
+   "bytes": 712
+  }
+ },
+ "sensitivity": {
+  "variant_mean_shift": {
+   "path": "results_final/rfdetr_large/sensitivity/mean_shift/sensitivity_rfdetr_large.csv",
+   "sha256": "3d157e2272e8",
+   "bytes": 87614
+  },
+  "variant_none": {
+   "path": "results_final/rfdetr_large/sensitivity/none/sensitivity_rfdetr_large.csv",
+   "sha256": "a39ad8a2d184",
+   "bytes": 76500
+  },
+  "primary": {
+   "path": "pipeline/rung4_rfdetr_large/sensitivity_rfdetr_large.csv",
+   "sha256": "72164d08cd78",
+   "bytes": 86117
+  },
+  "primary_is_authoritative": true
+ },
+ "plans": {
+  "dir": "results_final/rfdetr_large/plans",
+  "candidates": {
+   "path": "results_final/rfdetr_large/plans/candidates.json",
+   "sha256": "a2692adb567a",
+   "bytes": 4523
+  },
+  "manifest": null,
+  "files": [
+   "plan_tau1.5.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "plans_macs": {
+  "dir": "results_final/rfdetr_large/plans_macs",
+  "candidates": {
+   "path": "results_final/rfdetr_large/plans_macs/candidates.json",
+   "sha256": "c2a4f71ceec5",
+   "bytes": 4949
+  },
+  "manifest": null,
+  "files": [
+   "plan_tau1.5.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "measurements": {
+  "allocated": [
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_0.05",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 6.432,
+      "param_red_pct_uncompensated": 6.432,
+      "drop_pp_solve": 1.7245,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_0.05/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau1.5.json",
+     "plan_sha256": "d91039308909"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_0.3",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 10.036,
+      "param_red_pct_uncompensated": 10.036,
+      "drop_pp_solve": 2.0741,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_0.3/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau2.json",
+     "plan_sha256": "02ad3900e744"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_0.75",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 12.624,
+      "param_red_pct_uncompensated": 12.624,
+      "drop_pp_solve": 2.2788,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_0.75/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau3.json",
+     "plan_sha256": "fe92c224bb03"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 13.809,
+      "param_red_pct_uncompensated": 13.809,
+      "drop_pp_solve": 2.9714,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_1.0/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau4.json",
+     "plan_sha256": "de3e015ef343"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 15.961,
+      "param_red_pct_uncompensated": 15.961,
+      "drop_pp_solve": 3.862,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_1.5/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau5.json",
+     "plan_sha256": "56966d4051bc"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 20.262,
+      "param_red_pct_uncompensated": 20.262,
+      "drop_pp_solve": 6.3471,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_3.0/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau10.json",
+     "plan_sha256": "03ccb84df6c7"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_5.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 24.336,
+      "param_red_pct_uncompensated": 24.336,
+      "drop_pp_solve": 10.4129,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_5.0/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau15.json",
+     "plan_sha256": "82d5e3742383"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated/budget_7.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 28.177,
+      "param_red_pct_uncompensated": 28.177,
+      "drop_pp_solve": 14.7746,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated/budget_7.5/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans/plan_tau20.json",
+     "plan_sha256": "1417d0d70db2"
+    }
+   }
+  ],
+  "allocated_macs": [
+   {
+    "cell": "results_final/rfdetr_large/allocated_macs/budget_0.02",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 5.852,
+      "param_red_pct_uncompensated": 5.852,
+      "drop_pp_solve": 1.6363,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated_macs/budget_0.02/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans_macs/plan_tau1.5.json",
+     "plan_sha256": "f3d8788ad8ad"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated_macs/budget_0.3",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 6.964,
+      "param_red_pct_uncompensated": 6.964,
+      "drop_pp_solve": 1.9842,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated_macs/budget_0.3/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans_macs/plan_tau2.json",
+     "plan_sha256": "a00f806ac89b"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated_macs/budget_0.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 7.291,
+      "param_red_pct_uncompensated": 7.291,
+      "drop_pp_solve": 2.3293,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated_macs/budget_0.5/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans_macs/plan_tau3.json",
+     "plan_sha256": "dc35bae7c029"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated_macs/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 10.276,
+      "param_red_pct_uncompensated": 10.276,
+      "drop_pp_solve": 3.3005,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated_macs/budget_1.0/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans_macs/plan_tau4.json",
+     "plan_sha256": "639e876d84cd"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated_macs/budget_2.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 12.645,
+      "param_red_pct_uncompensated": 12.645,
+      "drop_pp_solve": 5.2858,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated_macs/budget_2.0/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans_macs/plan_tau7.5.json",
+     "plan_sha256": "f628be14be3a"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated_macs/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 17.203,
+      "param_red_pct_uncompensated": 17.203,
+      "drop_pp_solve": 7.3227,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated_macs/budget_3.0/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans_macs/plan_tau10.json",
+     "plan_sha256": "8444888f2989"
+    }
+   },
+   {
+    "cell": "results_final/rfdetr_large/allocated_macs/budget_5.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "18f818f24a93",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.56517,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 21.313,
+      "param_red_pct_uncompensated": 21.313,
+      "drop_pp_solve": 11.1968,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/rfdetr_large/allocated_macs/budget_5.0/ladder_rfdetr_large.csv",
+    "plan": {
+     "path": "results_final/rfdetr_large/plans_macs/plan_tau15.json",
+     "plan_sha256": "70269e93ba5b"
+    }
+   }
+  ]
+ },
+ "canonical_operating_points": {
+  "rule": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "purpose": "which four of N points the chapter's variant tables print. NOT a headline and NOT the diagnostic points.",
+  "param_red_pct": [
+   6.432,
+   15.961,
+   20.262,
+   28.177
+  ]
+ },
+ "diagnostic_operating_points": {
+  "rule": "the MOST COMPRESSED allocated point whose solve accuracy drop is still under the threshold; thresholds 5 and 10 percentage points",
+  "purpose": "where the architecture profile, activation propagation and any cached bundle are measured.",
+  "relation_to_the_headline": "NOT the headline. The thesis headline is ONE cell on ONE network, named with its figures in results_final/RESULTS.md; the deepest point of a network is a STRESS TEST, not the headline. budget_5.0 is NOT the headline on every network: the directory name is a PLANNING-split penalty budget, not a promise about evaluation loss, and on this model it may select a far deeper loss. The chapter's four-setting representative table uses `under_5pp` below, which IS an evaluation-loss rule.",
+  "measure_variant": "full",
+  "points": {
+   "under_5pp": {
+    "cell": "budget_1.5",
+    "param_red_pct": 15.961,
+    "drop_pp_solve": 3.862
+   },
+   "under_10pp": {
+    "cell": "budget_3.0",
+    "param_red_pct": 20.262,
+    "drop_pp_solve": 6.3471
+   }
+  }
+ },
+ "diagnostics": [
+  {
+   "path": "results_final/rfdetr_large/diagnostics/activation_propagation_budget_1.5.json",
+   "sha256": "356e10397e5b",
+   "bytes": 53955
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/activation_propagation_budget_1.5_evaluation.json",
+   "sha256": "b629b14ff5fb",
+   "bytes": 53952
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/activation_propagation_budget_3.0.json",
+   "sha256": "83f5f3d3593c",
+   "bytes": 36283
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/arch_profile_budget_1.5.json",
+   "sha256": "9b735c8a3b54",
+   "bytes": 119011
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/arch_profile_budget_3.0.json",
+   "sha256": "643d8a869be2",
+   "bytes": 118978
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/calibration_check_admitted_x4.json",
+   "sha256": "e469b6668b26",
+   "bytes": 326031
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/calibration_check_budget_5.0.json",
+   "sha256": "e7442dd61978",
+   "bytes": 217726
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/calibration_check_budget_5.0_x4.json",
+   "sha256": "d503c49b4519",
+   "bytes": 256838
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/conditional_covariance.json",
+   "sha256": "5098bf164d4e",
+   "bytes": 149637
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/eval_bootstrap.json",
+   "sha256": "a0ba0b780885",
+   "bytes": 11866
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/gpu_speedup.json",
+   "sha256": "fd0330d8bd09",
+   "bytes": 91240
+  },
+  {
+   "path": "results_final/rfdetr_large/diagnostics/latency.json",
+   "sha256": "843f2cfe0628",
+   "bytes": 76955
+  }
+ ],
+ "variant_matrix": {
+  "required": [
+   "none",
+   "mean_shift",
+   "mean_var",
+   "full",
+   "full_var"
+  ],
+  "complete": true,
+  "incomplete_points": []
+ }
+}

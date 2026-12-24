@@ -1,0 +1,20 @@
+{
+ "model": "simplecnn",
+ "network": "macs/budget_1.5",
+ "cell": "results_final/simplecnn/allocated_macs/budget_1.5",
+ "plan_sha256": "d0c82bdfa369",
+ "arm": "full_var",
+ "metric": 0.8452,
+ "recomputed_from_records": 0.8452,
+ "committed": 0.8452,
+ "params": 545658,
+ "n_images": 10000,
+ "gates": {
+  "records_reproduce_metric": true,
+  "metric_reproduces_committed": true,
+  "params_match": true
+ },
+ "seconds": 34.5,
+ "device": "cpu",
+ "smoke": false
+}

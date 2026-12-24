@@ -1,0 +1,502 @@
+{
+ "_produced_by": "scripts/smaller_inputs.py table",
+ "_warning": "DERIVED. Regenerate, never edit.",
+ "quantity": "each detector's dense checkpoint at its native and two smaller input sides: parameters, multiply-accumulates (flops.aten_macs), evaluation-split score; and the pruned operating points it dominates on the plane of multiply-accumulates removed against the solve's score",
+ "models": {
+  "rfdetr_large": {
+   "display_name": "RF-DETR-Large",
+   "measure": "box average precision",
+   "native_px": 704,
+   "sides": [
+    {
+     "input_px": 704,
+     "params": 33933218,
+     "macs": 62783389696,
+     "mac_red_pct": 0.0,
+     "metric": 0.56517,
+     "loss_pp": 0.0,
+     "n_images": 5000
+    },
+    {
+     "input_px": 576,
+     "params": 33933218,
+     "macs": 39412432896,
+     "mac_red_pct": 37.225,
+     "metric": 0.547036,
+     "loss_pp": 1.8133,
+     "n_images": 5000
+    },
+    {
+     "input_px": 512,
+     "params": 33933218,
+     "macs": 30479970304,
+     "mac_red_pct": 51.452,
+     "metric": 0.531355,
+     "loss_pp": 3.3814,
+     "n_images": 5000
+    }
+   ],
+   "pruned": [
+    {
+     "objective": "params",
+     "cell": "budget_0.05",
+     "plan_sha256": "d91039308909",
+     "param_red_pct": 6.432,
+     "mac_red_pct": 7.27,
+     "solve_metric": 0.547924,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "params",
+     "cell": "budget_0.3",
+     "plan_sha256": "02ad3900e744",
+     "param_red_pct": 10.036,
+     "mac_red_pct": 7.875,
+     "solve_metric": 0.544428,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_0.75",
+     "plan_sha256": "fe92c224bb03",
+     "param_red_pct": 12.624,
+     "mac_red_pct": 8.272,
+     "solve_metric": 0.542382,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_1.0",
+     "plan_sha256": "de3e015ef343",
+     "param_red_pct": 13.809,
+     "mac_red_pct": 9.655,
+     "solve_metric": 0.535456,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_1.5",
+     "plan_sha256": "56966d4051bc",
+     "param_red_pct": 15.961,
+     "mac_red_pct": 11.566,
+     "solve_metric": 0.526549,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_3.0",
+     "plan_sha256": "03ccb84df6c7",
+     "param_red_pct": 20.262,
+     "mac_red_pct": 15.764,
+     "solve_metric": 0.501698,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_5.0",
+     "plan_sha256": "82d5e3742383",
+     "param_red_pct": 24.336,
+     "mac_red_pct": 19.137,
+     "solve_metric": 0.46104,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_7.5",
+     "plan_sha256": "1417d0d70db2",
+     "param_red_pct": 28.177,
+     "mac_red_pct": 23.801,
+     "solve_metric": 0.417424,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_0.02",
+     "plan_sha256": "f3d8788ad8ad",
+     "param_red_pct": 5.852,
+     "mac_red_pct": 6.791,
+     "solve_metric": 0.548807,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_0.3",
+     "plan_sha256": "a00f806ac89b",
+     "param_red_pct": 6.964,
+     "mac_red_pct": 9.035,
+     "solve_metric": 0.545327,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_0.5",
+     "plan_sha256": "dc35bae7c029",
+     "param_red_pct": 7.291,
+     "mac_red_pct": 10.24,
+     "solve_metric": 0.541877,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_1.0",
+     "plan_sha256": "639e876d84cd",
+     "param_red_pct": 10.276,
+     "mac_red_pct": 12.914,
+     "solve_metric": 0.532164,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_2.0",
+     "plan_sha256": "f628be14be3a",
+     "param_red_pct": 12.645,
+     "mac_red_pct": 16.793,
+     "solve_metric": 0.512312,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_3.0",
+     "plan_sha256": "8444888f2989",
+     "param_red_pct": 17.203,
+     "mac_red_pct": 19.24,
+     "solve_metric": 0.491942,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_5.0",
+     "plan_sha256": "70269e93ba5b",
+     "param_red_pct": 21.313,
+     "mac_red_pct": 22.93,
+     "solve_metric": 0.453201,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    }
+   ],
+   "dominance_on_mac_plane": {
+    "params": {
+     "n_points": 8,
+     "n_dominated": 7,
+     "not_dominated": [
+      [
+       "budget_0.05",
+       7.27,
+       0.547924
+      ]
+     ]
+    },
+    "macs": {
+     "n_points": 7,
+     "n_dominated": 6,
+     "not_dominated": [
+      [
+       "budget_0.02",
+       6.791,
+       0.548807
+      ]
+     ]
+    }
+   }
+  },
+  "yolo_nas_pose_n": {
+   "display_name": "YOLO-NAS-Pose-N",
+   "measure": "OKS average precision",
+   "native_px": 640,
+   "sides": [
+    {
+     "input_px": 640,
+     "params": 6856107,
+     "macs": 9368891200,
+     "mac_red_pct": 0.0,
+     "metric": 0.60078,
+     "loss_pp": 0.0,
+     "n_images": 5000
+    },
+    {
+     "input_px": 576,
+     "params": 6856107,
+     "macs": 7588801872,
+     "mac_red_pct": 19.0,
+     "metric": 0.592606,
+     "loss_pp": 0.8173,
+     "n_images": 5000
+    },
+    {
+     "input_px": 512,
+     "params": 6856107,
+     "macs": 5996090368,
+     "mac_red_pct": 36.0,
+     "metric": 0.580257,
+     "loss_pp": 2.0522,
+     "n_images": 5000
+    }
+   ],
+   "pruned": [
+    {
+     "objective": "params",
+     "cell": "budget_0.3",
+     "plan_sha256": "7db347312264",
+     "param_red_pct": 11.5,
+     "mac_red_pct": 6.221,
+     "solve_metric": 0.600897,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "params",
+     "cell": "budget_0.5",
+     "plan_sha256": "4c574aff5edd",
+     "param_red_pct": 14.194,
+     "mac_red_pct": 6.818,
+     "solve_metric": 0.600403,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "params",
+     "cell": "budget_0.75",
+     "plan_sha256": "8a10fbd1540e",
+     "param_red_pct": 15.842,
+     "mac_red_pct": 7.776,
+     "solve_metric": 0.598376,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "params",
+     "cell": "budget_1.0",
+     "plan_sha256": "d6d841f72a0b",
+     "param_red_pct": 17.954,
+     "mac_red_pct": 8.213,
+     "solve_metric": 0.595739,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "params",
+     "cell": "budget_1.5",
+     "plan_sha256": "482965e01f71",
+     "param_red_pct": 20.828,
+     "mac_red_pct": 9.054,
+     "solve_metric": 0.591501,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_2.0",
+     "plan_sha256": "d52408fbd8af",
+     "param_red_pct": 22.126,
+     "mac_red_pct": 9.718,
+     "solve_metric": 0.588493,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_3.0",
+     "plan_sha256": "6c8e7878c8e4",
+     "param_red_pct": 25.215,
+     "mac_red_pct": 11.229,
+     "solve_metric": 0.582501,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_5.0",
+     "plan_sha256": "1da97f6958c0",
+     "param_red_pct": 30.327,
+     "mac_red_pct": 13.338,
+     "solve_metric": 0.566413,
+     "dominated_by_input_px": [
+      576,
+      512
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_7.5",
+     "plan_sha256": "60b050b47e6a",
+     "param_red_pct": 36.346,
+     "mac_red_pct": 19.109,
+     "solve_metric": 0.541886,
+     "dominated_by_input_px": [
+      512
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_10.0",
+     "plan_sha256": "efac9dd69147",
+     "param_red_pct": 39.604,
+     "mac_red_pct": 21.079,
+     "solve_metric": 0.519841,
+     "dominated_by_input_px": [
+      512
+     ]
+    },
+    {
+     "objective": "params",
+     "cell": "budget_15.0",
+     "plan_sha256": "f1eb4b9e4898",
+     "param_red_pct": 46.439,
+     "mac_red_pct": 26.523,
+     "solve_metric": 0.453107,
+     "dominated_by_input_px": [
+      512
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_1.0",
+     "plan_sha256": "5c85cbd84efd",
+     "param_red_pct": 11.859,
+     "mac_red_pct": 9.496,
+     "solve_metric": 0.600779,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_1.5",
+     "plan_sha256": "786f73ce37ad",
+     "param_red_pct": 13.755,
+     "mac_red_pct": 11.59,
+     "solve_metric": 0.592883,
+     "dominated_by_input_px": []
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_2.0",
+     "plan_sha256": "2085b1b1e19c",
+     "param_red_pct": 16.93,
+     "mac_red_pct": 13.429,
+     "solve_metric": 0.590845,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_3.0",
+     "plan_sha256": "456ceea60c5b",
+     "param_red_pct": 18.358,
+     "mac_red_pct": 15.925,
+     "solve_metric": 0.583733,
+     "dominated_by_input_px": [
+      576
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_5.0",
+     "plan_sha256": "17b425f7c968",
+     "param_red_pct": 20.384,
+     "mac_red_pct": 21.171,
+     "solve_metric": 0.559025,
+     "dominated_by_input_px": [
+      512
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_7.5",
+     "plan_sha256": "31bd4ac66617",
+     "param_red_pct": 24.843,
+     "mac_red_pct": 26.623,
+     "solve_metric": 0.51385,
+     "dominated_by_input_px": [
+      512
+     ]
+    },
+    {
+     "objective": "macs",
+     "cell": "budget_10.0",
+     "plan_sha256": "7f0b3ceb162d",
+     "param_red_pct": 27.064,
+     "mac_red_pct": 31.219,
+     "solve_metric": 0.466041,
+     "dominated_by_input_px": [
+      512
+     ]
+    }
+   ],
+   "dominance_on_mac_plane": {
+    "params": {
+     "n_points": 11,
+     "n_dominated": 7,
+     "not_dominated": [
+      [
+       "budget_0.3",
+       6.221,
+       0.600897
+      ],
+      [
+       "budget_0.5",
+       6.818,
+       0.600403
+      ],
+      [
+       "budget_0.75",
+       7.776,
+       0.598376
+      ],
+      [
+       "budget_1.0",
+       8.213,
+       0.595739
+      ]
+     ]
+    },
+    "macs": {
+     "n_points": 7,
+     "n_dominated": 5,
+     "not_dominated": [
+      [
+       "budget_1.0",
+       9.496,
+       0.600779
+      ],
+      [
+       "budget_1.5",
+       11.59,
+       0.592883
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

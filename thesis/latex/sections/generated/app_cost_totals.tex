@@ -1,0 +1,15 @@
+% Generated from the experiment results; do not edit by hand.
+
+\begin{center}\small\captionsetup{type=table}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Network} & \textbf{Dense reference} & \textbf{Parameters} & \textbf{Multiply-accumulates} \\
+\midrule
+SimpleCNN & $0.8588$ top-1 & $552{,}714$ & $6{,}136{,}448$ \\
+ResNet-20 & $0.9184$ top-1 & $272{,}474$ & $40{,}813{,}184$ \\
+YOLO-NAS-Pose-N & $0.600780$ OKS AP & $6{,}856{,}107$ & $9{,}368{,}891{,}200$ \\
+RF-DETR-Large & $0.565170$ box AP & $33{,}933{,}218$ & $62{,}783{,}389{,}696$ \\
+\bottomrule
+\end{tabular}
+\caption{The dense reference of each network, its parameters and the multiply-accumulates of one forward pass at its input size (Table~\ref{tab:exp-models}).}
+\end{center}

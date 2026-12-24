@@ -1,0 +1,74 @@
+{
+ "model": "simplecnn",
+ "probe_ratio": 0.5,
+ "input_size": [
+  1,
+  3,
+  32,
+  32
+ ],
+ "admitted": [
+  {
+   "conv_name": "conv1",
+   "next_layer_names": [
+    {
+     "name": "conv2",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": null,
+   "c_out": 32
+  },
+  {
+   "conv_name": "conv2",
+   "next_layer_names": [
+    {
+     "name": "fc1",
+     "offset": 0,
+     "length": 64,
+     "kind": "linear",
+     "patch": [
+      8,
+      8
+     ]
+    }
+   ],
+   "post_bn_name": null,
+   "c_out": 64
+  },
+  {
+   "conv_name": "fc1",
+   "next_layer_names": [
+    {
+     "name": "fc2",
+     "offset": 0,
+     "length": 128,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "c_out": 128
+  },
+  {
+   "conv_name": "fc2",
+   "next_layer_names": [
+    {
+     "name": "fc3",
+     "offset": 0,
+     "length": 64,
+     "kind": "linear"
+    }
+   ],
+   "post_bn_name": null,
+   "c_out": 64
+  }
+ ],
+ "rejected": [
+  {
+   "conv_name": "fc3",
+   "reason": "terminal"
+  }
+ ]
+}

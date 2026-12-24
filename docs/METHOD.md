@@ -1,0 +1,234 @@
+# The method, as the code implements it
+
+This is the contract between the mathematics and the package: if `suture/` disagrees with this
+file, the code is wrong. The derivations and proofs are in the [thesis](../thesis/README.md),
+Chapter 4 and Appendix A; this file states what the code must do and where it does it.
+
+## 1. What the method is
+
+Structured pruning removes whole filters from a layer, the **producer**. Every layer that reads its
+output, a **consumer**, loses the matching input channels. The consumers' weights were trained with
+those inputs present, so their outputs are now systematically wrong. **Compensation** re-solves each
+consumer's surviving weights in closed form, so that it reproduces its original output as closely as
+possible on a small set of unlabelled calibration inputs.
+
+There are no labels and no gradients. Each repair step costs one forward pass over the calibration
+set, on the network as the earlier steps left it (§6), and one linear solve per consumer.
+
+## 2. Notation
+
+| symbol | meaning |
+|---|---|
+| `c_in, c_out` | input and output channels of a consumer |
+| `K = K_h·K_w` | its kernel size, 1 for a linear layer |
+| `d = c_in·K` | length of one flattened input patch |
+| `N` | calibration samples: images × positions for a convolution, images × tokens for a linear layer |
+| `X ∈ R^{d×N}` | the consumer's input patches, one per column, channel by channel |
+| `Y = WX + b ∈ R^{c_out×N}` | its original output |
+| `S`, `P` | surviving and pruned input channels |
+| `X_S ∈ R^{\|S\|K×N}` | the rows of `X` that belong to surviving channels |
+| `λ` | ridge on the per-sample covariance |
+
+Convolution weights are laid out `[C_out, C_in, K_h, K_w]`. A higher score means a more important
+filter. `keep` and `pruned` index lists are sorted and together cover `range(C_out)` exactly.
+
+## 3. The objective and its closed form
+
+Find weights over the surviving inputs, and a bias, that minimise
+
+```
+‖ Y − (W_S X_S + b·1ᵀ) ‖²_F
+```
+
+Centring removes the bias, and a ridge conditions the system. With `X_{S,c} = X_S − x̄_S 1ᵀ` and
+`Y_c = Y − ȳ 1ᵀ`:
+
+```
+W_S* = (Y_c X_{S,c}ᵀ)(X_{S,c} X_{S,c}ᵀ + λN·I)⁻¹
+b*   = ȳ − W_S* x̄_S
+```
+
+The input Gram `X_S X_Sᵀ` and the cross-moment `Y X_Sᵀ` hold everything the solve needs. Their size
+depends on `|S|K` and not on `N`, so both accumulate in fixed memory, in float64.
+
+**The ridge is relative.** `λ = α·s` with `α = 1e-3`, where `s` is the mean variance of the
+consumer's whole input over all its input rows, before the cut. It is added to the centred
+per-sample covariance, and the bias is not penalised. Rescaling all inputs by one factor therefore
+leaves the repaired output unchanged; rescaling one channel against another does not. `s` is never
+taken over the survivors alone: with one `λ` per consumer, the greedy selector (§7) and the repair
+minimise the same objective. `engine.compensation.RIDGE_FORMS` also holds `absolute` (`λ = α`), kept
+so that a stamp written without a form can be read; no reported result uses it.
+
+**When the captured statistics are exact.** Pruning deletes channels and leaves the surviving
+channels of the producer unchanged. The consumer's surviving inputs are unchanged too, provided
+every operation between the two acts channel by channel: BatchNorm at inference, elementwise
+activations, pooling, upsampling, concatenation. Capturing `X` before the cut and restricting it to
+`S` then gives exactly what the pruned consumer will read. A normalisation across channels breaks
+this, because it renormalises the survivors after a cut. `algo.discovery.admit_prunable` detects
+that by cutting each candidate and comparing its consumers' surviving inputs with the dense
+network's, to a relative tolerance `SURVIVOR_RTOL`, and refuses the producer.
+
+**A linear consumer is the base case.** Patch extraction exists to reduce a convolution to the
+linear problem; for `nn.Linear` there is nothing to extract and `K = 1`. A 1×1 convolution and a
+linear layer holding the same weights must therefore be repaired identically, which
+`tests/unit/test_linear_equivalence.py` checks.
+
+**One solve serves all output channels.** The Hessian of the objective depends only on the inputs,
+and a structured mask is the same for every output row, so `c_out` masked systems share one matrix.
+
+### 3.1 Attribution
+
+| component | source |
+|---|---|
+| the layer-wise objective and its Hessian | Frantar and Alistarh, *Optimal Brain Compression*; earlier He et al., *Channel Pruning*, and Luo et al., *ThiNet* |
+| the restricted closed-form solve, with one mask shared by all rows | Meng et al., *OSSCAR* |
+| closed-form repair of consumers after structured removal | *GRAIL* and *CORP* |
+| the split of the repair's gain into a mean and a correlation term | *CORP* |
+| the allocation by dynamic programming over per-layer options | Frantar and Alistarh, *SPDY* |
+
+Full references are in the thesis bibliography; Appendix A of the thesis attributes each equation.
+
+## 4. The fitted bias generalises mean-shift compensation
+
+`b*` absorbs the mean contribution of the removed channels. After a rectifier those channels are
+non-negative, so removing them shifts the consumer's output by a constant, which the bias cancels.
+Mean-shift compensation does only this and leaves the surviving weights as they are.
+
+## 5. What marginal statistics can recover
+
+BatchNorm's running statistics give each channel's mean and variance and nothing about how channels
+vary together. If the inputs are taken to be uncorrelated, the solve reduces to
+
+```
+W* = W_S   (unchanged)          b* = b + W_P μ_P
+```
+
+which is mean-shift compensation. The gain of the full repair over no repair splits as
+
+```
+J_none − J* = tr(W_P Σ_PS Σ†_SS Σ_SP W_Pᵀ)  +  ‖W_P μ_P‖²
+              └──── correlation term ────┘     └ mean term ┘
+```
+
+with centred covariances `Σ` and `J` a per-sample expectation. Marginal statistics reach the mean
+term only. The correlation term measures how well the survivors stand in for the removed channels.
+
+### 5.1 Where the means come from
+
+`μ_P` is the mean of the consumer's **input**, after the activation. BatchNorm stores the moments of
+**its own input**, before normalisation and activation. The two are different quantities, so a
+BatchNorm buffer must never be substituted for the captured mean (`utils/bn_stats.py` guards the
+reads). Under the sequential protocol there is a second reason: the captured mean is that of the
+partly compressed network, while the buffer describes the dense one.
+
+### 5.2 The bound applies to minimisers of the objective
+
+Mean-shift is the best repair that marginal statistics can build **among minimisers of the
+layer-wise objective**. A correction that leaves that set is not bound by it. `mean_var` is one:
+
+```
+mean_shift : W_S unchanged,               b = b + W_P μ_P
+mean_var   : W̃ = diag(σ_i/σ^ms_i)·W_S,    b̃ = ȳ − W̃ x̄_S
+```
+
+`σ_i` is the standard deviation of the captured target and `σ^ms_i` that of the mean-shifted output,
+per output channel (`decomposition.mean_var_parameters`; the factor is 1 on a channel with no
+surviving variance). The mean-shifted output can be too quiet or too loud, and `mean_var` corrects
+either.
+
+## 6. Repairing a whole plan
+
+A **plan** is a list of producers with their consumers, following norm and keep count. Its layers
+are processed in the order one forward pass executes them
+(`compensation.in_execution_order`), whatever the order of the list. For each layer, the statistics
+are captured on the network with every earlier planned layer already cut **and** repaired, and the
+target is what the consumer's current weights output on that input before this cut. A consumer fed by
+several planned producers is solved once per producer, and each solve starts from the weights the
+previous one left.
+
+Each step preserves its layer's behaviour on the input that layer actually receives. Errors still
+accumulate along the network.
+
+### 6.1 The dense target
+
+`repair_plan_sequential(target='dense')` uses the dense network's activation as the target instead
+(*OSSCAR*, Eq. 33), at the cost of one more forward pass per batch. It is implemented and tested, and
+no reported result uses it. On the first cut of a plan the two targets coincide. The mean and
+correlation split of §5 does not apply to it, and the variants `mean_shift` and `mean_var` are refused
+under it.
+
+## 7. Selecting the filters
+
+Every reported result selects with greedy structured OBC, `obc_greedy`: channels are removed one at a
+time, each time the one whose removal raises the repair's own ridge-penalised objective least after
+the survivors are re-solved. For a block `B` of rows belonging to one channel, the exact increase is
+`tr(W_B ([Ȟ]_BB)⁻¹ W_Bᵀ)`, with `Ȟ` the inverse of the ridged Gram and `W` the current optimum. It is
+summed over consumers after dividing each by its centred output energy. The inverse is updated after
+each removal by a block Schur complement, as in *OSSCAR*, which is exact because `λ` stays fixed
+throughout the elimination.
+
+The elimination order is computed once per producer, on the dense network, from the repair's
+calibration images and ridge (`scripts/filter_scores.py`), and every keep count takes its top
+channels. For an attention value projection the channels are grouped by head and each step removes the
+cheapest channel among the heads with the most channels left, so the heads always keep equal widths.
+
+The surgery functions default to the L2 norm of the filters when no selection is given.
+
+## 8. Validity and limits
+
+- **A following BatchNorm changes nothing.** At inference it is a per-channel affine map, so matching
+  the output after it reweights each row by a constant and has the same minimiser. This holds exactly
+  at `λ = 0`, and does not extend to the selector, whose criterion sums across rows.
+- **The solve shrinks the output.** A least-squares fit has less variance than its target.
+  `full_var` rescales each output channel of the solve to the captured target's standard deviation and
+  re-anchors the bias (`compensation.variance_correct`). It leaves the least-squares solution, and its
+  cost on the local objective at `λ = 0` is `Σ_i(σ_i − σ*_i)²`. The target is always the captured one,
+  never the dense network's.
+- **The repair is limited by what the survivors predict.** `R²_y*` is the fraction of the removed
+  channels' contribution to the consumer's output that the survivors predict linearly, computed from the
+  repair's own moments (`thesis/scripts/conditional_covariance.py`).
+- **Residual sums are refused.** Producers whose outputs are added must keep the same channels, which
+  would need one score for the whole group. Producers that share a consumer's entire input, such as a
+  head run once per pyramid level, are refused for the same reason.
+- **Reshapes of the channel axis are refused, with two exceptions.** A channel-major flatten before a
+  linear layer gives each channel a block of `H·W` consecutive inputs and is handled exactly. A
+  self-attention converted by `algo.attention.convert_attention` exposes its value channels as ordinary
+  channels, cut equally in every head. Query and key channels pass through the softmax and have no
+  closed-form repair.
+- **Normalisation across channels** between producer and consumer is refused (§3).
+
+## 9. Implementation map and defaults
+
+| piece | location |
+|---|---|
+| moment accumulation, the solve, the greedy selector, execution order | `suture/engine/compensation.py` |
+| the repair variants, the mean and correlation split, the plan driver | `suture/engine/decomposition.py` |
+| producer and consumer geometry, concatenation offsets, patch rows | `suture/engine/_wiring.py` |
+| slicing of layers and their norms | `suture/algo/surgery.py`, `suture/algo/pruning.py` |
+| wiring discovery by tracing | `suture/utils/topology.py` |
+| admission by cutting and comparing | `suture/algo/discovery.py` |
+| attention conversion | `suture/algo/attention.py` |
+| allocation | `suture/algo/allocation.py` |
+| selector panel | `suture/engine/selection.py` |
+| parameter and operation counts | `suture/utils/accounting.py`, `suture/utils/flops.py` |
+| network registry and the one-evaluation-per-process runner | `suture/adapters/registry.py` |
+
+| repair variant | what it does |
+|---|---|
+| `none` | cuts and repairs nothing |
+| `mean_shift` | corrects the bias for the removed channels' mean (§4) |
+| `mean_var` | mean shift, then rescales each output channel to the target's variance (§5.2) |
+| `full` | the closed-form solve (§3) |
+| `full_var` | the solve, then the same rescaling (§8) |
+
+| setting | default |
+|---|---|
+| ridge | relative, `α = 1e-3` |
+| target | propagated (§6) |
+| bias | fitted, not penalised |
+| accumulation | float64 |
+
+**Conventions.** Surgery functions return new modules, keep the source's dtype and device, and never
+modify their input. The kind and size of a layer are read through `_wiring`, never from
+`.out_channels` or `.kernel_size` directly, so that linear and convolutional layers share one path.
+`post_bn_fn=None` means that a network has no BatchNorm-derived options; asking for one raises.

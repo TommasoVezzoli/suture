@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code or the results, please cite the thesis."
+title: "suture: structured pruning with a closed-form, training-free repair"
+type: software
+license: MIT
+version: 0.1.0
+authors:
+  - family-names: Vezzoli
+    given-names: Tommaso
+preferred-citation:
+  type: thesis
+  thesis-type: "MSc thesis"
+  title: "An Analysis of Training-Free Compensation Methods for Structured Pruning of Object Detectors"
+  year: 2026
+  authors:
+    - family-names: Vezzoli
+      given-names: Tommaso
+  institution:
+    name: "Bocconi University"
+    city: Milan
+    country: IT

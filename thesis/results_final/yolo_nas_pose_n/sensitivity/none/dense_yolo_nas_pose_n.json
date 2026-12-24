@@ -1,0 +1,35 @@
+{
+ "": {
+  "ok": true,
+  "model": "yolo_nas_pose_n",
+  "seed": null,
+  "arm": "none",
+  "target": "propagated",
+  "metric_name": "AP",
+  "metric": 0.6657534055411816,
+  "n_images": 1024,
+  "eval_split": "planning",
+  "eval_split_name": "coco-train2017-keypoints",
+  "eval_split_sha256": "4b3476cc7dd9",
+  "params": 6856107,
+  "macs_conv": 9315891200,
+  "macs_full": 9368320000,
+  "macs_linear": 0,
+  "macs_total": 9368320000,
+  "macs_aten": null,
+  "n_layers": 0,
+  "n_consumers": 0,
+  "n_calib_images": 0,
+  "route_gap_max": null,
+  "route_gap_ok": null,
+  "timings": {
+   "build": 9.033,
+   "cost": 0.42,
+   "evaluate": 25.46,
+   "total": 34.918,
+   "unaccounted": 0.004
+  },
+  "t_intervention": null,
+  "sync_device": "none"
+ }
+}

@@ -1,0 +1,1813 @@
+{
+ "model": "yolo_nas_pose_n",
+ "display_name": "YOLO-NAS-Pose-N",
+ "seed": null,
+ "setting": "single-layer",
+ "producer": "backbone.stage4.downsample.rbr_reparam",
+ "ratio": 0.5,
+ "c_out": 512,
+ "keep_count": 256,
+ "protocol_from_cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+ "selector": {
+  "metric": "obc_greedy",
+  "scores_sha256": "0af1e3b66993"
+ },
+ "ridge": {
+  "l2": 0.001,
+  "ridge_form": "relative"
+ },
+ "hook_scope": "operators",
+ "stopped_at": null,
+ "stopped_why": null,
+ "probe": {
+  "n_images": 512,
+  "n_batches": 256,
+  "source": "the tail of the adapter's fixed calibration order, past the 256 images the repair was fitted on; disjoint by construction",
+  "calibration_images_skipped": 256,
+  "seed": 0
+ },
+ "quantity": "||A_variant - A_dense||_F / ||A_dense||_F at every watched module, both networks seeing the identical batches in the identical order",
+ "note": "ONE producer cut, so no compounding across a plan and no allocation effect. A module whose output width changed has no paired counterpart and carries paired=false; that is the cut itself, to be MARKED on a figure and never dropped. This measures the REPRESENTATION. It is not a task score, and the task score for the same cut is measured separately.",
+ "series": {
+  "none": [
+   {
+    "index": 0,
+    "layer": "backbone.stem.conv.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 1,
+    "layer": "backbone.stage1.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 2,
+    "layer": "backbone.stage1.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 3,
+    "layer": "backbone.stage1.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 4,
+    "layer": "backbone.stage1.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 5,
+    "layer": "backbone.stage1.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 6,
+    "layer": "backbone.stage1.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 7,
+    "layer": "backbone.stage1.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 8,
+    "layer": "backbone.stage1.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 9,
+    "layer": "backbone.stage2.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 10,
+    "layer": "backbone.stage2.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 11,
+    "layer": "backbone.stage2.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 12,
+    "layer": "backbone.stage2.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 13,
+    "layer": "backbone.stage2.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 14,
+    "layer": "backbone.stage2.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 15,
+    "layer": "backbone.stage2.blocks.bottlenecks.2.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 16,
+    "layer": "backbone.stage2.blocks.bottlenecks.2.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 17,
+    "layer": "backbone.stage2.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 18,
+    "layer": "backbone.stage2.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 19,
+    "layer": "backbone.stage3.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 20,
+    "layer": "backbone.stage3.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 21,
+    "layer": "backbone.stage3.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 22,
+    "layer": "backbone.stage3.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 23,
+    "layer": "backbone.stage3.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 24,
+    "layer": "backbone.stage3.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 25,
+    "layer": "backbone.stage3.blocks.bottlenecks.2.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 26,
+    "layer": "backbone.stage3.blocks.bottlenecks.2.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 27,
+    "layer": "backbone.stage3.blocks.bottlenecks.3.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 28,
+    "layer": "backbone.stage3.blocks.bottlenecks.3.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 29,
+    "layer": "backbone.stage3.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 30,
+    "layer": "backbone.stage3.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 31,
+    "layer": "backbone.stage4.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 32,
+    "layer": "backbone.stage4.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.4004062513643114,
+    "paired": true
+   },
+   {
+    "index": 33,
+    "layer": "backbone.stage4.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.536238133375237,
+    "paired": true
+   },
+   {
+    "index": 34,
+    "layer": "backbone.stage4.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.5258493266360256,
+    "paired": true
+   },
+   {
+    "index": 35,
+    "layer": "backbone.stage4.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.5151946260578975,
+    "paired": true
+   },
+   {
+    "index": 36,
+    "layer": "backbone.stage4.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.5429398747791643,
+    "paired": true
+   },
+   {
+    "index": 37,
+    "layer": "backbone.stage4.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.38950859061513454,
+    "paired": true
+   },
+   {
+    "index": 38,
+    "layer": "backbone.stage4.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.31522773387631015,
+    "paired": true
+   },
+   {
+    "index": 39,
+    "layer": "backbone.context_module.cv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.34559256650309894,
+    "paired": true
+   },
+   {
+    "index": 40,
+    "layer": "backbone.context_module.cv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.24829744072426,
+    "paired": true
+   },
+   {
+    "index": 41,
+    "layer": "neck.neck1.reduce_skip1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 42,
+    "layer": "neck.neck1.reduce_skip2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 43,
+    "layer": "neck.neck1.downsample.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 44,
+    "layer": "neck.neck1.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.39147771381265806,
+    "paired": true
+   },
+   {
+    "index": 45,
+    "layer": "neck.neck1.upsample",
+    "kind": "ConvTranspose2d",
+    "section": "neck",
+    "deviation": 0.5206103747851191,
+    "paired": true
+   },
+   {
+    "index": 46,
+    "layer": "neck.neck1.reduce_after_concat.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.4232702117950808,
+    "paired": true
+   },
+   {
+    "index": 47,
+    "layer": "neck.neck1.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.4574794551460527,
+    "paired": true
+   },
+   {
+    "index": 48,
+    "layer": "neck.neck1.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5110009503825361,
+    "paired": true
+   },
+   {
+    "index": 49,
+    "layer": "neck.neck1.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5801496882828415,
+    "paired": true
+   },
+   {
+    "index": 50,
+    "layer": "neck.neck1.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5704806220997231,
+    "paired": true
+   },
+   {
+    "index": 51,
+    "layer": "neck.neck1.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.6085768188176632,
+    "paired": true
+   },
+   {
+    "index": 52,
+    "layer": "neck.neck1.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.4555770408735899,
+    "paired": true
+   },
+   {
+    "index": 53,
+    "layer": "neck.neck1.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.3501349819578335,
+    "paired": true
+   },
+   {
+    "index": 54,
+    "layer": "neck.neck2.reduce_skip1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 55,
+    "layer": "neck.neck2.reduce_skip2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 56,
+    "layer": "neck.neck2.downsample.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 57,
+    "layer": "neck.neck2.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5013795551409285,
+    "paired": true
+   },
+   {
+    "index": 58,
+    "layer": "neck.neck2.upsample",
+    "kind": "ConvTranspose2d",
+    "section": "neck",
+    "deviation": 0.4768418605869993,
+    "paired": true
+   },
+   {
+    "index": 59,
+    "layer": "neck.neck2.reduce_after_concat.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.376778142891913,
+    "paired": true
+   },
+   {
+    "index": 60,
+    "layer": "neck.neck2.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.4294858499517595,
+    "paired": true
+   },
+   {
+    "index": 61,
+    "layer": "neck.neck2.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5243347450939748,
+    "paired": true
+   },
+   {
+    "index": 62,
+    "layer": "neck.neck2.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5760717565524894,
+    "paired": true
+   },
+   {
+    "index": 63,
+    "layer": "neck.neck2.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.6151650536279414,
+    "paired": true
+   },
+   {
+    "index": 64,
+    "layer": "neck.neck2.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.6533258079218603,
+    "paired": true
+   },
+   {
+    "index": 65,
+    "layer": "neck.neck2.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.39375235821788007,
+    "paired": true
+   },
+   {
+    "index": 66,
+    "layer": "neck.neck2.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.3771289933929457,
+    "paired": true
+   },
+   {
+    "index": 67,
+    "layer": "neck.neck3.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.4075533947065298,
+    "paired": true
+   },
+   {
+    "index": 68,
+    "layer": "neck.neck3.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5006960755805752,
+    "paired": true
+   },
+   {
+    "index": 69,
+    "layer": "neck.neck3.blocks.bottlenecks.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5463120373374012,
+    "paired": true
+   },
+   {
+    "index": 70,
+    "layer": "neck.neck3.blocks.bottlenecks.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.6260807244026312,
+    "paired": true
+   },
+   {
+    "index": 71,
+    "layer": "neck.neck3.blocks.bottlenecks.1.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5008413835945204,
+    "paired": true
+   },
+   {
+    "index": 72,
+    "layer": "neck.neck3.blocks.bottlenecks.1.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.6196980165518087,
+    "paired": true
+   },
+   {
+    "index": 73,
+    "layer": "neck.neck3.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.4336753040957576,
+    "paired": true
+   },
+   {
+    "index": 74,
+    "layer": "neck.neck3.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.41587268928170273,
+    "paired": true
+   },
+   {
+    "index": 75,
+    "layer": "neck.neck4.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.49485864694555975,
+    "paired": true
+   },
+   {
+    "index": 76,
+    "layer": "neck.neck4.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5204339071768596,
+    "paired": true
+   },
+   {
+    "index": 77,
+    "layer": "neck.neck4.blocks.bottlenecks.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5488530745440543,
+    "paired": true
+   },
+   {
+    "index": 78,
+    "layer": "neck.neck4.blocks.bottlenecks.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.42759696097596817,
+    "paired": true
+   },
+   {
+    "index": 79,
+    "layer": "neck.neck4.blocks.bottlenecks.1.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5141554898652962,
+    "paired": true
+   },
+   {
+    "index": 80,
+    "layer": "neck.neck4.blocks.bottlenecks.1.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5308488234968061,
+    "paired": true
+   },
+   {
+    "index": 81,
+    "layer": "neck.neck4.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.5037184784725534,
+    "paired": true
+   },
+   {
+    "index": 82,
+    "layer": "neck.neck4.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.2891681742068471,
+    "paired": true
+   },
+   {
+    "index": 83,
+    "layer": "heads.head1.pose_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4317968867328087,
+    "paired": true
+   },
+   {
+    "index": 84,
+    "layer": "heads.head1.bbox_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4046679445549019,
+    "paired": true
+   },
+   {
+    "index": 85,
+    "layer": "heads.head1.cls_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.06064420793074748,
+    "paired": true
+   },
+   {
+    "index": 86,
+    "layer": "heads.head1.cls_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.2578997801324566,
+    "paired": true
+   },
+   {
+    "index": 87,
+    "layer": "heads.head1.reg_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.30270139262980017,
+    "paired": true
+   },
+   {
+    "index": 88,
+    "layer": "heads.head1.reg_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4725491696210393,
+    "paired": true
+   },
+   {
+    "index": 89,
+    "layer": "heads.head1.pose_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.5064199591225689,
+    "paired": true
+   },
+   {
+    "index": 90,
+    "layer": "heads.head1.pose_convs.1.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.5966954635582796,
+    "paired": true
+   },
+   {
+    "index": 91,
+    "layer": "heads.head1.pose_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.5562056726642844,
+    "paired": true
+   },
+   {
+    "index": 92,
+    "layer": "heads.head2.pose_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4503401332523815,
+    "paired": true
+   },
+   {
+    "index": 93,
+    "layer": "heads.head2.bbox_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4364888999806575,
+    "paired": true
+   },
+   {
+    "index": 94,
+    "layer": "heads.head2.cls_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.45272762625289437,
+    "paired": true
+   },
+   {
+    "index": 95,
+    "layer": "heads.head2.cls_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.3403765785107049,
+    "paired": true
+   },
+   {
+    "index": 96,
+    "layer": "heads.head2.reg_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.43680152696855756,
+    "paired": true
+   },
+   {
+    "index": 97,
+    "layer": "heads.head2.reg_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.42518381129639615,
+    "paired": true
+   },
+   {
+    "index": 98,
+    "layer": "heads.head2.pose_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4953832713956459,
+    "paired": true
+   },
+   {
+    "index": 99,
+    "layer": "heads.head2.pose_convs.1.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4727283495132344,
+    "paired": true
+   },
+   {
+    "index": 100,
+    "layer": "heads.head2.pose_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.47614381977912373,
+    "paired": true
+   },
+   {
+    "index": 101,
+    "layer": "heads.head3.pose_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.49632834469591386,
+    "paired": true
+   },
+   {
+    "index": 102,
+    "layer": "heads.head3.bbox_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.29251383044795454,
+    "paired": true
+   },
+   {
+    "index": 103,
+    "layer": "heads.head3.cls_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.41968240030817655,
+    "paired": true
+   },
+   {
+    "index": 104,
+    "layer": "heads.head3.cls_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4543555735836801,
+    "paired": true
+   },
+   {
+    "index": 105,
+    "layer": "heads.head3.reg_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.44690344706751867,
+    "paired": true
+   },
+   {
+    "index": 106,
+    "layer": "heads.head3.reg_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.32045452528650736,
+    "paired": true
+   },
+   {
+    "index": 107,
+    "layer": "heads.head3.pose_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.5360280000177264,
+    "paired": true
+   },
+   {
+    "index": 108,
+    "layer": "heads.head3.pose_convs.1.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4411543486502073,
+    "paired": true
+   },
+   {
+    "index": 109,
+    "layer": "heads.head3.pose_convs.2.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.44792855534620374,
+    "paired": true
+   },
+   {
+    "index": 110,
+    "layer": "heads.head3.pose_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.4538421973785724,
+    "paired": true
+   }
+  ],
+  "full": [
+   {
+    "index": 0,
+    "layer": "backbone.stem.conv.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 1,
+    "layer": "backbone.stage1.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 2,
+    "layer": "backbone.stage1.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 3,
+    "layer": "backbone.stage1.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 4,
+    "layer": "backbone.stage1.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 5,
+    "layer": "backbone.stage1.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 6,
+    "layer": "backbone.stage1.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 7,
+    "layer": "backbone.stage1.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 8,
+    "layer": "backbone.stage1.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 9,
+    "layer": "backbone.stage2.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 10,
+    "layer": "backbone.stage2.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 11,
+    "layer": "backbone.stage2.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 12,
+    "layer": "backbone.stage2.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 13,
+    "layer": "backbone.stage2.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 14,
+    "layer": "backbone.stage2.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 15,
+    "layer": "backbone.stage2.blocks.bottlenecks.2.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 16,
+    "layer": "backbone.stage2.blocks.bottlenecks.2.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 17,
+    "layer": "backbone.stage2.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 18,
+    "layer": "backbone.stage2.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 19,
+    "layer": "backbone.stage3.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 20,
+    "layer": "backbone.stage3.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 21,
+    "layer": "backbone.stage3.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 22,
+    "layer": "backbone.stage3.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 23,
+    "layer": "backbone.stage3.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 24,
+    "layer": "backbone.stage3.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 25,
+    "layer": "backbone.stage3.blocks.bottlenecks.2.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 26,
+    "layer": "backbone.stage3.blocks.bottlenecks.2.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 27,
+    "layer": "backbone.stage3.blocks.bottlenecks.3.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 28,
+    "layer": "backbone.stage3.blocks.bottlenecks.3.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 29,
+    "layer": "backbone.stage3.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 30,
+    "layer": "backbone.stage3.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 31,
+    "layer": "backbone.stage4.downsample.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 32,
+    "layer": "backbone.stage4.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.13884096493713707,
+    "paired": true
+   },
+   {
+    "index": 33,
+    "layer": "backbone.stage4.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.1996834755364258,
+    "paired": true
+   },
+   {
+    "index": 34,
+    "layer": "backbone.stage4.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.2099464099615057,
+    "paired": true
+   },
+   {
+    "index": 35,
+    "layer": "backbone.stage4.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.19482671166774954,
+    "paired": true
+   },
+   {
+    "index": 36,
+    "layer": "backbone.stage4.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.20226847772788867,
+    "paired": true
+   },
+   {
+    "index": 37,
+    "layer": "backbone.stage4.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.15351340599913804,
+    "paired": true
+   },
+   {
+    "index": 38,
+    "layer": "backbone.stage4.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.1283229856065826,
+    "paired": true
+   },
+   {
+    "index": 39,
+    "layer": "backbone.context_module.cv1.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.12809919751043647,
+    "paired": true
+   },
+   {
+    "index": 40,
+    "layer": "backbone.context_module.cv2.conv",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": 0.08782460412812416,
+    "paired": true
+   },
+   {
+    "index": 41,
+    "layer": "neck.neck1.reduce_skip1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 42,
+    "layer": "neck.neck1.reduce_skip2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 43,
+    "layer": "neck.neck1.downsample.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 44,
+    "layer": "neck.neck1.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.1315523309769474,
+    "paired": true
+   },
+   {
+    "index": 45,
+    "layer": "neck.neck1.upsample",
+    "kind": "ConvTranspose2d",
+    "section": "neck",
+    "deviation": 0.1859275387569999,
+    "paired": true
+   },
+   {
+    "index": 46,
+    "layer": "neck.neck1.reduce_after_concat.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.1491293563956881,
+    "paired": true
+   },
+   {
+    "index": 47,
+    "layer": "neck.neck1.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.162011361370166,
+    "paired": true
+   },
+   {
+    "index": 48,
+    "layer": "neck.neck1.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.18757968358838592,
+    "paired": true
+   },
+   {
+    "index": 49,
+    "layer": "neck.neck1.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.21241071503686668,
+    "paired": true
+   },
+   {
+    "index": 50,
+    "layer": "neck.neck1.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.2142047495405632,
+    "paired": true
+   },
+   {
+    "index": 51,
+    "layer": "neck.neck1.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.23209854918574738,
+    "paired": true
+   },
+   {
+    "index": 52,
+    "layer": "neck.neck1.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.162015147082683,
+    "paired": true
+   },
+   {
+    "index": 53,
+    "layer": "neck.neck1.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.13123386282758323,
+    "paired": true
+   },
+   {
+    "index": 54,
+    "layer": "neck.neck2.reduce_skip1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 55,
+    "layer": "neck.neck2.reduce_skip2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 56,
+    "layer": "neck.neck2.downsample.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.0,
+    "paired": true
+   },
+   {
+    "index": 57,
+    "layer": "neck.neck2.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.19422347057788258,
+    "paired": true
+   },
+   {
+    "index": 58,
+    "layer": "neck.neck2.upsample",
+    "kind": "ConvTranspose2d",
+    "section": "neck",
+    "deviation": 0.18381197256452353,
+    "paired": true
+   },
+   {
+    "index": 59,
+    "layer": "neck.neck2.reduce_after_concat.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.14179432639621636,
+    "paired": true
+   },
+   {
+    "index": 60,
+    "layer": "neck.neck2.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.16781878555688462,
+    "paired": true
+   },
+   {
+    "index": 61,
+    "layer": "neck.neck2.blocks.bottlenecks.0.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.20808172369329228,
+    "paired": true
+   },
+   {
+    "index": 62,
+    "layer": "neck.neck2.blocks.bottlenecks.0.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.23596488144347094,
+    "paired": true
+   },
+   {
+    "index": 63,
+    "layer": "neck.neck2.blocks.bottlenecks.1.cv1.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.25786337962951233,
+    "paired": true
+   },
+   {
+    "index": 64,
+    "layer": "neck.neck2.blocks.bottlenecks.1.cv2.rbr_reparam",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.2846115591665899,
+    "paired": true
+   },
+   {
+    "index": 65,
+    "layer": "neck.neck2.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.15241896155295592,
+    "paired": true
+   },
+   {
+    "index": 66,
+    "layer": "neck.neck2.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.15938447254276328,
+    "paired": true
+   },
+   {
+    "index": 67,
+    "layer": "neck.neck3.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.16956129031571882,
+    "paired": true
+   },
+   {
+    "index": 68,
+    "layer": "neck.neck3.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.20478204316539353,
+    "paired": true
+   },
+   {
+    "index": 69,
+    "layer": "neck.neck3.blocks.bottlenecks.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.23222498017940055,
+    "paired": true
+   },
+   {
+    "index": 70,
+    "layer": "neck.neck3.blocks.bottlenecks.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.26804400131731365,
+    "paired": true
+   },
+   {
+    "index": 71,
+    "layer": "neck.neck3.blocks.bottlenecks.1.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.21395610542372176,
+    "paired": true
+   },
+   {
+    "index": 72,
+    "layer": "neck.neck3.blocks.bottlenecks.1.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.2689531694875211,
+    "paired": true
+   },
+   {
+    "index": 73,
+    "layer": "neck.neck3.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.17381715415420898,
+    "paired": true
+   },
+   {
+    "index": 74,
+    "layer": "neck.neck3.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.17893303063091523,
+    "paired": true
+   },
+   {
+    "index": 75,
+    "layer": "neck.neck4.conv.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.21047632425110174,
+    "paired": true
+   },
+   {
+    "index": 76,
+    "layer": "neck.neck4.blocks.conv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.2176972174332959,
+    "paired": true
+   },
+   {
+    "index": 77,
+    "layer": "neck.neck4.blocks.bottlenecks.0.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.223262792339252,
+    "paired": true
+   },
+   {
+    "index": 78,
+    "layer": "neck.neck4.blocks.bottlenecks.0.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.17815209318771064,
+    "paired": true
+   },
+   {
+    "index": 79,
+    "layer": "neck.neck4.blocks.bottlenecks.1.cv1.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.21336557437540146,
+    "paired": true
+   },
+   {
+    "index": 80,
+    "layer": "neck.neck4.blocks.bottlenecks.1.cv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.22676375457854095,
+    "paired": true
+   },
+   {
+    "index": 81,
+    "layer": "neck.neck4.blocks.conv2.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.20467924190548947,
+    "paired": true
+   },
+   {
+    "index": 82,
+    "layer": "neck.neck4.blocks.conv3.conv",
+    "kind": "conv",
+    "section": "neck",
+    "deviation": 0.12306169688772554,
+    "paired": true
+   },
+   {
+    "index": 83,
+    "layer": "heads.head1.pose_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.1852064903043654,
+    "paired": true
+   },
+   {
+    "index": 84,
+    "layer": "heads.head1.bbox_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.1712402648423579,
+    "paired": true
+   },
+   {
+    "index": 85,
+    "layer": "heads.head1.cls_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.023804730487770265,
+    "paired": true
+   },
+   {
+    "index": 86,
+    "layer": "heads.head1.cls_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.10466097227215564,
+    "paired": true
+   },
+   {
+    "index": 87,
+    "layer": "heads.head1.reg_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.12092175909867313,
+    "paired": true
+   },
+   {
+    "index": 88,
+    "layer": "heads.head1.reg_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.19318646252131788,
+    "paired": true
+   },
+   {
+    "index": 89,
+    "layer": "heads.head1.pose_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.21719649739560354,
+    "paired": true
+   },
+   {
+    "index": 90,
+    "layer": "heads.head1.pose_convs.1.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.26577122012242704,
+    "paired": true
+   },
+   {
+    "index": 91,
+    "layer": "heads.head1.pose_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.25288695891720936,
+    "paired": true
+   },
+   {
+    "index": 92,
+    "layer": "heads.head2.pose_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.19914078999917906,
+    "paired": true
+   },
+   {
+    "index": 93,
+    "layer": "heads.head2.bbox_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.18763410953098997,
+    "paired": true
+   },
+   {
+    "index": 94,
+    "layer": "heads.head2.cls_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.17982158970932938,
+    "paired": true
+   },
+   {
+    "index": 95,
+    "layer": "heads.head2.cls_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.1325663250854367,
+    "paired": true
+   },
+   {
+    "index": 96,
+    "layer": "heads.head2.reg_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.1739662515660119,
+    "paired": true
+   },
+   {
+    "index": 97,
+    "layer": "heads.head2.reg_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.1737252325224845,
+    "paired": true
+   },
+   {
+    "index": 98,
+    "layer": "heads.head2.pose_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.2261779362840514,
+    "paired": true
+   },
+   {
+    "index": 99,
+    "layer": "heads.head2.pose_convs.1.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.19128745910778683,
+    "paired": true
+   },
+   {
+    "index": 100,
+    "layer": "heads.head2.pose_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.2091450543724864,
+    "paired": true
+   },
+   {
+    "index": 101,
+    "layer": "heads.head3.pose_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.21571884669839536,
+    "paired": true
+   },
+   {
+    "index": 102,
+    "layer": "heads.head3.bbox_stem.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.12078131459825875,
+    "paired": true
+   },
+   {
+    "index": 103,
+    "layer": "heads.head3.cls_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.1464155449164678,
+    "paired": true
+   },
+   {
+    "index": 104,
+    "layer": "heads.head3.cls_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.14071208281156594,
+    "paired": true
+   },
+   {
+    "index": 105,
+    "layer": "heads.head3.reg_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.16372082882470684,
+    "paired": true
+   },
+   {
+    "index": 106,
+    "layer": "heads.head3.reg_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.11890510300616672,
+    "paired": true
+   },
+   {
+    "index": 107,
+    "layer": "heads.head3.pose_convs.0.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.23151166356403963,
+    "paired": true
+   },
+   {
+    "index": 108,
+    "layer": "heads.head3.pose_convs.1.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.18915836535879169,
+    "paired": true
+   },
+   {
+    "index": 109,
+    "layer": "heads.head3.pose_convs.2.seq.conv",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.16738808239040906,
+    "paired": true
+   },
+   {
+    "index": 110,
+    "layer": "heads.head3.pose_pred",
+    "kind": "conv",
+    "section": "head",
+    "deviation": 0.1953299041198037,
+    "paired": true
+   }
+  ]
+ }
+}

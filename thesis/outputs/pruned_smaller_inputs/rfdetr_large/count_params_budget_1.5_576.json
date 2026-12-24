@@ -1,0 +1,16 @@
+{
+ "model": "rfdetr_large",
+ "objective": "params",
+ "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+ "plan_sha256": "56966d4051bc",
+ "input_px": 576,
+ "input_size": [
+  1,
+  3,
+  576,
+  576
+ ],
+ "macs": 34442059776,
+ "params": 28517090,
+ "param_red_pct": 15.961
+}

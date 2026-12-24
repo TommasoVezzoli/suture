@@ -1,0 +1,32 @@
+{
+ "plan": [
+  {
+   "conv_name": "backbone.stage4.downsample.rbr_reparam",
+   "next_layer_names": [
+    {
+     "name": "backbone.stage4.blocks.conv1.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    },
+    {
+     "name": "backbone.stage4.blocks.conv2.conv",
+     "offset": 0,
+     "length": 512,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "backbone.stage4.downsample.post_bn",
+   "c_out": 512,
+   "ratio": 0.5,
+   "keep_count": 256
+  }
+ ],
+ "provenance": {
+  "written_by": "scripts/activation_propagation.py --single-layer",
+  "setting": "single-layer demonstration, NOT an allocated plan",
+  "producer": "backbone.stage4.downsample.rbr_reparam",
+  "ratio": 0.5,
+  "protocol_from_cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3"
+ }
+}

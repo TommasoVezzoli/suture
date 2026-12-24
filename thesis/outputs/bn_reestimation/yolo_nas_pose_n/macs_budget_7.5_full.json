@@ -1,0 +1,37 @@
+{
+ "network": "macs/budget_7.5",
+ "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+ "plan_sha256": "31bd4ac66617",
+ "arm": "full",
+ "reestimated": true,
+ "metric": 0.4533775111311115,
+ "committed": 0.51385,
+ "params": 5152840,
+ "committed_params": 5152840,
+ "param_red_pct": 24.843,
+ "mac_red_pct": 26.623,
+ "n_images": 5000,
+ "eval_split": "evaluation",
+ "reestimation": {
+  "n_norms": 100,
+  "n_images": 256,
+  "n_batches": 16,
+  "max_mean_shift_in_old_std": 0.4412350654602051
+ },
+ "timings": {
+  "build": 9.152,
+  "calibrate": 6.697,
+  "capture": 71.618,
+  "cost": 0.204,
+  "diagnostic": 4.683,
+  "evaluate": 107.165,
+  "snapshot": 2.595,
+  "solve": 0.213,
+  "surgery": 0.56,
+  "total": 202.995,
+  "unaccounted": 0.109
+ },
+ "seconds": 207.2,
+ "device": "cuda",
+ "smoke": false
+}

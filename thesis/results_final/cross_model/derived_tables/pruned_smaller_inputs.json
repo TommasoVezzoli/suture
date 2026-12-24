@@ -1,0 +1,1069 @@
+{
+ "_produced_by": "scripts/pruned_smaller_inputs.py table",
+ "_warning": "DERIVED. Regenerate, never edit.",
+ "quantity": "each allocated network repaired by the solve at the native side and evaluated at each side; multiply-accumulates (flops.aten_macs) removed against the dense network at the native side",
+ "models": {
+  "yolo_nas_pose_n": {
+   "native_px": 640,
+   "macs_dense_native": 9368891200,
+   "points": [
+    {
+     "kind": "dense",
+     "objective": null,
+     "cell": null,
+     "input_px": 640,
+     "param_red_pct": 0.0,
+     "mac_red_pct": 0.0,
+     "metric": 0.60078,
+     "dominated": true
+    },
+    {
+     "kind": "dense",
+     "objective": null,
+     "cell": null,
+     "input_px": 576,
+     "param_red_pct": 0.0,
+     "mac_red_pct": 19.0,
+     "metric": 0.592606,
+     "dominated": true
+    },
+    {
+     "kind": "dense",
+     "objective": null,
+     "cell": null,
+     "input_px": 512,
+     "param_red_pct": 0.0,
+     "mac_red_pct": 36.0,
+     "metric": 0.580257,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+     "input_px": 640,
+     "param_red_pct": 11.5,
+     "mac_red_pct": 6.221,
+     "metric": 0.600897,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+     "input_px": 576,
+     "param_red_pct": 11.5,
+     "mac_red_pct": 24.039,
+     "metric": 0.594111,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+     "input_px": 512,
+     "param_red_pct": 11.5,
+     "mac_red_pct": 39.982,
+     "metric": 0.580501,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.5",
+     "input_px": 640,
+     "param_red_pct": 14.194,
+     "mac_red_pct": 6.818,
+     "metric": 0.600403,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.5",
+     "input_px": 576,
+     "param_red_pct": 14.194,
+     "mac_red_pct": 24.523,
+     "metric": 0.593603,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.5",
+     "input_px": 512,
+     "param_red_pct": 14.194,
+     "mac_red_pct": 40.364,
+     "metric": 0.580505,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+     "input_px": 640,
+     "param_red_pct": 15.842,
+     "mac_red_pct": 7.776,
+     "metric": 0.598376,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+     "input_px": 576,
+     "param_red_pct": 15.842,
+     "mac_red_pct": 25.298,
+     "metric": 0.590886,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+     "input_px": 512,
+     "param_red_pct": 15.842,
+     "mac_red_pct": 40.976,
+     "metric": 0.576426,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+     "input_px": 640,
+     "param_red_pct": 17.954,
+     "mac_red_pct": 8.213,
+     "metric": 0.595739,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+     "input_px": 576,
+     "param_red_pct": 17.954,
+     "mac_red_pct": 25.653,
+     "metric": 0.588715,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+     "input_px": 512,
+     "param_red_pct": 17.954,
+     "mac_red_pct": 41.257,
+     "metric": 0.574009,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+     "input_px": 640,
+     "param_red_pct": 20.828,
+     "mac_red_pct": 9.054,
+     "metric": 0.591501,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+     "input_px": 576,
+     "param_red_pct": 20.828,
+     "mac_red_pct": 26.334,
+     "metric": 0.58649,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+     "input_px": 512,
+     "param_red_pct": 20.828,
+     "mac_red_pct": 41.795,
+     "metric": 0.571703,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+     "input_px": 640,
+     "param_red_pct": 22.126,
+     "mac_red_pct": 9.718,
+     "metric": 0.588493,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+     "input_px": 576,
+     "param_red_pct": 22.126,
+     "mac_red_pct": 26.872,
+     "metric": 0.582915,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+     "input_px": 512,
+     "param_red_pct": 22.126,
+     "mac_red_pct": 42.22,
+     "metric": 0.568371,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+     "input_px": 640,
+     "param_red_pct": 25.215,
+     "mac_red_pct": 11.229,
+     "metric": 0.582501,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+     "input_px": 576,
+     "param_red_pct": 25.215,
+     "mac_red_pct": 28.096,
+     "metric": 0.576959,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+     "input_px": 512,
+     "param_red_pct": 25.215,
+     "mac_red_pct": 43.187,
+     "metric": 0.560576,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+     "input_px": 640,
+     "param_red_pct": 30.327,
+     "mac_red_pct": 13.338,
+     "metric": 0.566413,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+     "input_px": 576,
+     "param_red_pct": 30.327,
+     "mac_red_pct": 29.804,
+     "metric": 0.561177,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+     "input_px": 512,
+     "param_red_pct": 30.327,
+     "mac_red_pct": 44.536,
+     "metric": 0.545148,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+     "input_px": 640,
+     "param_red_pct": 36.346,
+     "mac_red_pct": 19.109,
+     "metric": 0.541886,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+     "input_px": 576,
+     "param_red_pct": 36.346,
+     "mac_red_pct": 34.479,
+     "metric": 0.535321,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+     "input_px": 512,
+     "param_red_pct": 36.346,
+     "mac_red_pct": 48.23,
+     "metric": 0.51822,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+     "input_px": 640,
+     "param_red_pct": 39.604,
+     "mac_red_pct": 21.079,
+     "metric": 0.519841,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+     "input_px": 576,
+     "param_red_pct": 39.604,
+     "mac_red_pct": 36.074,
+     "metric": 0.51304,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+     "input_px": 512,
+     "param_red_pct": 39.604,
+     "mac_red_pct": 49.49,
+     "metric": 0.494856,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+     "input_px": 640,
+     "param_red_pct": 46.439,
+     "mac_red_pct": 26.523,
+     "metric": 0.453107,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+     "input_px": 576,
+     "param_red_pct": 46.439,
+     "mac_red_pct": 40.484,
+     "metric": 0.443115,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+     "input_px": 512,
+     "param_red_pct": 46.439,
+     "mac_red_pct": 52.975,
+     "metric": 0.423577,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0",
+     "input_px": 640,
+     "param_red_pct": 11.859,
+     "mac_red_pct": 9.496,
+     "metric": 0.600779,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0",
+     "input_px": 576,
+     "param_red_pct": 11.859,
+     "mac_red_pct": 26.692,
+     "metric": 0.593429,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0",
+     "input_px": 512,
+     "param_red_pct": 11.859,
+     "mac_red_pct": 42.077,
+     "metric": 0.578468,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5",
+     "input_px": 640,
+     "param_red_pct": 13.755,
+     "mac_red_pct": 11.59,
+     "metric": 0.592883,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5",
+     "input_px": 576,
+     "param_red_pct": 13.755,
+     "mac_red_pct": 28.388,
+     "metric": 0.582571,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5",
+     "input_px": 512,
+     "param_red_pct": 13.755,
+     "mac_red_pct": 43.418,
+     "metric": 0.565423,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0",
+     "input_px": 640,
+     "param_red_pct": 16.93,
+     "mac_red_pct": 13.429,
+     "metric": 0.590845,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0",
+     "input_px": 576,
+     "param_red_pct": 16.93,
+     "mac_red_pct": 29.878,
+     "metric": 0.580671,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0",
+     "input_px": 512,
+     "param_red_pct": 16.93,
+     "mac_red_pct": 44.595,
+     "metric": 0.564247,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0",
+     "input_px": 640,
+     "param_red_pct": 18.358,
+     "mac_red_pct": 15.925,
+     "metric": 0.583733,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0",
+     "input_px": 576,
+     "param_red_pct": 18.358,
+     "mac_red_pct": 31.899,
+     "metric": 0.573446,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0",
+     "input_px": 512,
+     "param_red_pct": 18.358,
+     "mac_red_pct": 46.192,
+     "metric": 0.555313,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0",
+     "input_px": 640,
+     "param_red_pct": 20.384,
+     "mac_red_pct": 21.171,
+     "metric": 0.559025,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0",
+     "input_px": 576,
+     "param_red_pct": 20.384,
+     "mac_red_pct": 36.148,
+     "metric": 0.54635,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0",
+     "input_px": 512,
+     "param_red_pct": 20.384,
+     "mac_red_pct": 49.549,
+     "metric": 0.527397,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+     "input_px": 640,
+     "param_red_pct": 24.843,
+     "mac_red_pct": 26.623,
+     "metric": 0.51385,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+     "input_px": 576,
+     "param_red_pct": 24.843,
+     "mac_red_pct": 40.564,
+     "metric": 0.498863,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+     "input_px": 512,
+     "param_red_pct": 24.843,
+     "mac_red_pct": 53.039,
+     "metric": 0.475898,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0",
+     "input_px": 640,
+     "param_red_pct": 27.064,
+     "mac_red_pct": 31.219,
+     "metric": 0.466041,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0",
+     "input_px": 576,
+     "param_red_pct": 27.064,
+     "mac_red_pct": 44.288,
+     "metric": 0.450035,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0",
+     "input_px": 512,
+     "param_red_pct": 27.064,
+     "mac_red_pct": 55.98,
+     "metric": 0.423447,
+     "dominated": false
+    }
+   ]
+  },
+  "rfdetr_large": {
+   "native_px": 704,
+   "macs_dense_native": 62783389696,
+   "points": [
+    {
+     "kind": "dense",
+     "objective": null,
+     "cell": null,
+     "input_px": 704,
+     "param_red_pct": 0.0,
+     "mac_red_pct": 0.0,
+     "metric": 0.56517,
+     "dominated": false
+    },
+    {
+     "kind": "dense",
+     "objective": null,
+     "cell": null,
+     "input_px": 576,
+     "param_red_pct": 0.0,
+     "mac_red_pct": 37.225,
+     "metric": 0.547036,
+     "dominated": false
+    },
+    {
+     "kind": "dense",
+     "objective": null,
+     "cell": null,
+     "input_px": 512,
+     "param_red_pct": 0.0,
+     "mac_red_pct": 51.452,
+     "metric": 0.531355,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.05",
+     "input_px": 704,
+     "param_red_pct": 6.432,
+     "mac_red_pct": 7.27,
+     "metric": 0.547924,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.05",
+     "input_px": 576,
+     "param_red_pct": 6.432,
+     "mac_red_pct": 41.907,
+     "metric": 0.525189,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.05",
+     "input_px": 512,
+     "param_red_pct": 6.432,
+     "mac_red_pct": 55.11,
+     "metric": 0.504914,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.3",
+     "input_px": 704,
+     "param_red_pct": 10.036,
+     "mac_red_pct": 7.875,
+     "metric": 0.544428,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.3",
+     "input_px": 576,
+     "param_red_pct": 10.036,
+     "mac_red_pct": 42.511,
+     "metric": 0.51379,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.3",
+     "input_px": 512,
+     "param_red_pct": 10.036,
+     "mac_red_pct": 55.715,
+     "metric": 0.487649,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.75",
+     "input_px": 704,
+     "param_red_pct": 12.624,
+     "mac_red_pct": 8.272,
+     "metric": 0.542382,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.75",
+     "input_px": 576,
+     "param_red_pct": 12.624,
+     "mac_red_pct": 42.909,
+     "metric": 0.514758,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_0.75",
+     "input_px": 512,
+     "param_red_pct": 12.624,
+     "mac_red_pct": 56.112,
+     "metric": 0.49343,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.0",
+     "input_px": 704,
+     "param_red_pct": 13.809,
+     "mac_red_pct": 9.655,
+     "metric": 0.535456,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.0",
+     "input_px": 576,
+     "param_red_pct": 13.809,
+     "mac_red_pct": 43.84,
+     "metric": 0.503889,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.0",
+     "input_px": 512,
+     "param_red_pct": 13.809,
+     "mac_red_pct": 56.852,
+     "metric": 0.477658,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+     "input_px": 704,
+     "param_red_pct": 15.961,
+     "mac_red_pct": 11.566,
+     "metric": 0.526549,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+     "input_px": 576,
+     "param_red_pct": 15.961,
+     "mac_red_pct": 45.141,
+     "metric": 0.492906,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+     "input_px": 512,
+     "param_red_pct": 15.961,
+     "mac_red_pct": 57.894,
+     "metric": 0.466306,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_3.0",
+     "input_px": 704,
+     "param_red_pct": 20.262,
+     "mac_red_pct": 15.764,
+     "metric": 0.501698,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_3.0",
+     "input_px": 576,
+     "param_red_pct": 20.262,
+     "mac_red_pct": 47.806,
+     "metric": 0.46272,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_3.0",
+     "input_px": 512,
+     "param_red_pct": 20.262,
+     "mac_red_pct": 59.978,
+     "metric": 0.429393,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_5.0",
+     "input_px": 704,
+     "param_red_pct": 24.336,
+     "mac_red_pct": 19.137,
+     "metric": 0.46104,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_5.0",
+     "input_px": 576,
+     "param_red_pct": 24.336,
+     "mac_red_pct": 50.081,
+     "metric": 0.421178,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_5.0",
+     "input_px": 512,
+     "param_red_pct": 24.336,
+     "mac_red_pct": 61.805,
+     "metric": 0.384507,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_7.5",
+     "input_px": 704,
+     "param_red_pct": 28.177,
+     "mac_red_pct": 23.801,
+     "metric": 0.417424,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_7.5",
+     "input_px": 576,
+     "param_red_pct": 28.177,
+     "mac_red_pct": 52.996,
+     "metric": 0.373844,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "params",
+     "cell": "results_final/rfdetr_large/allocated/budget_7.5",
+     "input_px": 512,
+     "param_red_pct": 28.177,
+     "mac_red_pct": 64.053,
+     "metric": 0.335604,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.02",
+     "input_px": 704,
+     "param_red_pct": 5.852,
+     "mac_red_pct": 6.791,
+     "metric": 0.548807,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.02",
+     "input_px": 576,
+     "param_red_pct": 5.852,
+     "mac_red_pct": 41.578,
+     "metric": 0.525277,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.02",
+     "input_px": 512,
+     "param_red_pct": 5.852,
+     "mac_red_pct": 54.845,
+     "metric": 0.506712,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.3",
+     "input_px": 704,
+     "param_red_pct": 6.964,
+     "mac_red_pct": 9.035,
+     "metric": 0.545327,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.3",
+     "input_px": 576,
+     "param_red_pct": 6.964,
+     "mac_red_pct": 42.843,
+     "metric": 0.520754,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.3",
+     "input_px": 512,
+     "param_red_pct": 6.964,
+     "mac_red_pct": 55.765,
+     "metric": 0.498075,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.5",
+     "input_px": 704,
+     "param_red_pct": 7.291,
+     "mac_red_pct": 10.24,
+     "metric": 0.541877,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.5",
+     "input_px": 576,
+     "param_red_pct": 7.291,
+     "mac_red_pct": 43.46,
+     "metric": 0.515558,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_0.5",
+     "input_px": 512,
+     "param_red_pct": 7.291,
+     "mac_red_pct": 56.189,
+     "metric": 0.489884,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_1.0",
+     "input_px": 704,
+     "param_red_pct": 10.276,
+     "mac_red_pct": 12.914,
+     "metric": 0.532164,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_1.0",
+     "input_px": 576,
+     "param_red_pct": 10.276,
+     "mac_red_pct": 45.186,
+     "metric": 0.5038,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_1.0",
+     "input_px": 512,
+     "param_red_pct": 10.276,
+     "mac_red_pct": 57.551,
+     "metric": 0.47691,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_2.0",
+     "input_px": 704,
+     "param_red_pct": 12.645,
+     "mac_red_pct": 16.793,
+     "metric": 0.512312,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_2.0",
+     "input_px": 576,
+     "param_red_pct": 12.645,
+     "mac_red_pct": 47.612,
+     "metric": 0.48031,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_2.0",
+     "input_px": 512,
+     "param_red_pct": 12.645,
+     "mac_red_pct": 59.397,
+     "metric": 0.44971,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_3.0",
+     "input_px": 704,
+     "param_red_pct": 17.203,
+     "mac_red_pct": 19.24,
+     "metric": 0.491942,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_3.0",
+     "input_px": 576,
+     "param_red_pct": 17.203,
+     "mac_red_pct": 49.381,
+     "metric": 0.459048,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_3.0",
+     "input_px": 512,
+     "param_red_pct": 17.203,
+     "mac_red_pct": 60.882,
+     "metric": 0.425763,
+     "dominated": false
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_5.0",
+     "input_px": 704,
+     "param_red_pct": 21.313,
+     "mac_red_pct": 22.93,
+     "metric": 0.453201,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_5.0",
+     "input_px": 576,
+     "param_red_pct": 21.313,
+     "mac_red_pct": 51.875,
+     "metric": 0.418226,
+     "dominated": true
+    },
+    {
+     "kind": "pruned",
+     "objective": "macs",
+     "cell": "results_final/rfdetr_large/allocated_macs/budget_5.0",
+     "input_px": 512,
+     "param_red_pct": 21.313,
+     "mac_red_pct": 62.882,
+     "metric": 0.386103,
+     "dominated": false
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,985 @@
+{
+ "model": "yolo_nas_pose_n",
+ "registry_name": "yolo_nas_pose_n",
+ "display_name": "YOLO-NAS-Pose-N",
+ "task": "COCO human pose",
+ "measure": "OKS average precision",
+ "trained_instances": [
+  null
+ ],
+ "generated_by": "scripts/build_result_manifests.py",
+ "inputs": {
+  "inputs_dir": "pipeline/rung3_yolo_nas_pose",
+  "note": "the inputs are never copied; build_plan.py resolves cell.json and prunable_<model>.json as siblings of the CSV. SimpleCNN's are in results_final/, the others in pipeline/",
+  "sensitivity_table": {
+   "path": "pipeline/rung3_yolo_nas_pose/sensitivity_yolo_nas_pose_n.csv",
+   "sha256": "544750c21ee0",
+   "bytes": 159799
+  },
+  "selector_panel": {
+   "path": "pipeline/rung3_yolo_nas_pose/filter_scores_yolo.json",
+   "sha256": "0af1e3b66993",
+   "bytes": 321358
+  },
+  "wiring": {
+   "path": "pipeline/rung3_yolo_nas_pose/prunable_yolo_nas_pose_n.json",
+   "sha256": "135bc6e93cb9",
+   "bytes": 26567
+  },
+  "planning_split_dense": {
+   "path": "pipeline/rung3_yolo_nas_pose/dense_yolo_nas_pose_n.json",
+   "sha256": "a50032acf985",
+   "bytes": 734
+  }
+ },
+ "sensitivity": {
+  "variant_mean_shift": {
+   "path": "results_final/yolo_nas_pose_n/sensitivity/mean_shift/sensitivity_yolo_nas_pose_n.csv",
+   "sha256": "1e4ac4fb319f",
+   "bytes": 162872
+  },
+  "variant_none": {
+   "path": "results_final/yolo_nas_pose_n/sensitivity/none/sensitivity_yolo_nas_pose_n.csv",
+   "sha256": "5f821b892e03",
+   "bytes": 141912
+  },
+  "primary": {
+   "path": "pipeline/rung3_yolo_nas_pose/sensitivity_yolo_nas_pose_n.csv",
+   "sha256": "544750c21ee0",
+   "bytes": 159799
+  },
+  "primary_is_authoritative": true
+ },
+ "plans": {
+  "dir": "results_final/yolo_nas_pose_n/plans",
+  "candidates": {
+   "path": "results_final/yolo_nas_pose_n/plans/candidates.json",
+   "sha256": "61a53b0403b4",
+   "bytes": 4535
+  },
+  "manifest": null,
+  "files": [
+   "plan_single_backbone_stage4_downsample_rbr_reparam_r0.5.json",
+   "plan_tau0.25.json",
+   "plan_tau0.5.json",
+   "plan_tau1.5.json",
+   "plan_tau1.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "plans_macs": {
+  "dir": "results_final/yolo_nas_pose_n/plans_macs",
+  "candidates": {
+   "path": "results_final/yolo_nas_pose_n/plans_macs/candidates.json",
+   "sha256": "817feffe4a02",
+   "bytes": 4949
+  },
+  "manifest": null,
+  "files": [
+   "plan_tau0.25.json",
+   "plan_tau0.5.json",
+   "plan_tau1.5.json",
+   "plan_tau1.json",
+   "plan_tau10.json",
+   "plan_tau15.json",
+   "plan_tau2.json",
+   "plan_tau20.json",
+   "plan_tau3.json",
+   "plan_tau4.json",
+   "plan_tau5.json",
+   "plan_tau7.5.json"
+  ]
+ },
+ "measurements": {
+  "allocated": [
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.3",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 11.5,
+      "param_red_pct_uncompensated": 11.517,
+      "drop_pp_solve": -0.0117,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_0.3/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau0.25.json",
+     "plan_sha256": "7db347312264"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 14.194,
+      "param_red_pct_uncompensated": 14.21,
+      "drop_pp_solve": 0.0376,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_0.5/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau0.5.json",
+     "plan_sha256": "4c574aff5edd"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_0.75",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 15.842,
+      "param_red_pct_uncompensated": 15.86,
+      "drop_pp_solve": 0.2404,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_0.75/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau1.json",
+     "plan_sha256": "8a10fbd1540e"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 17.954,
+      "param_red_pct_uncompensated": 17.972,
+      "drop_pp_solve": 0.5041,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_1.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau1.5.json",
+     "plan_sha256": "d6d841f72a0b"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_1.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 20.828,
+      "param_red_pct_uncompensated": 20.846,
+      "drop_pp_solve": 0.9279,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_1.5/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau2.json",
+     "plan_sha256": "482965e01f71"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_10.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 39.604,
+      "param_red_pct_uncompensated": 39.632,
+      "drop_pp_solve": 8.0938,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_10.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau15.json",
+     "plan_sha256": "efac9dd69147"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_15.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 46.439,
+      "param_red_pct_uncompensated": 46.472,
+      "drop_pp_solve": 14.7673,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_15.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau20.json",
+     "plan_sha256": "f1eb4b9e4898"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_2.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 22.126,
+      "param_red_pct_uncompensated": 22.144,
+      "drop_pp_solve": 1.2287,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_2.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau3.json",
+     "plan_sha256": "d52408fbd8af"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 25.215,
+      "param_red_pct_uncompensated": 25.237,
+      "drop_pp_solve": 1.8278,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_3.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau4.json",
+     "plan_sha256": "6c8e7878c8e4"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_5.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 30.327,
+      "param_red_pct_uncompensated": 30.35,
+      "drop_pp_solve": 3.4367,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_5.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau7.5.json",
+     "plan_sha256": "1da97f6958c0"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated/budget_7.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 36.346,
+      "param_red_pct_uncompensated": 36.37,
+      "drop_pp_solve": 5.8894,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated/budget_7.5/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans/plan_tau10.json",
+     "plan_sha256": "60b050b47e6a"
+    }
+   }
+  ],
+  "allocated_macs": [
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 11.859,
+      "param_red_pct_uncompensated": 11.875,
+      "drop_pp_solve": 0.0001,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans_macs/plan_tau0.25.json",
+     "plan_sha256": "5c85cbd84efd"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 13.755,
+      "param_red_pct_uncompensated": 13.775,
+      "drop_pp_solve": 0.7897,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated_macs/budget_1.5/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans_macs/plan_tau1.json",
+     "plan_sha256": "786f73ce37ad"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 27.064,
+      "param_red_pct_uncompensated": 27.098,
+      "drop_pp_solve": 13.4738,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated_macs/budget_10.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans_macs/plan_tau20.json",
+     "plan_sha256": "7f0b3ceb162d"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 16.93,
+      "param_red_pct_uncompensated": 16.951,
+      "drop_pp_solve": 0.9935,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated_macs/budget_2.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans_macs/plan_tau1.5.json",
+     "plan_sha256": "2085b1b1e19c"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 18.358,
+      "param_red_pct_uncompensated": 18.381,
+      "drop_pp_solve": 1.7046,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated_macs/budget_3.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans_macs/plan_tau3.json",
+     "plan_sha256": "456ceea60c5b"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 20.384,
+      "param_red_pct_uncompensated": 20.409,
+      "drop_pp_solve": 4.1754,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated_macs/budget_5.0/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans_macs/plan_tau10.json",
+     "plan_sha256": "17b425f7c968"
+    }
+   },
+   {
+    "cell": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5",
+    "stamp": {
+     "metric": "obc_greedy",
+     "scores_sha256": "0af1e3b66993",
+     "plan_metric": "obc_greedy",
+     "l2": 0.001,
+     "varcorr_sigma": "captured",
+     "calib_batches": null,
+     "calib_batch": null,
+     "selection_ablation": false
+    },
+    "rows": 5,
+    "measure": "AP",
+    "baseline": 0.60078,
+    "selector": "obc_greedy",
+    "plan_selector": "obc_greedy",
+    "points": [
+     {
+      "point": "allocated",
+      "seed": null,
+      "kind": "allocated",
+      "param_red_pct": 24.843,
+      "param_red_pct_uncompensated": 24.873,
+      "drop_pp_solve": 8.6929,
+      "variants": [
+       "none",
+       "mean_shift",
+       "mean_var",
+       "full",
+       "full_var"
+      ],
+      "complete": true
+     }
+    ],
+    "csv": "results_final/yolo_nas_pose_n/allocated_macs/budget_7.5/ladder_yolo_nas_pose_n.csv",
+    "plan": {
+     "path": "results_final/yolo_nas_pose_n/plans_macs/plan_tau15.json",
+     "plan_sha256": "31bd4ac66617"
+    }
+   }
+  ]
+ },
+ "canonical_operating_points": {
+  "rule": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "purpose": "which four of N points the chapter's variant tables print. NOT a headline and NOT the diagnostic points.",
+  "param_red_pct": [
+   11.5,
+   22.126,
+   30.327,
+   46.439
+  ]
+ },
+ "diagnostic_operating_points": {
+  "rule": "the MOST COMPRESSED allocated point whose solve accuracy drop is still under the threshold; thresholds 5 and 10 percentage points",
+  "purpose": "where the architecture profile, activation propagation and any cached bundle are measured.",
+  "relation_to_the_headline": "NOT the headline. The thesis headline is ONE cell on ONE network, named with its figures in results_final/RESULTS.md; the deepest point of a network is a STRESS TEST, not the headline. budget_5.0 is NOT the headline on every network: the directory name is a PLANNING-split penalty budget, not a promise about evaluation loss, and on this model it may select a far deeper loss. The chapter's four-setting representative table uses `under_5pp` below, which IS an evaluation-loss rule.",
+  "measure_variant": "full",
+  "points": {
+   "under_5pp": {
+    "cell": "budget_5.0",
+    "param_red_pct": 30.327,
+    "drop_pp_solve": 3.4367
+   },
+   "under_10pp": {
+    "cell": "budget_10.0",
+    "param_red_pct": 39.604,
+    "drop_pp_solve": 8.0938
+   }
+  }
+ },
+ "diagnostics": [
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/activation_propagation_budget_10.0.json",
+   "sha256": "7fd16779303c",
+   "bytes": 40033
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/activation_propagation_budget_5.0.json",
+   "sha256": "9ec645a93353",
+   "bytes": 59182
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/activation_propagation_budget_5.0_evaluation.json",
+   "sha256": "620aa0dbe03b",
+   "bytes": 59187
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/activation_propagation_single_backbone_stage4_downsample_rbr_reparam_r0.5_probe128.json",
+   "sha256": "292f2f594011",
+   "bytes": 40488
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/activation_propagation_single_backbone_stage4_downsample_rbr_reparam_r0.5_probe5000_evaluation.json",
+   "sha256": "118b10743de4",
+   "bytes": 40485
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/activation_propagation_single_backbone_stage4_downsample_rbr_reparam_r0.5_probe512.json",
+   "sha256": "0425c2d03b60",
+   "bytes": 40484
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/activation_propagation_single_backbone_stage4_downsample_rbr_reparam_r0.5_probe64.json",
+   "sha256": "1978d2f17e33",
+   "bytes": 40469
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/arch_profile_budget_10.0.json",
+   "sha256": "ce181fd4336f",
+   "bytes": 93603
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/arch_profile_budget_5.0.json",
+   "sha256": "798572298b39",
+   "bytes": 93639
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/bn_reestimation.json",
+   "sha256": "626ded0ad163",
+   "bytes": 16682
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/calibration_check_admitted_x4.json",
+   "sha256": "ddb003eccb44",
+   "bytes": 785757
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/calibration_check_budget_5.0.json",
+   "sha256": "1b09630de89d",
+   "bytes": 149666
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/calibration_check_budget_5.0_x4.json",
+   "sha256": "0f0ade45a543",
+   "bytes": 176603
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/coco_rescore_budget_5.0.json",
+   "sha256": "504c69387bff",
+   "bytes": 4954
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/conditional_covariance.json",
+   "sha256": "33c82505b98a",
+   "bytes": 358155
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/dense_matched_correction.json",
+   "sha256": "073c088c5095",
+   "bytes": 17881
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/eval_bootstrap.json",
+   "sha256": "2a9abfff2105",
+   "bytes": 13114
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/gpu_speedup.json",
+   "sha256": "d0f5d78ac6cf",
+   "bytes": 107689
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/latency.json",
+   "sha256": "5307d76b7d79",
+   "bytes": 76179
+  },
+  {
+   "path": "results_final/yolo_nas_pose_n/diagnostics/single_layer_probe_convergence.json",
+   "sha256": "933b1e1818be",
+   "bytes": 4990
+  }
+ ],
+ "variant_matrix": {
+  "required": [
+   "none",
+   "mean_shift",
+   "mean_var",
+   "full",
+   "full_var"
+  ],
+  "complete": true,
+  "incomplete_points": []
+ }
+}

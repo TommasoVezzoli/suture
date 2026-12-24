@@ -1,0 +1,334 @@
+{
+ "plan": [
+  {
+   "conv_name": "layer2.1.conv1",
+   "next_layer_names": [
+    {
+     "name": "layer2.1.conv2",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "layer2.1.bn1",
+   "ratio": 0.25,
+   "keep_count": 24,
+   "_single_layer_damage_pp": 0.31
+  },
+  {
+   "conv_name": "layer2.2.conv1",
+   "next_layer_names": [
+    {
+     "name": "layer2.2.conv2",
+     "offset": 0,
+     "length": 32,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "layer2.2.bn1",
+   "ratio": 0.25,
+   "keep_count": 24,
+   "_single_layer_damage_pp": 0.4
+  },
+  {
+   "conv_name": "layer3.1.conv1",
+   "next_layer_names": [
+    {
+     "name": "layer3.1.conv2",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "layer3.1.bn1",
+   "ratio": 0.25,
+   "keep_count": 48,
+   "_single_layer_damage_pp": 1.56
+  },
+  {
+   "conv_name": "layer3.2.conv1",
+   "next_layer_names": [
+    {
+     "name": "layer3.2.conv2",
+     "offset": 0,
+     "length": 64,
+     "kind": "conv"
+    }
+   ],
+   "post_bn_name": "layer3.2.bn1",
+   "ratio": 0.125,
+   "keep_count": 56,
+   "_single_layer_damage_pp": 0.71
+  }
+ ],
+ "metric": "obc_greedy",
+ "scores_sha256": "5e3ad927a680",
+ "metric_source": "sensitivity-table",
+ "proto": "B",
+ "operating_point": {
+  "rule": "accuracy-target",
+  "rule_note": "largest compression AMONG THE CANDIDATE BUDGETS on the grid; the grid is not a continuous search",
+  "target_damage_pp": 10.0,
+  "selection_metric": "obc_greedy",
+  "scores_sha256": "5e3ad927a680",
+  "measured_on": "planning",
+  "measure_arm": "none",
+  "measure_seeds": [
+   0
+  ],
+  "l2": 0.001,
+  "ridge_form": "relative",
+  "penalty_budget_pp": 3.0,
+  "realised_damage_pp": 5.81,
+  "param_red_pct": 13.559,
+  "grid": [
+   {
+    "penalty_budget_pp": 0.05,
+    "n_layers": 1,
+    "predicted_damage_pp": 0.03,
+    "realised_damage_pp": 0.03,
+    "realised_damage_pp_per_seed": [
+     0.03
+    ],
+    "param_red_pct": 0.213,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.1,
+    "n_layers": 2,
+    "predicted_damage_pp": 0.1,
+    "realised_damage_pp": 0.23,
+    "realised_damage_pp_per_seed": [
+     0.23
+    ],
+    "param_red_pct": 1.061,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.15,
+    "n_layers": 2,
+    "predicted_damage_pp": 0.1,
+    "realised_damage_pp": 0.23,
+    "realised_damage_pp_per_seed": [
+     0.23
+    ],
+    "param_red_pct": 1.061,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.2,
+    "n_layers": 3,
+    "predicted_damage_pp": 0.19,
+    "realised_damage_pp": 0.31,
+    "realised_damage_pp_per_seed": [
+     0.31
+    ],
+    "param_red_pct": 1.274,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.3,
+    "n_layers": 3,
+    "predicted_damage_pp": 0.29,
+    "realised_damage_pp": 0.39,
+    "realised_damage_pp_per_seed": [
+     0.39
+    ],
+    "param_red_pct": 1.91,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.5,
+    "n_layers": 3,
+    "predicted_damage_pp": 0.45,
+    "realised_damage_pp": 0.87,
+    "realised_damage_pp_per_seed": [
+     0.87
+    ],
+    "param_red_pct": 4.45,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 0.75,
+    "n_layers": 5,
+    "predicted_damage_pp": 0.73,
+    "realised_damage_pp": 1.27,
+    "realised_damage_pp_per_seed": [
+     1.27
+    ],
+    "param_red_pct": 5.511,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.0,
+    "n_layers": 5,
+    "predicted_damage_pp": 0.94,
+    "realised_damage_pp": 1.59,
+    "realised_damage_pp_per_seed": [
+     1.59
+    ],
+    "param_red_pct": 6.36,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 1.5,
+    "n_layers": 6,
+    "predicted_damage_pp": 1.44,
+    "realised_damage_pp": 4.46,
+    "realised_damage_pp_per_seed": [
+     4.46
+    ],
+    "param_red_pct": 8.899,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 2.0,
+    "n_layers": 6,
+    "predicted_damage_pp": 1.89,
+    "realised_damage_pp": 5.47,
+    "realised_damage_pp_per_seed": [
+     5.47
+    ],
+    "param_red_pct": 10.596,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 3.0,
+    "n_layers": 4,
+    "predicted_damage_pp": 2.98,
+    "realised_damage_pp": 5.81,
+    "realised_damage_pp_per_seed": [
+     5.81
+    ],
+    "param_red_pct": 13.559,
+    "meets_target": true,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 5.0,
+    "n_layers": 7,
+    "predicted_damage_pp": 5.0,
+    "realised_damage_pp": 11.27,
+    "realised_damage_pp_per_seed": [
+     11.27
+    ],
+    "param_red_pct": 17.586,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 7.5,
+    "n_layers": 6,
+    "predicted_damage_pp": 7.42,
+    "realised_damage_pp": 16.74,
+    "realised_damage_pp_per_seed": [
+     16.74
+    ],
+    "param_red_pct": 21.399,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 10.0,
+    "n_layers": 8,
+    "predicted_damage_pp": 9.84,
+    "realised_damage_pp": 23.62,
+    "realised_damage_pp_per_seed": [
+     23.62
+    ],
+    "param_red_pct": 25.213,
+    "meets_target": false,
+    "n_seeds": 1
+   },
+   {
+    "penalty_budget_pp": 15.0,
+    "n_layers": 7,
+    "predicted_damage_pp": 14.99,
+    "realised_damage_pp": 36.25,
+    "realised_damage_pp_per_seed": [
+     36.25
+    ],
+    "param_red_pct": 30.083,
+    "meets_target": false,
+    "n_seeds": 1
+   }
+  ],
+  "note": "realised damage is measured on the PLANNING slice; the evaluation-split damage at this point is a separate measurement and is not expected to be equal"
+ },
+ "provenance": {
+  "model": "resnet20",
+  "built_by": "scripts/build_plan.py",
+  "allocator": "suture.algo.allocation.spdy_allocate",
+  "sensitivity_source": "results_final/resnet20/sensitivity/none/sensitivity_resnet20.csv",
+  "sensitivity_arm": "none",
+  "selection_metric": "obc_greedy",
+  "candidate_restriction": null,
+  "damage_units": "pp",
+  "scores_sha256": "5e3ad927a680",
+  "sensitivity_cell": {
+   "model": "resnet20",
+   "arm": "none",
+   "ratios": null,
+   "seeds": [
+    0
+   ],
+   "max_samples": null,
+   "l2": 0.001,
+   "ridge_form": "relative",
+   "calib_seed": 0,
+   "calib_batches": null,
+   "calib_batch": null,
+   "metric": "obc_greedy",
+   "scores_sha256": "5e3ad927a680",
+   "keep_points": 7,
+   "split": "planning",
+   "split_provenance": {
+    "role": "planning",
+    "split_name": "cifar10-train",
+    "n_images": 10000,
+    "sha256": "47cde0da38ea",
+    "split_seed": 20260905
+   }
+  },
+  "wiring_source": "pipeline/rung2_resnet20/prunable_resnet20.json",
+  "seed": null,
+  "penalty_budget_pp": 3.0,
+  "penalty_step_pp": 0.01,
+  "n_candidate_layers": 9,
+  "labels": "the sensitivity table reads labels; the repair does not",
+  "plan_provenance_split": "cifar10-train",
+  "plan_provenance_role": "planning",
+  "plan_provenance_sha256": "47cde0da38ea",
+  "plan_provenance_n_images": 10000,
+  "plan_provenance_split_seed": 20260905
+ },
+ "predicted_damage_pp": 2.98,
+ "predicted_params_removed": 36944,
+ "cost": {
+  "params0": 272474,
+  "params_final": 235722,
+  "params_removed": 36752,
+  "param_red_pct": 13.488259430257566,
+  "macs0": 40812544,
+  "macs_final": 36683776,
+  "macs_removed": 4128768,
+  "mac_red_pct": 10.11641910879165,
+  "macs_linear0": 640,
+  "macs_linear_final": 640,
+  "macs_linear_removed": 0,
+  "macs_total0": 40813184,
+  "macs_total_final": 36684416,
+  "macs_total_removed": 4128768,
+  "mac_total_red_pct": 10.116260471126193
+ }
+}

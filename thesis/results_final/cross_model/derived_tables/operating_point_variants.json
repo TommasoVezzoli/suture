@@ -1,0 +1,502 @@
+{
+ "simplecnn": {
+  "model": "simplecnn",
+  "display_name": "SimpleCNN",
+  "measure": "top-1 accuracy",
+  "dense": [
+   0.8588
+  ],
+  "primary_variant": "full",
+  "primary_note": "declared in advance; the recovered share is the plain solve's at every point, whether or not the variance-corrected variant scored higher there",
+  "point_selection": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "rows": [
+   {
+    "param_red_pct": 0.201,
+    "mac_red_pct": 0.018,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.8557,
+     "mean_shift": 0.8578,
+     "mean_var": 0.8576,
+     "full": 0.857,
+     "full_var": 0.857
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 67.74193548387085,
+     "mean_var": 61.290322580645736,
+     "full": 41.93548387096682,
+     "full_var": 41.93548387096682
+    },
+    "drop_pp": {
+     "none": 0.30999999999999917,
+     "mean_shift": 0.10000000000000009,
+     "mean_var": 0.11999999999999789,
+     "full": 0.18000000000000238,
+     "full_var": 0.18000000000000238
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 23.58,
+    "mac_red_pct": 21.875,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.793,
+     "mean_shift": 0.8143,
+     "mean_var": 0.8227,
+     "full": 0.8416,
+     "full_var": 0.8412
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 32.370820668693,
+     "mean_var": 45.136778115501464,
+     "full": 73.86018237082067,
+     "full_var": 73.25227963525826
+    },
+    "drop_pp": {
+     "none": 6.5799999999999965,
+     "mean_shift": 4.449999999999998,
+     "mean_var": 3.610000000000002,
+     "full": 1.7199999999999993,
+     "full_var": 1.760000000000006
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 45.062,
+    "mac_red_pct": 40.565,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.6221,
+     "mean_shift": 0.7276,
+     "mean_var": 0.7624,
+     "full": 0.823,
+     "full_var": 0.8231
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 44.5711871567385,
+     "mean_var": 59.27334178284747,
+     "full": 84.87536966624417,
+     "full_var": 84.9176172370089
+    },
+    "drop_pp": {
+     "none": 23.67,
+     "mean_shift": 13.119999999999997,
+     "mean_var": 9.640000000000004,
+     "full": 3.5800000000000054,
+     "full_var": 3.5699999999999954
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 75.853,
+    "mac_red_pct": 60.092,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.5181,
+     "mean_shift": 0.4832,
+     "mean_var": 0.6201,
+     "full": 0.7564,
+     "full_var": 0.7578
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": -10.243616084531842,
+     "mean_var": 29.938362195479886,
+     "full": 69.94423246257703,
+     "full_var": 70.35515115937775
+    },
+    "drop_pp": {
+     "none": 34.07,
+     "mean_shift": 37.56,
+     "mean_var": 23.87,
+     "full": 10.240000000000006,
+     "full_var": 10.099999999999998
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   }
+  ]
+ },
+ "resnet20": {
+  "model": "resnet20",
+  "display_name": "ResNet-20",
+  "measure": "top-1 accuracy",
+  "dense": [
+   0.9184
+  ],
+  "primary_variant": "full",
+  "primary_note": "declared in advance; the recovered share is the plain solve's at every point, whether or not the variance-corrected variant scored higher there",
+  "point_selection": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "rows": [
+   {
+    "param_red_pct": 7.569,
+    "mac_red_pct": 10.839,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.8251,
+     "mean_shift": 0.8745,
+     "mean_var": 0.8969,
+     "full": 0.9072,
+     "full_var": 0.9088
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 52.94748124330127,
+     "mean_var": 76.95605573419084,
+     "full": 87.99571275455521,
+     "full_var": 89.71061093247596
+    },
+    "drop_pp": {
+     "none": 9.330000000000005,
+     "mean_shift": 4.3899999999999935,
+     "mean_var": 2.1499999999999964,
+     "full": 1.1199999999999988,
+     "full_var": 0.9599999999999942
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 28.064,
+    "mac_red_pct": 28.542,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.3673,
+     "mean_shift": 0.5545,
+     "mean_var": 0.8013,
+     "full": 0.8789,
+     "full_var": 0.8771
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 33.96842678279804,
+     "mean_var": 78.75158773362367,
+     "full": 92.83251678461261,
+     "full_var": 92.50589729631648
+    },
+    "drop_pp": {
+     "none": 55.10999999999999,
+     "mean_shift": 36.39,
+     "mean_var": 11.709999999999997,
+     "full": 3.949999999999998,
+     "full_var": 4.130000000000001
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 32.303,
+    "mac_red_pct": 32.517,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.2682,
+     "mean_shift": 0.4369,
+     "mean_var": 0.7651,
+     "full": 0.8639,
+     "full_var": 0.8647
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 25.945862811442634,
+     "mean_var": 76.42263918794217,
+     "full": 91.61796370347585,
+     "full_var": 91.74100276837896
+    },
+    "drop_pp": {
+     "none": 65.02,
+     "mean_shift": 48.15,
+     "mean_var": 15.329999999999998,
+     "full": 5.449999999999999,
+     "full_var": 5.369999999999997
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 46.291,
+    "mac_red_pct": 47.691,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.1312,
+     "mean_shift": 0.1827,
+     "mean_var": 0.5838,
+     "full": 0.7777,
+     "full_var": 0.7934
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 6.5421747967479655,
+     "mean_var": 57.49491869918699,
+     "full": 82.12652439024389,
+     "full_var": 84.1209349593496
+    },
+    "drop_pp": {
+     "none": 78.72,
+     "mean_shift": 73.57000000000001,
+     "mean_var": 33.46,
+     "full": 14.070000000000004,
+     "full_var": 12.5
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   }
+  ]
+ },
+ "yolo_nas_pose_n": {
+  "model": "yolo_nas_pose_n",
+  "display_name": "YOLO-NAS-Pose-N",
+  "measure": "OKS average precision",
+  "dense": [
+   0.60078
+  ],
+  "primary_variant": "full",
+  "primary_note": "declared in advance; the recovered share is the plain solve's at every point, whether or not the variance-corrected variant scored higher there",
+  "point_selection": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "rows": [
+   {
+    "param_red_pct": 11.5,
+    "mac_red_pct": 6.221,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.342884,
+     "mean_shift": 0.549923,
+     "mean_var": 0.565309,
+     "full": 0.600897,
+     "full_var": 0.600275
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 80.28003536309213,
+     "mean_var": 86.24600614201071,
+     "full": 100.04536712473245,
+     "full_var": 99.80418463256507
+    },
+    "drop_pp": {
+     "none": 25.789599999999997,
+     "mean_shift": 5.085699999999993,
+     "mean_var": 3.547100000000003,
+     "full": -0.011700000000003374,
+     "full_var": 0.05049999999999777
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 22.126,
+    "mac_red_pct": 9.718,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.258915,
+     "mean_shift": 0.380581,
+     "mean_var": 0.475377,
+     "full": 0.588493,
+     "full_var": 0.588986
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 35.58890205197958,
+     "mean_var": 63.317976394190694,
+     "full": 96.40589121436827,
+     "full_var": 96.55010018574585
+    },
+    "drop_pp": {
+     "none": 34.186499999999995,
+     "mean_shift": 22.019899999999996,
+     "mean_var": 12.540299999999998,
+     "full": 1.2286999999999937,
+     "full_var": 1.1793999999999971
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 30.327,
+    "mac_red_pct": 13.338,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.238848,
+     "mean_shift": 0.250023,
+     "mean_var": 0.404579,
+     "full": 0.566413,
+     "full_var": 0.569127
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 3.087596565100624,
+     "mean_var": 45.790645756661476,
+     "full": 90.50456991921136,
+     "full_var": 91.25443453466399
+    },
+    "drop_pp": {
+     "none": 36.1932,
+     "mean_shift": 35.0757,
+     "mean_var": 19.620099999999997,
+     "full": 3.4366999999999925,
+     "full_var": 3.165299999999993
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 46.439,
+    "mac_red_pct": 26.523,
+    "n_instances": 1,
+    "metric": {
+     "none": 2e-06,
+     "mean_shift": 2e-06,
+     "mean_var": 0.033195,
+     "full": 0.453107,
+     "full_var": 0.460425
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 0.0,
+     "mean_var": 5.525002579987949,
+     "full": 75.41970578150331,
+     "full_var": 76.63779299508303
+    },
+    "drop_pp": {
+     "none": 60.0778,
+     "mean_shift": 60.0778,
+     "mean_var": 56.7585,
+     "full": 14.7673,
+     "full_var": 14.0355
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   }
+  ]
+ },
+ "rfdetr_large": {
+  "model": "rfdetr_large",
+  "display_name": "RF-DETR-Large",
+  "measure": "box average precision",
+  "dense": [
+   0.56517
+  ],
+  "primary_variant": "full",
+  "primary_note": "declared in advance; the recovered share is the plain solve's at every point, whether or not the variance-corrected variant scored higher there",
+  "point_selection": "four measured points chosen BY POSITION in the sorted list of measured compressions, never by interpolating a quantile: the mildest, the middle point (upper of the two when the count is even), the point at index floor(0.75 * (n - 1)), and the deepest. That index is an upper-range preselected point and carries no quantile name -- it coincides with the conventional 75th percentile at some counts and sits one below it at others. Selected on the compression axis alone, so no accuracy is seen first",
+  "rows": [
+   {
+    "param_red_pct": 6.432,
+    "mac_red_pct": 7.27,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.490396,
+     "mean_shift": 0.495754,
+     "mean_var": 0.505817,
+     "full": 0.547924,
+     "full_var": 0.547998
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 7.1655923181854355,
+     "mean_var": 20.62347874929785,
+     "full": 76.93583331104395,
+     "full_var": 77.0347981918849
+    },
+    "drop_pp": {
+     "none": 7.477399999999995,
+     "mean_shift": 6.9415999999999976,
+     "mean_var": 5.935299999999999,
+     "full": 1.7245999999999984,
+     "full_var": 1.7171999999999965
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 15.961,
+    "mac_red_pct": 11.566,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.38198,
+     "mean_shift": 0.390497,
+     "mean_var": 0.426484,
+     "full": 0.526549,
+     "full_var": 0.526721
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 4.6492712484305905,
+     "mean_var": 24.29390250559528,
+     "full": 78.91751733173213,
+     "full_var": 79.01140891970087
+    },
+    "drop_pp": {
+     "none": 18.318999999999996,
+     "mean_shift": 17.467299999999998,
+     "mean_var": 13.868599999999997,
+     "full": 3.8620999999999905,
+     "full_var": 3.8448999999999955
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 20.262,
+    "mac_red_pct": 15.764,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.233002,
+     "mean_shift": 0.295176,
+     "mean_var": 0.337308,
+     "full": 0.501698,
+     "full_var": 0.501719
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 18.71763685845717,
+     "mean_var": 31.401579923412257,
+     "full": 80.89159702319309,
+     "full_var": 80.89791912526194
+    },
+    "drop_pp": {
+     "none": 33.2168,
+     "mean_shift": 26.999399999999994,
+     "mean_var": 22.786199999999994,
+     "full": 6.347199999999997,
+     "full_var": 6.345099999999992
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   },
+   {
+    "param_red_pct": 28.177,
+    "mac_red_pct": 23.801,
+    "n_instances": 1,
+    "metric": {
+     "none": 0.005446,
+     "mean_shift": 0.089041,
+     "mean_var": 0.121367,
+     "full": 0.417424,
+     "full_var": 0.419792
+    },
+    "task_recovery_pct": {
+     "none": 0.0,
+     "mean_shift": 14.935039412281766,
+     "mean_var": 20.710385833017703,
+     "full": 73.60377614681522,
+     "full_var": 74.02684180060172
+    },
+    "drop_pp": {
+     "none": 55.9724,
+     "mean_shift": 47.612899999999996,
+     "mean_var": 44.38029999999999,
+     "full": 14.774599999999992,
+     "full_var": 14.537799999999995
+    },
+    "drop_spread_pp": null,
+    "missing": []
+   }
+  ]
+ }
+}

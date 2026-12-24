@@ -1,0 +1,7 @@
+  pool 118287 images; 1000 random draws of 512
+                                has_object             objects          categories          has_person       crowd_regions   object_area_share          megapixels
+  draw 0 (protocol)          0.990 (  31%)       6.947 (  24%)       2.863 (  33%)       0.512 (   9%)       0.080 (  36%)       0.292 (  19%)       0.276 (  53%)
+  draw 1                     0.986 (   9%)       7.781 (  97%)       3.018 (  93%)       0.570 (  89%)       0.104 (  90%)       0.304 (  59%)       0.283 ( 100%)
+  draw 2                     0.988 (  18%)       7.033 (  34%)       2.736 (   2%)       0.545 (  54%)       0.113 (  98%)       0.302 (  53%)       0.276 (  49%)
+  random median                      0.992               7.162               2.895               0.541               0.084               0.301               0.276
+  category mix, distance to the pool's: draw 0 (protocol) 0.099 (65%), draw 1 0.095 (50%), draw 2 0.136 (100%); random median 0.095

@@ -1,0 +1,25 @@
+% Generated from the experiment results; do not edit by hand.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Network} & \textbf{\shortstack[r]{Plans the sum\\under-predicts}} & \textbf{\shortstack[r]{Largest\\miss (pp)}} & \textbf{\shortstack[r]{Realised over\\predicted, median}} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Parameter objective}} \\
+SimpleCNN & $2$ of $9$ & $-0.75$ & $0.97$ \\
+ResNet-20 & $10$ of $10$ & $+13.63$ & $4.48$ \\
+YOLO-NAS-Pose-N & $8$ of $11$ & $+4.29$ & $1.29$ \\
+RF-DETR-Large & $8$ of $8$ & $+9.26$ & $2.90$ \\
+\addlinespace
+\multicolumn{4}{@{}l}{\emph{Multiply-accumulate objective}} \\
+SimpleCNN & $2$ of $9$ & $-0.49$ & $0.97$ \\
+ResNet-20 & $10$ of $10$ & $+15.07$ & $6.26$ \\
+YOLO-NAS-Pose-N & $3$ of $7$ & $+6.99$ & $0.79$ \\
+RF-DETR-Large & $7$ of $7$ & $+7.72$ & $3.08$ \\
+\bottomrule
+\end{tabular}
+\caption{Predicted against realised drop at every plan of each objective, planning split, after the closed-form solve. The predicted drop is the sum of the single-layer drops of a plan's cuts, the realised drop that of the cuts made together; the miss is realised minus predicted, in points of the network's own measure, so a positive miss means the sum under-predicted. The largest miss is the one of largest size, with its sign. The last column is the median over the plans predicted to drop at least $0.5\pp$, since below that the ratio divides by almost nothing.}
+\label{tab:res-allocation}
+\end{table}

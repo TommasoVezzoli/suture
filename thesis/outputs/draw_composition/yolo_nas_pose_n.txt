@@ -1,0 +1,6 @@
+  pool 118287 images; 1000 random draws of 256
+                                has_person             persons   visible_keypoints       crowd_regions   person_area_share          megapixels
+  draw 0 (protocol)          0.309 (   0%)       0.766 (   0%)       8.555 (   0%)       0.035 (  20%)       0.044 (   0%)       0.274 (  31%)
+  draw 1                     0.379 (   0%)       1.000 (   2%)      11.504 (   5%)       0.051 (  65%)       0.055 (   0%)       0.277 (  63%)
+  draw 2                     0.621 ( 100%)       1.523 (  96%)      17.531 (  98%)       0.031 (  11%)       0.139 ( 100%)       0.275 (  36%)
+  random median                      0.480               1.266              13.934               0.043               0.087               0.276

@@ -1,0 +1,108 @@
+\section{Introduction}
+\label{ch:intro}
+
+\subsection{Motivation}
+\label{sec:intro-why}
+
+An object detector is a  neural network that finds the objects in an image and reports, for each, where it is and what it is: a box around it and a class such as person or car. 
+Detectors are deployed where computing power is scarce, on cameras, in vehicles and on handheld devices, while the detectors that perform best are large. 
+Pruning addresses that gap by removing parameters from a network that has already been trained~\cite{cheng2024prunesurvey}.
+
+
+This thesis works with structured pruning. Every layer of a network produces several output channels, each computed by its own group of learned weights, called a filter here whatever the type of layer (Section~\ref{sec:bg-convnets}). 
+Structured pruning removes whole filters together with the channels they produce, and the removal is physical: the weight tensors are cut to their new, smaller size, instead of keeping their size with the removed entries set to zero. 
+What remains is an ordinary network with smaller layers, so the saving is realised on the same software and hardware that ran the original. 
+It is also the destructive form of pruning, in two ways. A removed filter computed something, and nothing in the remaining network computes it any more. 
+Every surviving weight was also fitted while the removed channels were still present, so a layer that now receives fewer inputs applies weights tuned for inputs it no longer sees. 
+The survivors are not merely fewer, they are mis-calibrated.
+
+
+How well a network does its task is measured by a score on labelled images it was not trained on, and that score is what pruning puts at risk. 
+Take the pose detector studied here: it finds every person in an image and locates seventeen body joints on each, such as the shoulders, elbows, and knees. Its score is object keypoint similarity (OKS) average precision, the standard measure of the COCO benchmark for this task. 
+It runs from 0 to 1 and rises as more persons are found, fewer false predictions are reported and the predicted joints lie closer to the annotated ones (Section~\ref{sec:bg-detection}).
+One of the compression plans measured here removes $30\,\%$ of the detector's parameters and $13\,\%$ of its multiply-accumulate operations, the arithmetic it performs on each image. 
+With nothing done to repair the surviving weights, the score falls from $0.60$ to $0.24$. 
+That plan is the most compressed one that the repair described below brings back to within $0.05$ of the original score, chosen once the scores were known.
+
+The score lost to structured pruning is normally recovered by fine-tuning: training the pruned network further on labelled images. 
+That costs computation and time, and it needs a training recipe adapted to the pruned network rather than the one the original was trained with, including its own choices of learning rate, schedule length, and augmentation. 
+The cost is paid again for every compression level and every network. This thesis asks instead how much of the lost score can be recovered without any training.
+
+\subsection{Closed-form compensation and the gap addressed here}
+\label{sec:intro-gap}
+
+
+Prior work offers a repair that needs no training~\cite{he2017channelpruning,meng2024osscar,tang2026grail}. 
+Instead of training the pruned network against labels, it recomputes the surviving weights of each layer that reads a pruned layer, so that the layer reproduces, as closely as it can, the output its unpruned version gave on the same input. 
+Written as a least-squares problem, this has an exact solution in one step, a closed form. It reads no annotations, and needs only a small set of unlabelled calibration images to estimate the statistics the solution depends on. 
+This thesis does not propose the repair; it applies it to whole detectors and measures what it recovers. 
+Applied layer by layer to the compression plan above, it returns the score from $0.24$ to $0.57$, against $0.60$ for the unpruned detector.
+
+
+This repair is established for image classifiers, transformers, and large language models (Chapter~\ref{ch:related}). On object detectors it has been studied much less, and each of the closest works stops short of the case studied here. 
+Some compress a detector on the COCO benchmark without removing anything physically: they set individual weights to zero and keep every layer's size~\cite{frantar2022obc,frantar2022spdy}. 
+Some remove whole filters from a trained detector and repair it in closed form without fine-tuning, but compute the repair from the weights alone, with no calibration images, and cut only inside the backbone, the first part of the detector, which extracts features from the image~\cite{lee2025lbyl,li2026autodfp}. 
+One re-solves layers by least squares on calibration images, as here, but only inside the backbone, and scores the result on a single object class~\cite{wei2026nuwa}.
+
+This thesis studies the case these works leave open. Whole filters are physically removed from a trained detector, not only in the backbone but also in the heads, the final layers that turn features into boxes or joints, and in the decoder of the transformer detector, the stage that produces its candidate objects. 
+Every layer that reads a pruned layer is repaired by the closed-form least-squares re-solve on calibration images, with no fine-tuning. The result is scored with the full COCO measure, averaged over every object class and over the standard range of matching thresholds. 
+No work reviewed in Chapter~\ref{ch:related} covers this setting. Physical removal is what makes it intricate. Detectors branch: their layers split into parallel paths that later merge, so a removed channel can reach several layers by different routes. 
+Each route changes which part of which layer the channel owns, and a mistake leaves the network computing on the wrong channels.
+
+
+\subsection{Research question and scope}
+\label{sec:intro-rq}
+
+The question this thesis answers is:
+
+\begin{quote}
+Where can closed-form post-pruning compensation be applied to physically narrowed object detectors, how much of the task score does it recover in the settings measured, and where does that recovery fall short?
+\end{quote}
+
+It is answered by running one formulation of the repair through four pretrained networks: 
+a small convolutional classifier and a residual classifier on CIFAR-10, a convolutional pose detector and a transformer detector on COCO. 
+Each network adds structure that the previous ones lack and the method has to handle. The networks differ in too many ways at once for their results to be compared with each other. Each is measured under the same protocol.
+No step of the pipeline computes a gradient or trains the network. The repair and the choice of filters within a layer read no annotations, only the calibration images (Section~\ref{sec:exp-calibration}). 
+The pruning plan is chosen by the task score on a labelled subset of the training images, kept separate from the calibration and evaluation images.
+
+Besides the repair, the pipeline needs two choices: which filters to remove within a layer, and how much to remove from each layer. Both are made by established methods, not studied here. 
+One rule chooses the filters throughout, and an allocator decides how many filters each layer keeps; its plans are held fixed whenever repair variants are compared. Neither is offered as a contribution. 
+Fine-tuning is not measured, and no speed on a deployed device is claimed: compression is reported as the parameters and the arithmetic removed, and running time is measured only as a check. 
+Shrinking the input image also saves arithmetic without training, and beats most of the pruning plans at it, saving more at a higher score, but removes no parameter; on the pose detector a mild pruning plan adds to it without lowering the score (Section~\ref{sec:res-savings}).
+
+\subsection{Contributions}
+\label{sec:intro-contributions}
+
+Closed-form repair, structured selection and budget allocation were developed separately, for classifiers and language models, and some of them have been joined there~\cite{kurtic2023ziplm,meng2024osscar}. 
+This thesis puts them together for whole trained detectors, with cuts beyond the backbone and no fine-tuning, and measures what the result recovers and where it stops.
+
+
+\paragraph{An end-to-end pipeline for detectors.} The repair, an established rule for choosing filters and an established way of sharing a cut across layers are joined into one automatic procedure that runs on all four networks; Chapter~\ref{ch:method} credits each part, and Appendix~\ref{app:attribution} sets every step against its source. 
+A detector adds bookkeeping: when a layer is cut, every layer that reads it must be found and repaired, also where paths split and merge and inside the transformer's attention. Tools exist that trace these dependencies~\cite{fang2023depgraph} and that cut attention evenly across its parts~\cite{yang2023nvit}, but both are followed by retraining. 
+What this thesis adds is their combination with the training-free repair, applied layer by layer in the order the network computes: a cut is accepted only where a test shows that it leaves the remaining inputs of every layer reading it unchanged, the condition the repair relies on, and attention is rewritten so that it too can be cut and repaired without training.
+
+
+\paragraph{An analysis of the repair on whole detectors.} The repair is measured at every compression level of the four networks, with the detectors scored by the full COCO measure, against four alternatives on the same cut: no repair, two simpler corrections that only restore each channel's average (the mean-shift correction) or its average and spread, and the repair followed by a rescaling of each channel's spread. 
+It scores above the two simpler corrections at every level but one, by a margin that tends to grow as more is removed and is smaller on cuts chosen to suit one of them. 
+The mean-shift correction removes exactly the part of a layer's error due to the average, one of two parts identified in prior work~\cite{zhang2026corp}, so the repair's margin over it is what re-fitting the surviving weights adds. The analysis also shows where the procedure stops: the parts of a network it cannot reach, how far the estimate used to plan a cut misjudges the real loss, and the error a cut leaves as it travels through the network.
+
+
+\paragraph{Conditional predictability.} How well the surviving channels of a layer can predict the removed ones is measured by a statistic computed from unlabelled images and the layer's weights, the coefficient of determination of prior work~\cite{zhang2026corp}. Within each of three networks, ResNet-20 and the two detectors, the layers where this statistic is high tend to be those where the repair recovers the largest share of what the mean-shift correction leaves; this thesis measures that association with the task score. It is a tendency across the layers of one network, not a rule for deciding where to cut.
+
+\subsection{Outline}
+\label{sec:intro-outline}
+
+Chapter~\ref{ch:background} covers the material the rest of the thesis assumes:
+how the layers of the four networks compute, from the convolution and its
+normalisation to the transformer; how the three tasks are scored; how the four
+networks are built; what makes a network expensive; and what any pruning method
+has to decide. Chapter~\ref{ch:related} reviews the literature on pruning and closed-form
+repair, and identifies which parts of the method are inherited from it.
+Chapter~\ref{ch:method} derives the method, beginning from one pruned layer and a layer that reads it, and adding, in turn, each structural feature the four networks introduce. Chapter~\ref{ch:setup} states the experimental setup common
+to every experiment. Chapter~\ref{ch:results} reports the measurements, opening
+each section with the protocol specific to it. Chapter~\ref{ch:limitations}
+states the limitations and the directions that follow from them, and
+Chapter~\ref{ch:conclusions} concludes. Appendix~\ref{app:proofs} gives the
+proofs and derivations of Chapter~\ref{ch:method}, and the source each component
+of the method is credited to. Appendix~\ref{ch:appendix} carries the
+reproducibility material, and Appendix~\ref{app:results} the complete tables behind the figures.

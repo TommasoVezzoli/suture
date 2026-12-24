@@ -1,0 +1,75 @@
+% Generated from the experiment results; do not edit by hand.
+
+\subsection{Plans at a smaller input}
+\label{app:smaller-inputs}
+
+Tables~\ref{tab:app-smaller-yolonasposen} and~\ref{tab:app-smaller-rfdetrlarge} list every allocated plan of both objectives on the two detectors, cut and repaired by the solve at the native input and run at the native side and at two smaller sides, beside the dense network at the same sides, on the evaluation split. Multiply-accumulates removed are counted against the dense network at the native side; the parameters removed do not depend on the side. A dagger marks a point that another point of the same detector, at any side and under either objective, dominates on the plane of multiply-accumulates removed and score.
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{640 px}} & \multicolumn{2}{c}{\textbf{576 px}} & \multicolumn{2}{c}{\textbf{512 px}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\textbf{Objective} & \textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{Score} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{Score} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{Score} \\
+\midrule
+dense network & $0.000\,\%$ & $0.000\,\%$ & $0.6008^\dagger$ & $19.000\,\%$ & $0.5926^\dagger$ & $36.000\,\%$ & $0.5803^\dagger$ \\
+\addlinespace
+parameters & $11.500\,\%$ & $6.221\,\%$ & $0.6009$ & $24.039\,\%$ & $0.5941$ & $39.982\,\%$ & $0.5805^\dagger$ \\
+ & $14.194\,\%$ & $6.818\,\%$ & $0.6004^\dagger$ & $24.523\,\%$ & $0.5936$ & $40.364\,\%$ & $0.5805$ \\
+ & $15.842\,\%$ & $7.776\,\%$ & $0.5984^\dagger$ & $25.298\,\%$ & $0.5909^\dagger$ & $40.976\,\%$ & $0.5764^\dagger$ \\
+ & $17.954\,\%$ & $8.213\,\%$ & $0.5957^\dagger$ & $25.653\,\%$ & $0.5887^\dagger$ & $41.257\,\%$ & $0.5740^\dagger$ \\
+ & $20.828\,\%$ & $9.054\,\%$ & $0.5915^\dagger$ & $26.334\,\%$ & $0.5865^\dagger$ & $41.795\,\%$ & $0.5717^\dagger$ \\
+ & $22.126\,\%$ & $9.718\,\%$ & $0.5885^\dagger$ & $26.872\,\%$ & $0.5829$ & $42.220\,\%$ & $0.5684$ \\
+ & $25.215\,\%$ & $11.229\,\%$ & $0.5825^\dagger$ & $28.096\,\%$ & $0.5770^\dagger$ & $43.187\,\%$ & $0.5606^\dagger$ \\
+ & $30.327\,\%$ & $13.338\,\%$ & $0.5664^\dagger$ & $29.804\,\%$ & $0.5612^\dagger$ & $44.536\,\%$ & $0.5451^\dagger$ \\
+ & $36.346\,\%$ & $19.109\,\%$ & $0.5419^\dagger$ & $34.479\,\%$ & $0.5353^\dagger$ & $48.230\,\%$ & $0.5182^\dagger$ \\
+ & $39.604\,\%$ & $21.079\,\%$ & $0.5198^\dagger$ & $36.074\,\%$ & $0.5130^\dagger$ & $49.490\,\%$ & $0.4949^\dagger$ \\
+ & $46.439\,\%$ & $26.523\,\%$ & $0.4531^\dagger$ & $40.484\,\%$ & $0.4431^\dagger$ & $52.975\,\%$ & $0.4236^\dagger$ \\
+\addlinespace
+multiply-accumulates & $11.859\,\%$ & $9.496\,\%$ & $0.6008$ & $26.692\,\%$ & $0.5934$ & $42.077\,\%$ & $0.5785$ \\
+ & $13.755\,\%$ & $11.590\,\%$ & $0.5929^\dagger$ & $28.388\,\%$ & $0.5826$ & $43.418\,\%$ & $0.5654$ \\
+ & $16.930\,\%$ & $13.429\,\%$ & $0.5908^\dagger$ & $29.878\,\%$ & $0.5807$ & $44.595\,\%$ & $0.5642$ \\
+ & $18.358\,\%$ & $15.925\,\%$ & $0.5837^\dagger$ & $31.899\,\%$ & $0.5734^\dagger$ & $46.192\,\%$ & $0.5553$ \\
+ & $20.384\,\%$ & $21.171\,\%$ & $0.5590^\dagger$ & $36.148\,\%$ & $0.5464^\dagger$ & $49.549\,\%$ & $0.5274$ \\
+ & $24.843\,\%$ & $26.623\,\%$ & $0.5139^\dagger$ & $40.564\,\%$ & $0.4989^\dagger$ & $53.039\,\%$ & $0.4759$ \\
+ & $27.064\,\%$ & $31.219\,\%$ & $0.4660^\dagger$ & $44.288\,\%$ & $0.4500^\dagger$ & $55.980\,\%$ & $0.4234$ \\
+\bottomrule
+\end{tabular}
+\caption{YOLO-NAS-Pose-N: every allocated plan and the dense network at the native side and at two smaller sides, OKS average precision after the solve.}
+\label{tab:app-smaller-yolonasposen}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{704 px}} & \multicolumn{2}{c}{\textbf{576 px}} & \multicolumn{2}{c}{\textbf{512 px}} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+\textbf{Objective} & \textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{Score} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{Score} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{Score} \\
+\midrule
+dense network & $0.000\,\%$ & $0.000\,\%$ & $0.5652$ & $37.225\,\%$ & $0.5470$ & $51.452\,\%$ & $0.5314$ \\
+\addlinespace
+parameters & $6.432\,\%$ & $7.270\,\%$ & $0.5479$ & $41.907\,\%$ & $0.5252^\dagger$ & $55.110\,\%$ & $0.5049$ \\
+ & $10.036\,\%$ & $7.875\,\%$ & $0.5444^\dagger$ & $42.511\,\%$ & $0.5138^\dagger$ & $55.715\,\%$ & $0.4876^\dagger$ \\
+ & $12.624\,\%$ & $8.272\,\%$ & $0.5424^\dagger$ & $42.909\,\%$ & $0.5148^\dagger$ & $56.112\,\%$ & $0.4934$ \\
+ & $13.809\,\%$ & $9.655\,\%$ & $0.5355^\dagger$ & $43.840\,\%$ & $0.5039^\dagger$ & $56.852\,\%$ & $0.4777$ \\
+ & $15.961\,\%$ & $11.566\,\%$ & $0.5265^\dagger$ & $45.141\,\%$ & $0.4929^\dagger$ & $57.894\,\%$ & $0.4663$ \\
+ & $20.262\,\%$ & $15.764\,\%$ & $0.5017^\dagger$ & $47.806\,\%$ & $0.4627^\dagger$ & $59.978\,\%$ & $0.4294$ \\
+ & $24.336\,\%$ & $19.137\,\%$ & $0.4610^\dagger$ & $50.081\,\%$ & $0.4212^\dagger$ & $61.805\,\%$ & $0.3845^\dagger$ \\
+ & $28.177\,\%$ & $23.801\,\%$ & $0.4174^\dagger$ & $52.996\,\%$ & $0.3738^\dagger$ & $64.053\,\%$ & $0.3356$ \\
+\addlinespace
+multiply-accumulates & $5.852\,\%$ & $6.791\,\%$ & $0.5488$ & $41.578\,\%$ & $0.5253^\dagger$ & $54.845\,\%$ & $0.5067$ \\
+ & $6.964\,\%$ & $9.035\,\%$ & $0.5453^\dagger$ & $42.843\,\%$ & $0.5208^\dagger$ & $55.765\,\%$ & $0.4981$ \\
+ & $7.291\,\%$ & $10.240\,\%$ & $0.5419^\dagger$ & $43.460\,\%$ & $0.5156^\dagger$ & $56.189\,\%$ & $0.4899$ \\
+ & $10.276\,\%$ & $12.914\,\%$ & $0.5322^\dagger$ & $45.186\,\%$ & $0.5038^\dagger$ & $57.551\,\%$ & $0.4769$ \\
+ & $12.645\,\%$ & $16.793\,\%$ & $0.5123^\dagger$ & $47.612\,\%$ & $0.4803^\dagger$ & $59.397\,\%$ & $0.4497$ \\
+ & $17.203\,\%$ & $19.240\,\%$ & $0.4919^\dagger$ & $49.381\,\%$ & $0.4590^\dagger$ & $60.882\,\%$ & $0.4258$ \\
+ & $21.313\,\%$ & $22.930\,\%$ & $0.4532^\dagger$ & $51.875\,\%$ & $0.4182^\dagger$ & $62.882\,\%$ & $0.3861$ \\
+\bottomrule
+\end{tabular}
+\caption{RF-DETR-Large: every allocated plan and the dense network at the native side and at two smaller sides, box average precision after the solve.}
+\label{tab:app-smaller-rfdetrlarge}
+\end{table}

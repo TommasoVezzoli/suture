@@ -1,0 +1,31 @@
+{
+ "model": "rfdetr_large",
+ "network": "params/budget_1.5",
+ "cell": "results_final/rfdetr_large/allocated/budget_1.5",
+ "plan_sha256": "56966d4051bc",
+ "arm": "full",
+ "input_px": 512,
+ "metric": 0.46630623593872933,
+ "committed_native": 0.526549,
+ "params": 28517090,
+ "param_red_pct": 15.961,
+ "mac_red_pct_native": 11.566,
+ "n_images": 5000,
+ "eval_split": "evaluation",
+ "timings": {
+  "build": 8.526,
+  "calibrate": 20.608,
+  "capture": 272.47,
+  "cost": 0.021,
+  "diagnostic": 2.512,
+  "evaluate": 190.691,
+  "snapshot": 1.09,
+  "solve": 0.211,
+  "surgery": 0.197,
+  "total": 496.391,
+  "unaccounted": 0.064
+ },
+ "seconds": 505.2,
+ "device": "cuda",
+ "smoke": false
+}

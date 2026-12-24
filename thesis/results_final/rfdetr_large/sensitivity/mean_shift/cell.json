@@ -1,0 +1,25 @@
+{
+ "model": "rfdetr_large",
+ "arm": "mean_shift",
+ "ratios": null,
+ "seeds": [
+  null
+ ],
+ "max_samples": null,
+ "l2": 0.001,
+ "ridge_form": "relative",
+ "calib_seed": 0,
+ "calib_batches": null,
+ "calib_batch": null,
+ "metric": "obc_greedy",
+ "scores_sha256": "18f818f24a93",
+ "keep_points": 7,
+ "split": "planning",
+ "split_provenance": {
+  "role": "planning",
+  "split_name": "coco-train2017",
+  "n_images": 1024,
+  "sha256": "70bc616daa7c",
+  "split_seed": 20260905
+ }
+}

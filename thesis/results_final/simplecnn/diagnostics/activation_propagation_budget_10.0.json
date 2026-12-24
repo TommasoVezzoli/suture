@@ -1,0 +1,108 @@
+{
+ "model": "simplecnn",
+ "display_name": "SimpleCNN",
+ "seed": null,
+ "cell": "results_final/simplecnn/allocated/budget_10.0",
+ "plan": "results_final/simplecnn/plans/plan_tau10.json",
+ "param_red_pct_cell": 62.257,
+ "ridge": {
+  "l2": 0.001,
+  "ridge_form": "relative"
+ },
+ "hook_scope": "operators",
+ "probe": {
+  "n_images": 256,
+  "n_batches": 16,
+  "source": "the tail of the adapter's fixed calibration order, past the 16384 images the repair was fitted on; disjoint by construction",
+  "calibration_images_skipped": 16384,
+  "seed": 0
+ },
+ "quantity": "||A_variant - A_dense||_F / ||A_dense||_F at every weighted layer, both networks seeing the identical batches in the identical order",
+ "note": "a layer whose output width changed has no paired counterpart and is recorded with paired=false; those are the cut producers and are marked, never dropped",
+ "series": {
+  "none": [
+   {
+    "index": 0,
+    "layer": "conv1",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 1,
+    "layer": "conv2",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 2,
+    "layer": "fc1",
+    "kind": "linear",
+    "section": "head",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 3,
+    "layer": "fc2",
+    "kind": "linear",
+    "section": "head",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 4,
+    "layer": "fc3",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.8336605584032075,
+    "paired": true
+   }
+  ],
+  "full": [
+   {
+    "index": 0,
+    "layer": "conv1",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 1,
+    "layer": "conv2",
+    "kind": "conv",
+    "section": "backbone",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 2,
+    "layer": "fc1",
+    "kind": "linear",
+    "section": "head",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 3,
+    "layer": "fc2",
+    "kind": "linear",
+    "section": "head",
+    "deviation": null,
+    "paired": false
+   },
+   {
+    "index": 4,
+    "layer": "fc3",
+    "kind": "linear",
+    "section": "head",
+    "deviation": 0.2993637483637598,
+    "paired": true
+   }
+  ]
+ }
+}

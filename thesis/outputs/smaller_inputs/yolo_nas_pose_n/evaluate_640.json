@@ -1,0 +1,29 @@
+{
+ "model": "yolo_nas_pose_n",
+ "input_px": 640,
+ "native_px": 640,
+ "spec": "yolo_nas_pose_n",
+ "device": "cuda",
+ "seconds": 118.7,
+ "metric_name": "AP",
+ "metric": 0.6007796190679073,
+ "n_images": 5000,
+ "eval_split": "evaluation",
+ "eval_split_name": "coco-val2017-keypoints",
+ "params": 6856107,
+ "timings": {
+  "build": 9.285,
+  "cost": 0.363,
+  "evaluate": 105.82,
+  "total": 115.471,
+  "unaccounted": 0.003
+ },
+ "extra": {
+  "ap": 0.6007796190679073,
+  "ar": 0.6645938292145729,
+  "trainer_test_s": 105.6727831363678,
+  "input_px": 640
+ },
+ "committed_dense_reference": 0.60078,
+ "reproduces_committed_dense": true
+}

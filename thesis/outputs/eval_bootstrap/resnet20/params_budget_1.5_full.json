@@ -1,0 +1,20 @@
+{
+ "model": "resnet20",
+ "network": "params/budget_1.5",
+ "cell": "results_final/resnet20/allocated/budget_1.5",
+ "plan_sha256": "bff8df2f1c92",
+ "arm": "full",
+ "metric": 0.8639,
+ "recomputed_from_records": 0.8639,
+ "committed": 0.8639,
+ "params": 184458,
+ "n_images": 10000,
+ "gates": {
+  "records_reproduce_metric": true,
+  "metric_reproduces_committed": true,
+  "params_match": true
+ },
+ "seconds": 22.6,
+ "device": "cpu",
+ "smoke": false
+}

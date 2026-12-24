@@ -1,0 +1,31 @@
+{
+ "model": "yolo_nas_pose_n",
+ "network": "params/budget_3.0",
+ "cell": "results_final/yolo_nas_pose_n/allocated/budget_3.0",
+ "plan_sha256": "6c8e7878c8e4",
+ "arm": "full",
+ "input_px": 576,
+ "metric": 0.5769589707255364,
+ "committed_native": 0.582501,
+ "params": 5127352,
+ "param_red_pct": 25.215,
+ "mac_red_pct_native": 11.229,
+ "n_images": 5000,
+ "eval_split": "evaluation",
+ "timings": {
+  "build": 9.11,
+  "calibrate": 7.222,
+  "capture": 27.257,
+  "cost": 0.103,
+  "diagnostic": 1.693,
+  "evaluate": 103.256,
+  "snapshot": 1.149,
+  "solve": 0.099,
+  "surgery": 0.493,
+  "total": 150.447,
+  "unaccounted": 0.066
+ },
+ "seconds": 154.6,
+ "device": "cuda",
+ "smoke": false
+}

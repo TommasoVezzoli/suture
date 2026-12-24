@@ -1,0 +1,643 @@
+\appendix
+\let\appsubsection\subsection
+\renewcommand{\subsection}{\FloatBarrier\appsubsection}
+\section{Proofs and derivations for Chapter~\ref{ch:method}}
+\label{app:proofs}
+
+The notation is that of Chapter~\ref{ch:method}. Expectations are averages over
+the $N$ calibration patches, a subscript $c$ marks a centred quantity, and
+$\Sigma_{ab} = \E[a_c b_c\T]$.
+
+\subsection{The bias and the closed form}
+
+\begin{proof}[Proof of Proposition~\ref{prop:m-bias}]
+For fixed $\widehat W_S$ the objective is a convex quadratic in $\widehat b$, with
+gradient
+\begin{equation*}
+  \frac{\partial J}{\partial \widehat b}
+  \;=\; -2\,\E\bigl[y - \widehat W_S x_S - \widehat b\,\bigr]
+  \;=\; -2\bigl(\mu_y - \widehat W_S\mu_S - \widehat b\,\bigr).
+\end{equation*}
+It vanishes at $\widehat b^\star = \mu_y - \widehat W_S\mu_S$, the minimiser.
+Substituting it, the residual becomes
+\begin{equation*}
+  y - \widehat W_S x_S - \widehat b^\star \;=\; (y - \mu_y) - \widehat W_S(x_S - \mu_S)
+  \;=\; y_c - \widehat W_S\, x_{S,c},
+\end{equation*}
+whose mean square over the calibration patches is
+$\tfrac1N\lVert Y_c - \widehat W_S X_{S,c}\rVert_F^2$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:m-closedform}]
+Write
+$f(\widehat W_S) = \lVert Y_c - \widehat W_SX_{S,c}\rVert_F^2 + \lambda N\lVert
+\widehat W_S\rVert_F^2$. Its gradient is
+\begin{equation*}
+  \nabla f \;=\; -2\bigl(Y_c - \widehat W_S X_{S,c}\bigr)X_{S,c}\T + 2\lambda N\,\widehat W_S ,
+\end{equation*}
+and setting it to zero gives the normal equations
+\begin{equation*}
+  \widehat W_S\bigl(X_{S,c}X_{S,c}\T + \lambda N I\bigr) \;=\; Y_cX_{S,c}\T .
+\end{equation*}
+For $\lambda > 0$ the bracket is a positive semi-definite Gram matrix plus a
+positive multiple of the identity, hence positive definite and invertible, and
+$f$ is strictly convex, so the stationary point is the unique minimiser. Dividing
+both sides by $N$ gives the covariance form, since
+$X_{S,c}X_{S,c}\T/N = \Sigma_{SS}$ and $Y_cX_{S,c}\T/N = \Sigma_{yS}$. The bias
+follows from Proposition~\ref{prop:m-bias}.
+\end{proof}
+
+\subsection{Orthogonality and a following normalisation}
+
+\begin{proof}[Proof of Lemma~\ref{lem:m-orth}]
+The unweighted objective $\E\lVert t - Ax_S - a\rVert^2$ has gradients
+\begin{equation*}
+  \frac{\partial}{\partial a} = -2\,\E[r],
+  \qquad
+  \frac{\partial}{\partial A} = -2\,\E\bigl[r\,x_S\T\bigr],
+\end{equation*}
+which vanish at the minimiser; these are the two conditions \eqref{eq:m-orth}.
+For the reweighted objective the gradients are $-2M\,\E[r]$ and
+$-2M\,\E[r\,x_S\T]$, which vanish at the same point whatever $M$ is. The objective
+is convex for $M \succeq 0$, so a stationary point is a global minimum.
+\end{proof}
+
+The reweighting must be fixed: one that varied from image to image could not be
+taken outside the expectation, and the conclusion would fail.
+
+\begin{corollary}[Before or after a normalisation gives the same solution]
+\label{cor:m-prepost}
+Let a normalisation at inference follow the consumer, multiplying output channel
+$i$ by a fixed $\alpha_i$ and adding a fixed shift, as in \eqref{eq:bg-bn}. At
+$\lambda = 0$, every minimiser of \eqref{eq:m-objective} also minimises the
+post-normalisation objective
+\begin{equation*}
+  \sum_i \alpha_i^2\,\bigl\lVert (Y_c)_{i,:} - (\widehat W_SX_{S,c})_{i,:}\bigr\rVert_2^2 ,
+\end{equation*}
+and when every $\alpha_i \ne 0$ the two objectives have the same minimisers.
+\end{corollary}
+
+\begin{proof}
+Apply Lemma~\ref{lem:m-orth} with $M = \diag(\alpha_i^2)$, a fixed positive
+semi-definite reweighting. The shifts are absorbed by the fitted
+bias \eqref{eq:m-bias}. Both objectives are sums of one term per output channel,
+each depending on its own row of $\widehat W_S$. When every $\alpha_i \ne 0$ the
+reweighting multiplies each term by a positive constant, which leaves its
+minimisers unchanged; a channel with $\alpha_i = 0$ drops out of the weighted
+objective and leaves its row free.
+\end{proof}
+
+The identity has three limits. The ridge term is not reweighted by
+$\alpha_i^2$, so the identity is exact only at $\lambda = 0$. It does not extend
+to the selection criterion of Section~\ref{sec:m-selection}, which sums across
+output channels, so a filter's rank does depend on the $\alpha_i$. And it does not
+extend to the reconstruction error that is reported: the $\alpha_i$-weighted
+residual is a different number from the unweighted one.
+
+\subsection{The predictive view and the mean and correlation terms}
+\label{app:twoterms}
+
+Throughout, $\lambda = 0$ and $\Sigma_{SS}^\dagger$ is the pseudoinverse.
+
+\paragraph{The predictor.} Problem \eqref{eq:m-predictive} is the unregularised
+version of the regression of Proposition~\ref{prop:m-closedform}, with target
+$x_P$ in place of $y$ and the pseudoinverse in place of the inverse, so
+\begin{equation*}
+  B^\star = \Sigma_{PS}\Sigma_{SS}^{\dagger},
+  \qquad
+  \kappa^\star = \mu_P - B^\star\mu_S .
+\end{equation*}
+
+\paragraph{The equivalence.} Since $y = W_Sx_S + W_Px_P + b$, the covariance of
+the output with the survivors is
+\begin{equation*}
+  \Sigma_{yS} \;=\; W_S\Sigma_{SS} + W_P\Sigma_{PS}.
+\end{equation*}
+The closed form is then
+\begin{equation*}
+  \widehat W_S^\star \;=\; \Sigma_{yS}\Sigma_{SS}^{\dagger}
+  \;=\; W_S\,\Sigma_{SS}\Sigma_{SS}^{\dagger} \;+\; W_PB^\star .
+\end{equation*}
+When $\Sigma_{SS}$ is nonsingular, $\Sigma_{SS}\Sigma_{SS}^\dagger = I$ and
+$\widehat W_S^\star = W_S + W_PB^\star$, the fold \eqref{eq:m-fold}, and the
+biases agree as well:
+\begin{equation*}
+  \widehat b^\star = \mu_y - \widehat W_S^\star\mu_S
+  = b + W_S\mu_S + W_P\mu_P - (W_S + W_PB^\star)\mu_S
+  = b + W_P\kappa^\star .
+\end{equation*}
+When it is singular, $\Pi = \Sigma_{SS}\Sigma_{SS}^\dagger$ is the orthogonal
+projector onto the range of $\Sigma_{SS}$, and the two parameterisations can
+differ in their weights and in their bias. Their predictions agree on the
+calibration data. Every centred surviving input $x_S - \mu_S$ that the
+calibration data produces lies in that range, so $\Pi(x_S - \mu_S) = x_S - \mu_S$,
+and
+\begin{equation*}
+  \widehat W_S^\star x_S + \widehat b^\star
+  \;=\; \mu_y + (W_S + W_PB^\star)(x_S - \mu_S)
+  \;=\; (W_S + W_PB^\star)x_S + b + W_P\kappa^\star .
+\end{equation*}
+The first equality uses $\widehat b^\star = \mu_y - \widehat W_S^\star\mu_S$ and
+$\widehat W_S^\star(x_S - \mu_S) = (W_S\Pi + W_PB^\star)(x_S - \mu_S)$; the second
+uses $\kappa^\star = \mu_P - B^\star\mu_S$ and $\mu_y = W_S\mu_S + W_P\mu_P + b$.
+
+\paragraph{The error left alone.} With $\widehat W_S = W_S$ and $\widehat b = b$
+the residual is $W_Px_P$, and
+\begin{equation*}
+  J_{\text{no repair}}
+  = \E\bigl[x_P\T W_P\T W_P x_P\bigr]
+  = \tr\bigl(W_P\,\E[x_Px_P\T]\,W_P\T\bigr)
+  = \tr\bigl(W_P\Sigma_{PP}W_P\T\bigr) + \lVert W_P\mu_P\rVert^2 ,
+\end{equation*}
+using $\E[x_Px_P\T] = \Sigma_{PP} + \mu_P\mu_P\T$.
+
+\paragraph{The error after the repair.} With the folded weights the residual is
+\begin{equation*}
+  y - (W_S + W_PB^\star)x_S - (b + W_P\kappa^\star)
+  \;=\; W_P\bigl(x_P - B^\star x_S - \kappa^\star\bigr) \;=\; W_P\,e .
+\end{equation*}
+By Lemma~\ref{lem:m-orth} applied to the predictor, $\E[e] = 0$ and
+$\E[e\,x_{S,c}\T] = 0$, so
+\begin{equation*}
+  \Cov(e) \;=\; \Sigma_{PP} - B^\star\Sigma_{SP}
+  \;=\; \Sigma_{PP} - \Sigma_{PS}\Sigma_{SS}^\dagger\Sigma_{SP} \;=\; \Sigma_{P|S},
+\end{equation*}
+and $J^\star = \E\lVert W_Pe\rVert^2 = \tr(W_P\Sigma_{P|S}W_P\T)$, with no mean
+term.
+
+\paragraph{The two terms.} Subtracting,
+\begin{align*}
+  J_{\text{no repair}} - J^\star
+  &\;=\; \tr\bigl(W_P(\Sigma_{PP} - \Sigma_{P|S})W_P\T\bigr) + \lVert W_P\mu_P\rVert^2 \\
+  &\;=\; \tr\bigl(W_P\Sigma_{PS}\Sigma_{SS}^\dagger\Sigma_{SP}W_P\T\bigr) + \lVert W_P\mu_P\rVert^2 .
+\end{align*}
+The pseudoinverse of a positive semi-definite matrix is positive semi-definite, so
+$A = \Sigma_{PS}\Sigma_{SS}^\dagger\Sigma_{SP} \succeq 0$, and
+$\tr(W_PAW_P\T) = \sum_i w_iAw_i\T \ge 0$ over the rows $w_i$ of $W_P$. Both terms
+are therefore non-negative.
+
+\subsection{The mean-shift correction}
+
+\begin{proof}[Proof of Proposition~\ref{prop:m-bnlemma}]
+The argument uses the normal equations rather than an inverse, so that the
+singular case is covered by the same lines. Under
+Assumption~\ref{ass:m-indep}, $\Sigma_{PS} = 0$ and the covariance of the output
+with the survivors reduces to $\Sigma_{yS} = W_S\Sigma_{SS}$. At $\lambda = 0$ the
+minimisers are exactly the solutions of
+\begin{equation*}
+  \widehat W_S\,\Sigma_{SS} \;=\; \Sigma_{yS} \;=\; W_S\,\Sigma_{SS},
+\end{equation*}
+of which $\widehat W_S = W_S$ is one. The solution set is
+$W_S + \{Z : Z\Sigma_{SS} = 0\}$, a single point exactly when $\Sigma_{SS}$ is
+nonsingular. The bias follows from \eqref{eq:m-bias}:
+$\mu_y - W_S\mu_S = b + W_P\mu_P$, since $\mu_y = W_S\mu_S + W_P\mu_P + b$.
+
+For $\lambda > 0$, Proposition~\ref{prop:m-closedform} gives
+$\widehat W_S^\star = W_S\Sigma_{SS}(\Sigma_{SS} + \lambda I)^{-1}$. With the
+eigendecomposition $\Sigma_{SS} = U\diag(\xi_j)U\T$,
+\begin{equation*}
+  \widehat W_S^\star \;=\; W_S\,U\,\diag\Bigl(\frac{\xi_j}{\xi_j + \lambda}\Bigr)U\T
+  \;\xrightarrow{\;\lambda\to0\;}\; W_S\,U\,\diag\bigl(\mathbf 1[\xi_j > 0]\bigr)U\T ,
+\end{equation*}
+which is $W_S$ when every $\xi_j > 0$ and otherwise $W_S$ composed with the
+projector onto the range of $\Sigma_{SS}$: the same output as $W_S$ on every input
+the calibration data spans.
+\end{proof}
+
+\subsection{The attention conversion}
+\label{app:attention}
+
+With $n_{\mathrm h}$ heads, the query, key and value of token $t$ in
+\eqref{eq:bg-attn} are each split into $n_{\mathrm h}$ consecutive blocks,
+$q_t = (q_t^{(1)}, \dots, q_t^{(n_{\mathrm h})})$ and likewise for $k_t$ and $v_t$,
+and head $h$ computes its own weights from its own blocks:
+\begin{equation*}
+  z_t^{(h)} \;=\; \sum_{s=1}^{T} a^{(h)}_{ts}\, v_s^{(h)} ,
+  \qquad
+  a^{(h)}_{ts} \;=\; \frac{\exp\bigl({q_t^{(h)}}\T k_s^{(h)}/\sqrt{d_k}\bigr)}
+                       {\sum_{s'=1}^{T}\exp\bigl({q_t^{(h)}}\T k_{s'}^{(h)}/\sqrt{d_k}\bigr)} ,
+\end{equation*}
+with $d_k$ the width of one head's key. The output for token $t$ is $W_O z_t$,
+where $z_t = (z_t^{(1)}, \dots, z_t^{(n_{\mathrm h})})$ places the heads' outputs
+side by side. In the decoder the queries and keys are computed from the tokens
+with a position embedding added, which changes nothing below.
+
+The usual implementations split all three projections at one head width,
+$D/n_{\mathrm h}$, fixed when the layer is built. The converted attention computes
+the same projections and the same $z_t$, but splits the value at width
+$D_V/n_{\mathrm h}$, where $D_V$ is the number of output channels of $W_V$, read at
+every forward pass; queries and keys keep their width. Before any cut $D_V = D$
+and the two forms compute the same output. This is checked on one fixed input when
+the conversion is made, and a conversion that moves the network's output by more
+than rounding error is refused.
+
+Cutting value channel $j$ of head $h$ deletes the matching row of $W_V$, with its
+bias entry, and the matching column of $W_O$. The weights $a^{(h)}_{ts}$ depend
+only on queries and keys, so the cut leaves them unchanged, and coordinate $j$ of
+$z_t^{(h)}$ is $\sum_s a^{(h)}_{ts}\, v^{(h)}_{s,j}$, which involves value channel
+$j$ of head $h$ alone. Each value channel therefore reaches exactly one input
+channel of $W_O$, and a surviving channel takes the same values as before the
+cut: the value and output projections satisfy \eqref{eq:m-capture}, and $W_O$ is
+re-solved like any other consumer. The same number of channels is cut from every
+head, because the heads are split by position: an uneven cut would move channels
+into the wrong head.
+
+\subsection{The block saliency, and the update after a removal}
+\label{app:obs}
+
+Take one row $w \in \R^{1\times d}$ of a consumer's weights, over the coordinates
+still present, and its ridge-penalised centred objective
+\begin{equation*}
+  f(w) \;=\; \E\bigl[(y_{c,i} - w\,x_c)^2\bigr] + \lambda\lVert w\rVert^2 ,
+\end{equation*}
+a quadratic with Hessian $H = 2(\Sigma_{xx} + \lambda I)$, the same for every row.
+At its minimiser $w^\star$ the gradient is zero, so for any change $\delta w$
+\begin{equation*}
+  f(w^\star + \delta w) \;=\; f(w^\star) + \tfrac12\,\delta w\,H\,\delta w\T ,
+\end{equation*}
+exactly, because $f$ is quadratic. Removing the block $G$ of coordinates means
+imposing $(w^\star + \delta w)_G = 0$, that is $\delta w_G = -w^\star_G$, while the
+other coordinates move freely. Minimising $\tfrac12\delta w H\delta w\T$ under this
+constraint, with a Lagrange multiplier for each coordinate of $G$, gives
+\begin{equation*}
+  \delta w \;=\; -\,w^\star_G\,\bigl([H^{-1}]_{GG}\bigr)^{-1}[H^{-1}]_{G,:},
+  \qquad
+  \Delta f \;=\; \tfrac12\,w^\star_G\,\bigl([H^{-1}]_{GG}\bigr)^{-1}w^{\star\T}_G .
+\end{equation*}
+Summing $\Delta f$ over the $c$ rows gives the saliency \eqref{eq:m-groupcost}.
+The new weights $w^\star + \delta w$ are the minimiser over the remaining
+coordinates, so the next step again starts from an optimum, as the derivation
+requires.
+
+Write $R$ for the coordinates that remain. The inverse Hessian on them follows
+from the one already held, by the block formula for the inverse of a partitioned
+matrix:
+\begin{equation*}
+  \bigl[H_{RR}\bigr]^{-1} \;=\; [H^{-1}]_{RR} - [H^{-1}]_{RG}\bigl([H^{-1}]_{GG}\bigr)^{-1}[H^{-1}]_{GR}.
+\end{equation*}
+With $|G| = \pi$, this costs $O(d^2\pi)$, against $O(d^3)$ for inverting $H_{RR}$
+afresh. The ridge $\lambda$ is the same at every step, because it is set from the
+whole input before any removal (Section~\ref{sec:m-closedform}). The saliency and the
+two updates are Equations 2 to 4 of ZipLM~\cite{kurtic2023ziplm},
+written here for the ridge-penalised centred objective.
+
+\subsection{The dynamic program of the allocation}
+\label{app:dp}
+
+With each penalty rounded up to $n_\ell(k) = \lceil p_\ell(k)/\delta\rceil$ bins,
+let $F_\ell(m)$ be the largest total saving of layers $1,\dots,\ell$ whose penalties
+fill at most $m$ bins. Then
+\begin{gather*}
+  F_\ell(m) \;=\; \max_{k \in \mathcal K_\ell \cup \{c_\ell\}}
+       \Bigl\{\, g_\ell(k) + F_{\ell-1}\bigl(m - n_\ell(k)\bigr) \Bigr\}, \\
+  F_0(m) = 0 \;\;(m \ge 0), \qquad F_\ell(m) = -\infty \;\;(m < 0),
+\end{gather*}
+computed for every layer and every bin count $0 \le m \le \lfloor\tau/\delta\rfloor$;
+the value $-\infty$ excludes an option that would exceed the remaining budget,
+and the plan is recovered by walking the maximising choices back from
+$F_L(\lfloor\tau/\delta\rfloor)$. The cost is
+$O\bigl(L \cdot \max_\ell |\mathcal K_\ell| \cdot \tau/\delta\bigr)$. The solution is exact for
+the discretised problem, and because every penalty is rounded up, a plan it
+returns also meets the undiscretised budget of \eqref{eq:m-knapsack}.
+
+\clearpage
+\subsection{Attribution of the method}
+\label{app:attribution}
+\label{sec:m-attribution}
+
+Table~\ref{tab:m-attribution} sets each step of the method of
+Chapter~\ref{ch:method} against its published source.
+
+\begin{table}[!ht]
+\centering
+\begin{spacing}{1.0}
+\small
+\begin{tabular}{@{}p{0.42\textwidth} p{0.50\textwidth}@{}}
+\toprule
+\textbf{Step} & \textbf{Source} \\
+\midrule
+The objective \eqref{eq:m-objective} and its quadratic form
+  & \cite{frantar2022obc}; structured antecedents~\cite{he2017channelpruning,luo2017thinet} \\
+Bias separation and centring \eqref{eq:m-bias}
+  & \cite{zhang2026corp}, in the predictive parameterisation; independently~\cite{lee2026dvbp} \\
+The closed form \eqref{eq:m-closedform}
+  & \cite{meng2024osscar};~\cite{tang2026grail};~\cite{zhang2026corp} \\
+The predictive view \eqref{eq:m-predictive} and the fold \eqref{eq:m-fold}
+  & parameterisation~\cite{wang2024liar,zhang2026corp}; the fold~\cite{tang2026grail} \\
+One solve for all output channels under a shared cut
+  & \cite{meng2024osscar}; also~\cite{lee2026dvbp} \\
+The two-term decomposition \eqref{eq:m-twoterms}
+  & \cite{zhang2026corp}, derived there and not measured \\
+The mean-shift correction \eqref{eq:m-meanshift}
+  & \cite{an2024flap};~\cite{berisha2025vbp} \\
+The forward order, and the propagating target of \eqref{eq:m-sequential}
+  & \cite{frantar2023sparsegpt,frantar2022gptq}; the order also~\cite{meng2024osscar} \\
+Correcting output statistics after compression
+  & \cite{frantar2022obc}, in a network-wide form \\
+The block Optimal Brain Surgeon selector
+  & \cite{kurtic2023ziplm}; greedy as in~\cite{meng2024osscar}; generalises~\cite{frantar2022obc} \\
+The multiple-choice knapsack and its dynamic program
+  & \cite{frantar2022spdy}, objective and constraint exchanged, paired with the
+    selector in~\cite{kurtic2023ziplm}; knapsack filter pruning~\cite{aflalo2020knapsack} \\
+\midrule
+Consumer mapping and admission for the four networks (Section~\ref{sec:m-graph})
+  & this thesis, a restricted form of automated dependency tracing~\cite{fang2023depgraph} \\
+Value channels of self-attention cut equally in every head (Section~\ref{sec:m-linear})
+  & \cite{yang2023nvit}, recovered there by training \\
+The mean shift as the best per-channel repair, Proposition~\ref{prop:m-bnlemma}, and its scope
+  & derived here under Assumption~\ref{ass:m-indep}, from the decomposition
+    of~\cite{zhang2026corp} \\
+Rescaling the solved weights \eqref{eq:m-varcorr} or the survivors \eqref{eq:m-meanvar} layer by layer
+  & adapted from the correction of~\cite{frantar2022obc}; the cost
+    of~\eqref{eq:m-varcorr}, Proposition~\ref{prop:m-varcost}, derived here \\
+Re-solving a consumer at several producers against its previous repair
+  & the propagating target of~\cite{frantar2023sparsegpt} at each producer; the
+    joint solve when $\lambda = 0$ and the other inputs are unchanged; the
+    original-network target is that of~\cite{he2017channelpruning,meng2024osscar} \\
+Each option priced by the measured task drop of the layer cut alone and repaired
+  & the single-layer sensitivity of~\cite{li2017pruning}, measured here after the
+    repair; SPDY~\cite{frantar2022spdy} models and tunes its per-layer errors instead \\
+\bottomrule
+\end{tabular}
+\end{spacing}
+\caption{Above the rule, steps from published work; below it, steps adapted or
+derived here.}
+\label{tab:m-attribution}
+\end{table}
+
+\clearpage
+\section{Reproducibility}
+\label{ch:appendix}
+
+Chapter~\ref{ch:setup} quotes the values the argument needs.
+This appendix gives the ones needed to reproduce a number.
+
+\subsection{The four networks}
+\label{sec:app-baselines}
+
+Every reported difference is taken against the dense reference below for its
+network, and every reduction against its counts.
+
+\input{sections/generated/app_cost_totals}
+
+YOLO-NAS-Pose-N is scored by its package's keypoint metric, which keeps thirty
+detections per image where the standard COCO evaluation keeps twenty. Re-scored by the standard evaluation, the dense network scores 0.596524 instead of 0.600780; at the operating point of
+Table~\ref{tab:res-representative} no order between the five variants changes,
+and the solve recovers 90.7\,\% of the unrepaired loss instead of 90.5\,\%.
+
+Like its published figure, RF-DETR-Large's count includes $3{,}603{,}636$
+parameters, $10.62\,\%$ of it, that only its training uses: it trains thirteen groups
+of queries and runs one at inference. They are never pruned, so counting them
+makes every reported reduction smaller.
+
+The detectors are run from their packages, YOLO-NAS-Pose-N from SuperGradients
+3.7.1~\cite{aharon2021sg} and RF-DETR-Large from rfdetr 1.9.1~\cite{roboflow2026rfdetrrepo}, with the pretrained
+weights each provides, under their licences: Deci's non-commercial licence for
+YOLO-NAS-Pose-N and the Apache License 2.0 for RF-DETR-Large. No weights, original
+or pruned, are distributed.
+
+SimpleCNN and ResNet-20 were trained for this thesis on the CIFAR-10 training
+split, with random crops after a four-pixel padding and horizontal flips, by
+stochastic gradient descent with momentum $0.9$, batches of 128 and a cosine
+schedule, from seed 0. SimpleCNN was trained for 80 epochs at a learning rate of
+$0.05$, with Nesterov momentum and weight decay $5\times10^{-4}$, and the epoch of
+highest test accuracy is kept, the 79th, at $0.8588$ against $0.8582$ after the
+last. ResNet-20 was trained for 200 epochs at a learning rate of $0.1$ with weight
+decay $10^{-4}$.
+
+\subsection{Reachable parameters}
+\label{sec:app-reach}
+
+A producer is \emph{narrowable}: the repair does not alter its surviving weights,
+there are simply fewer of them. A consumer is \emph{re-solved}: every one of its
+surviving input columns takes a new value from the solve. \emph{Narrowable or
+re-solved} is their union, counted over layers, so that a layer that is both a
+producer and a consumer is counted once. \emph{Modified} adds the normalisation
+attached to each cut producer, rebuilt at the new width with its scale, shift and
+both running statistics.
+
+\begin{center}\small\captionsetup{type=table}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & & & \textbf{Narrowable or} & \\
+\textbf{Network} & \textbf{Narrowable} & \textbf{Re-solved} & \textbf{re-solved} & \textbf{Modified} \\
+\midrule
+SimpleCNN       & $99.88\,\%$ & $99.84\,\%$ & $100.0\,\%$ & $100.0\,\%$ \\
+ResNet-20       & $44.82\,\%$ & $53.27\,\%$ & $98.09\,\%$ & $98.33\,\%$ \\
+YOLO-NAS-Pose-N & $83.53\,\%$ & $81.13\,\%$ & $98.52\,\%$ & $98.74\,\%$ \\
+RF-DETR-Large   & $34.28\,\%$ & $33.65\,\%$ & $67.54\,\%$ & $67.54\,\%$ \\
+\bottomrule
+\end{tabular}
+\caption{The share of each network's parameters held by the layers of each set.}
+\end{center}
+
+Chapter~\ref{ch:setup} quotes
+the narrowable and the narrowable-or-re-solved shares. None of the four is a
+compression figure: a layer is counted whole, while a cut deletes only the
+input columns of a consumer that belong to the cut channels.
+
+On SimpleCNN every layer but the
+output layer is narrowable and every layer but the first convolution is re-solved,
+so the two sets differ only by those two small layers. On ResNet-20 the narrowable and
+re-solved sets are disjoint, $44.82 + 53.27 = 98.09$, because the admitted
+producer is the first convolution of each block and its consumer is the second. On
+YOLO-NAS-Pose-N they overlap largely, $83.53 + 81.13$ against a union of
+$98.52$, because most admitted producers are also some other producer's
+consumer. On RF-DETR-Large they are nearly disjoint, $34.28 + 33.65$ against a
+union of $67.54$, and the solve re-solves about as many parameters as the method can
+narrow; its admitted producers have no normalisation of their own, so nothing is
+resized. RF-DETR-Large's 37 admitted producers are the first linear layer of the
+feed-forward network in each of its twelve backbone and four decoder layers, the
+value projections of the same sixteen self-attentions, and five hidden layers of
+the small perceptrons that predict boxes and query positions.
+
+\subsection{Calibration and planning draws}
+\label{sec:app-draws}
+
+Every draw is fixed, so a re-run selects the same images. SimpleCNN and ResNet-20
+put the training pool in a random order with a fixed seed, and RF-DETR-Large in
+order of increasing image identifier; the calibration draw is the start of that
+order, and the planning slice is drawn at random, with a fixed seed, from the rest.
+On YOLO-NAS-Pose-N the rest of the pool, without the planning slice, is put in a
+random order with a fixed seed and cut into blocks of 256 images. A block is
+accepted when six statistics of its annotations (the share of images with a
+person, the numbers of persons, visible keypoints and crowd regions, the person
+area and the image size) all lie between the 20th and 80th percentiles of the same
+statistics over 1{,}000 random draws of 256 images; the calibration draw is the
+first accepted block. The screen makes the block represent the pool in what the
+pose measure depends on: how often a person appears, how many persons, how many
+of their keypoints are visible and how large they are. Because every draw passes the same screen, the replicates may
+vary less than unscreened draws would. RF-DETR-Large's calibration draw lies
+within the range of 1{,}000 random draws of 512 images on similar statistics of its
+annotations, so it is used as drawn. The selector's elimination order is computed on the calibration draw.
+
+A replicate draw has the calibration draw's size and is the next block of the same
+order, on YOLO-NAS-Pose-N the next accepted one, so it is disjoint from the
+calibration draw, the planning slice and the other replicates; the same replicate
+serves every operating point. The first replicate also measures the variant
+without repair, which reads no calibration data and reproduces the main draw's score
+exactly at every point; the second measures the four repaired variants only. Of the
+380 pairs of variants compared across draws at the points of the parameter
+objective, 8 change order between draws and 3 are tied in one draw; 7 of the 8 are
+the solve against the solve with the variance correction, each overturning a
+margin of at most $0.18\pp$ in the main draw. Of the 330 of the multiply-accumulate
+objective, 7 change order and 1 is tied, 6 of the 7 the same pair, overturning at
+most $0.09\pp$.
+
+\subsection{Calibration size and ridge}
+\label{sec:app-calib}
+
+Both were fixed on held-out reconstruction alone, with no evaluation-split score
+entering either choice, on the consumers of each network's plan built at a penalty budget
+of 5\,pp, a plan that itself uses them. The
+repair of each consumer is fitted on the calibration images and scored on a
+later, disjoint block of training images by its \emph{held-out recovery},
+$1 - (e_{\text{rep}}/e_{\text{none}})^2$, with $e_{\text{rep}}$ and
+$e_{\text{none}}$ the repaired and unrepaired reconstruction residuals on that
+block.
+
+\emph{Calibration size.} With $n$ the size the protocol uses, the repair is fitted
+on $n$, $2n$ and $4n$ calibration images and scored on one held-out block beyond
+them. A consumer whose recovery on the calibration images themselves is not
+positive at $n$ is left out: there the ridge, not the number of images, decides the
+fit. Each rise below is the largest over the remaining consumers; none reaches
+$0.01$.
+
+\begin{center}\small\captionsetup{type=table}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Network} & $n$ & \textbf{Consumers} & \textbf{Rise, $n \to 2n$} & \textbf{Rise, $2n \to 4n$} \\
+\midrule
+SimpleCNN       & $16{,}384$ & $3$          & $0.0020$ & not measurable \\
+ResNet-20       & $512$      & $9$          & $0.0051$ & $0.0026$ \\
+YOLO-NAS-Pose-N & $256$      & $20$         & $0.0038$ & $0.0027$ \\
+RF-DETR-Large   & $512$      & $28$ of $29$ & $0.0093$ & $0.0043$ \\
+\bottomrule
+\end{tabular}
+\caption{The calibration-size check: the protocol's size $n$, the consumers
+checked, and the largest rise in held-out recovery among them when the size
+doubles.}
+\end{center}
+
+SimpleCNN's pool holds fewer than $4n$ images, and its first fully connected
+layer, behind the flatten, is outside the check: its size is set by that layer's
+geometry. On RF-DETR-Large the consumer left out is one whose producer loses almost
+nothing when cut; in every RF-DETR-Large plan its relative residual is $0.031\,\%$
+without repair and $0.092$ to $0.094\,\%$ after the solve. On ResNet-20 and the two detectors every size was confirmed again on
+the consumers of every admitted producer, each cut alone to half its width.
+
+\emph{Ridge.} The comparator is an \emph{absolute} ridge, $\lambda = 10^{-3}$ for
+every consumer whatever the scale of its inputs. With $\lambda = \nu s$, the rule
+takes the largest $\nu$ among $10^{-4}$, $10^{-3}$, $10^{-2}$ and $10^{-1}$ that
+keeps held-out recovery within $0.005$ of the absolute ridge's on every consumer of
+SimpleCNN, ResNet-20 and YOLO-NAS-Pose-N, and keeps at least $90\,\%$ of the
+held-out gain available over it on RF-DETR-Large. Every $\nu \le 10^{-2}$ costs at
+most $0.0044$ of held-out recovery on the three convolutional networks; on
+RF-DETR-Large $\nu = 10^{-3}$ keeps $99.5\,\%$ of the available gain and
+$\nu = 10^{-2}$ only $66.6\,\%$, so $\nu = 10^{-3}$ is taken.
+
+\subsection{Compression grid}
+\label{sec:app-grid}
+
+The admitted widths, all multiples of eight so that each fraction of
+Section~\ref{sec:exp-selection} is exact, are $32$, $64$ and $128$ on SimpleCNN;
+$16$, $32$ and $64$ on ResNet-20; $32$, $48$, $64$, $88$, $128$, $168$, $256$ and
+$512$ on YOLO-NAS-Pose-N; and $256$, $384$, $1{,}536$ and $2{,}048$ on
+RF-DETR-Large.
+
+The penalty budgets are $0.02$, $0.05$, $0.1$, $0.15$, $0.2$, $0.3$, $0.5$, $0.75$,
+$1$, $1.5$, $2$, $3$, $5$, $7.5$, $10$ and $15\pp$; the targets are $0.25$, $0.5$,
+$1$, $1.5$, $2$, $3$, $4$, $5$, $7.5$, $10$, $15$ and $20\pp$, from $1\pp$ on
+RF-DETR-Large, the same for both objectives. A target that no plan meets selects
+none: no plan of RF-DETR-Large drops less than $1.29\pp$ on the planning images, so
+its operating points start at the target of $1.5\pp$, and under the parameter
+objective no plan of ResNet-20 drops less than $0.29\pp$, so its points start at
+$0.5\pp$. Targets that select the same plan give one operating point.
+
+\clearpage
+\section{Complete results}
+\label{app:results}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+
+This appendix gives the complete results behind Chapter~\ref{ch:results}.
+
+\input{sections/generated/app_full_tables}
+
+\input{sections/generated/app_variant_built}
+
+\input{sections/generated/app_smaller_inputs}
+
+\subsection{The whole plan traced on RF-DETR-Large}
+\label{app:trace}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{res_trace_rfdetr_large.pdf}
+\caption{Representation measurement on RF-DETR-Large, the 5,000 images of the
+evaluation split: the relative deviation of each linear and convolution
+output from the dense network's, in execution order, under the plan of
+Table~\ref{tab:res-representative} without repair, with the mean-shift correction and
+after the solve. The trace stops where the decoder selects its proposals, past which
+the two networks' activations index different objects; 14 of the plan's 21 cuts
+lie before it. The solve deviates least at every layer a cut reaches, and the
+mean-shift correction less than no repair.}
+\label{fig:app-trace-rfdetr}
+\end{figure}
+
+\subsection{Where a plan takes its cost}
+\label{app:arch-profile}
+
+Figure~\ref{fig:res-arch-profile} divides
+the plan of Table~\ref{tab:res-representative} by section of YOLO-NAS-Pose-N. The backbone gives
+up $44.89\,\%$ of its parameters, which is $78.6\,\%$ of all the parameters the
+plan removes, but only $12.78\,\%$ of its multiply-accumulates, $53.8\,\%$ of those
+removed. The head gives up $18.68\,\%$ of its parameters and $23.86\,\%$ of its
+multiply-accumulates, $19.5$ and $43.3\,\%$ of the totals removed. The neck gives
+up $3.92$ and $1.96\,\%$. The parameters the plan takes from the backbone each
+carry few multiply-accumulates, which is why removing $30.327\,\%$ of the
+parameters removes only $13.338\,\%$ of the multiply-accumulates. On RF-DETR-Large
+the plan of Table~\ref{tab:res-representative} takes $54.5\,\%$ of the parameters
+it removes and $88.7\,\%$ of the multiply-accumulates from the backbone; the
+decoder gives $41.8$ and $9.7\,\%$, and the small perceptrons the rest.
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=\linewidth]{res_arch_profile.pdf}
+\caption{Where the plan of Table~\ref{tab:res-representative} takes its parameters
+(left) and multiply-accumulates (right) on YOLO-NAS-Pose-N, by section, counted on
+the network's structure without the bias vectors the solve adds, so the parameter
+reduction is $30.350\,\%$ against the repaired network's $30.327\,\%$. Grey is
+what the plan removes.}
+\label{fig:res-arch-profile}
+\end{figure}
+
+\subsection{The single-layer sum on the classifiers}
+\label{app:additivity}
+
+Figures~\ref{fig:app-allocation-simplecnn} and~\ref{fig:app-allocation-resnet20}
+show the classifiers in the form of Figures~\ref{fig:res-allocation}
+and~\ref{fig:res-allocation-rfdetr}.
+
+\begin{figure}[!ht]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{res_allocation_simplecnn.pdf}
+\caption{The same as Figure~\ref{fig:res-allocation} on SimpleCNN, in points of
+top-1 accuracy. Every plan lies within $0.75\pp$ of the dashed line.}
+\label{fig:app-allocation-simplecnn}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{res_allocation_resnet20.pdf}
+\caption{The same on ResNet-20. Every plan of both objectives lies above the
+line.}
+\label{fig:app-allocation-resnet20}
+\end{minipage}
+\end{figure}
+
+\input{sections/generated/app_latency_tables}
+
+\input{sections/generated/app_mechanism_tables}

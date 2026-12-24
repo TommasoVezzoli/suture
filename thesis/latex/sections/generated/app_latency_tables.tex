@@ -1,0 +1,72 @@
+% Generated from the experiment results; do not edit by hand.
+
+\subsection{Latency of every allocated network}
+\label{app:latency}
+
+Tables~\ref{tab:app-latency-yolonasposen} and~\ref{tab:app-latency-rfdetrlarge} list every allocated network of both objectives, timed as in Table~\ref{tab:res-latency} and on the GPU also at batch 1, by the whole call and by the GPU's kernels alone, which leave out the time the GPU waits between kernels. The GPU is an NVIDIA A10G running PyTorch 2.5.1, the CPU an AMD EPYC 7R32 with 4 logical cores running ONNX Runtime 1.23.2, both in single precision. On the GPU each network is timed against a dense network built beside it, after 10 untimed calls, in 20 rounds of alternating order, and its speed-up is the median over the rounds. On the CPU each time is the median of 30 calls after 5 untimed ones, and the speed-up is taken over the mean of the dense network timed first and last.
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{\textbf{GPU}} & \textbf{CPU} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-7}
+\textbf{Objective} & \textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{Batch 32, ms\\(speed-up)}} & \textbf{\shortstack[r]{Batch 1,\\speed-up}} & \textbf{\shortstack[r]{Kernels,\\batch 1,\\speed-up}} & \textbf{\shortstack[r]{Batch 1, ms\\(speed-up)}} \\
+\midrule
+dense & & & $2.85$ & & & $120.5$ \\
+parameters & $11.500\,\%$ & $6.221\,\%$ & $2.81$ ($1.016$) & $0.984$ & $1.014$ & $115.0$ ($1.047$) \\
+parameters & $14.194\,\%$ & $6.818\,\%$ & $2.81$ ($1.020$) & $0.998$ & $1.016$ & $114.6$ ($1.052$) \\
+parameters & $15.842\,\%$ & $7.776\,\%$ & $2.79$ ($1.026$) & $0.989$ & $1.028$ & $113.4$ ($1.063$) \\
+parameters & $17.954\,\%$ & $8.213\,\%$ & $2.79$ ($1.024$) & $0.994$ & $1.027$ & $112.9$ ($1.067$) \\
+parameters & $20.828\,\%$ & $9.054\,\%$ & $2.78$ ($1.026$) & $0.991$ & $1.032$ & $111.7$ ($1.079$) \\
+parameters & $22.126\,\%$ & $9.718\,\%$ & $2.77$ ($1.032$) & $0.986$ & $1.038$ & $110.8$ ($1.087$) \\
+parameters & $25.215\,\%$ & $11.229\,\%$ & $2.74$ ($1.042$) & $0.986$ & $1.050$ & $109.4$ ($1.101$) \\
+parameters & $30.327\,\%$ & $13.338\,\%$ & $2.72$ ($1.051$) & $0.986$ & $1.066$ & $106.9$ ($1.127$) \\
+parameters & $36.346\,\%$ & $19.109\,\%$ & $2.65$ ($1.077$) & $0.988$ & $1.095$ & $101.5$ ($1.187$) \\
+parameters & $39.604\,\%$ & $21.079\,\%$ & $2.63$ ($1.083$) & $0.984$ & $1.106$ & $99.8$ ($1.207$) \\
+parameters & $46.439\,\%$ & $26.523\,\%$ & $2.60$ ($1.100$) & $0.978$ & $1.133$ & $95.2$ ($1.265$)$^\dagger$ \\
+MACs & $11.859\,\%$ & $9.496\,\%$ & $2.73$ ($1.047$) & $0.997$ & $1.030$ & $110.4$ ($1.091$) \\
+MACs & $13.755\,\%$ & $11.590\,\%$ & $2.70$ ($1.055$) & $0.994$ & $1.048$ & $108.6$ ($1.109$) \\
+MACs & $16.930\,\%$ & $13.429\,\%$ & $2.67$ ($1.068$) & $0.990$ & $1.061$ & $107.3$ ($1.123$) \\
+MACs & $18.358\,\%$ & $15.925\,\%$ & $2.63$ ($1.086$) & $0.989$ & $1.073$ & $108.6$ ($1.109$) \\
+MACs & $20.384\,\%$ & $21.171\,\%$ & $2.53$ ($1.129$) & $0.987$ & $1.103$ & $101.2$ ($1.190$) \\
+MACs & $24.843\,\%$ & $26.623\,\%$ & $2.49$ ($1.147$) & $0.983$ & $1.120$ & $96.7$ ($1.247$) \\
+MACs & $27.064\,\%$ & $31.219\,\%$ & $2.44$ ($1.169$) & $0.980$ & $1.146$ & $92.4$ ($1.304$) \\
+\bottomrule
+\end{tabular}
+\caption{YOLO-NAS-Pose-N: every allocated network. Objective is the allocation objective the plan was built under. A time is per image, and a speed-up is the dense time over the network's. A dagger marks a network timed again on the CPU because its first median sat well above its fastest tenth.}
+\label{tab:app-latency-yolonasposen}
+\end{table}
+
+\begin{table}[!ht]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & & & \multicolumn{3}{c}{\textbf{GPU}} & \textbf{CPU} \\
+\cmidrule(lr){4-6}\cmidrule(l){7-7}
+\textbf{Objective} & \textbf{\shortstack[r]{Params\\removed}} & \textbf{\shortstack[r]{MACs\\removed}} & \textbf{\shortstack[r]{Batch 32, ms\\(speed-up)}} & \textbf{\shortstack[r]{Batch 1,\\speed-up}} & \textbf{\shortstack[r]{Kernels,\\batch 1,\\speed-up}} & \textbf{\shortstack[r]{Batch 1, ms\\(speed-up)}} \\
+\midrule
+dense & & & $14.18$ & & & $828.9$ \\
+parameters & $6.432\,\%$ & $7.270\,\%$ & $13.77$ ($1.031$) & $1.017$ & $1.026$ & $775.9$ ($1.068$) \\
+parameters & $10.036\,\%$ & $7.875\,\%$ & $13.74$ ($1.034$) & $1.021$ & $1.033$ & $770.3$ ($1.076$) \\
+parameters & $12.624\,\%$ & $8.272\,\%$ & $13.71$ ($1.036$) & $1.019$ & $1.033$ & $777.2$ ($1.067$) \\
+parameters & $13.809\,\%$ & $9.655\,\%$ & $13.59$ ($1.044$) & $1.024$ & $1.037$ & $762.3$ ($1.087$) \\
+parameters & $15.961\,\%$ & $11.566\,\%$ & $13.43$ ($1.056$) & $1.027$ & $1.044$ & $739.2$ ($1.121$) \\
+parameters & $20.262\,\%$ & $15.764\,\%$ & $13.23$ ($1.070$) & $1.041$ & $1.061$ & $711.3$ ($1.165$) \\
+parameters & $24.336\,\%$ & $19.137\,\%$ & $12.95$ ($1.095$) & $1.049$ & $1.075$ & $686.2$ ($1.208$) \\
+parameters & $28.177\,\%$ & $23.801\,\%$ & $12.69$ ($1.116$) & $1.059$ & $1.090$ & $651.7$ ($1.272$) \\
+MACs & $5.852\,\%$ & $6.791\,\%$ & $13.79$ ($1.028$) & $1.017$ & $1.024$ & $786.7$ ($1.054$) \\
+MACs & $6.964\,\%$ & $9.035\,\%$ & $13.74$ ($1.032$) & $1.023$ & $1.031$ & $763.0$ ($1.086$) \\
+MACs & $7.291\,\%$ & $10.240\,\%$ & $13.73$ ($1.031$) & $1.022$ & $1.029$ & $763.1$ ($1.086$) \\
+MACs & $10.276\,\%$ & $12.914\,\%$ & $13.52$ ($1.049$) & $1.030$ & $1.040$ & $732.5$ ($1.132$) \\
+MACs & $12.645\,\%$ & $16.793\,\%$ & $13.24$ ($1.068$) & $1.043$ & $1.052$ & $704.1$ ($1.177$) \\
+MACs & $17.203\,\%$ & $19.240\,\%$ & $13.05$ ($1.084$) & $1.048$ & $1.065$ & $689.0$ ($1.203$) \\
+MACs & $21.313\,\%$ & $22.930\,\%$ & $12.82$ ($1.105$) & $1.060$ & $1.083$ & $658.6$ ($1.259$) \\
+\bottomrule
+\end{tabular}
+\caption{RF-DETR-Large: every allocated network. Objective is the allocation objective the plan was built under. A time is per image, and a speed-up is the dense time over the network's.}
+\label{tab:app-latency-rfdetrlarge}
+\end{table}
+

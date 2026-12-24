@@ -1,0 +1,335 @@
+"""
+===============================================================================
+File:               discovery.py
+Project:            suture
+Author:             Tommaso Vezzoli
+Description:        Decides which producers of a network may be cut. A forward
+                    trace (`utils.topology`) proposes each producer's consumers
+                    and its following norm; a set of named rules drops the
+                    producers whose wiring the surgery cannot express; and each
+                    remaining producer is then cut on a copy of the network and
+                    run on a fixed random batch. Only that last test admits: a
+                    producer passes when the forward succeeds and the channels
+                    its consumers keep arrive exactly as in the dense network,
+                    which is the condition under which the repair is exact.
+===============================================================================
+"""
+from __future__ import annotations
+
+import contextlib
+import copy
+from typing import Sequence
+
+import torch
+import torch.nn as nn
+
+
+#: Largest relative change of a consumer's surviving inputs that still admits a
+#: cut. Channel-wise layers reproduce the survivors up to rounding error, while a
+#: normalisation across channels shifts them by orders of magnitude more.
+SURVIVOR_RTOL = 1e-4
+
+
+# Prefilter: rules applied to the traced wiring before any cut is tried.
+
+def trace_candidates(model: nn.Module, input_size, *, device: str = "cpu",
+                     fold_linear: bool = False):
+    """Trace the network and sort its Conv2d producers into candidates and refusals.
+
+    A refusal names every rule it breaks, joined by ``|``:
+
+    ``depthwise`` / ``grouped``
+        the producer is a grouped convolution, so its filters are not independent;
+    ``sum_coupled``
+        its output is added to another tensor, and cutting it would need a keep-set
+        shared by the whole sum (`docs/METHOD.md` §8);
+    ``terminal``
+        nothing downstream reads its channels, as for an output head;
+    ``deconv_consumer`` / ``grouped_consumer``
+        a consumer is a transposed or grouped convolution, which the surgery does
+        not re-slice;
+    ``multi_offset_consumer``
+        the same consumer reads it at more than one offset, as in a
+        ``cat([y, pool(y), ...])`` block;
+    ``shared_consumer``
+        several producers each fill one consumer's entire input, so they could
+        only be cut together.
+
+    With ``fold_linear`` a convolution may also reach a Linear through a
+    channel-major flatten (see `utils.topology.discover_consumers`). Returns
+    ``(candidates, rejected)``; passing here admits nothing, `admit_prunable` does.
+    """
+    return _prefilter(model, input_size, nn.Conv2d, device=device,
+                      fold_linear=fold_linear)
+
+
+def linear_candidates(model: nn.Module, input_size, *, device: str = "cpu"):
+    """`trace_candidates` for ``nn.Linear`` producers.
+
+    The rules are the same; the two about grouped kernels never fire. In a
+    pre-norm transformer the survivors are the feed-forward hidden layers and,
+    once `algo.attention.convert_attention` has been applied, the value
+    projections. The other Linears either add into the residual stream, end in
+    a prediction, or feed a softmax the trace does not follow. Without the
+    conversion, the head split reshapes the channel axis, the trace loses the
+    value projection there, and it is refused as ``terminal``.
+
+    Returns ``(candidates, rejected)``.
+    """
+    return _prefilter(model, input_size, nn.Linear, device=device)
+
+
+def _producers_sharing_a_consumer(consumer_map, consumers) -> set:
+    """Producers that, with at least one other, each fill some consumer's whole input."""
+    from suture.engine._wiring import consumer_geometry
+
+    readers: dict[str, set] = {}
+    for producer, links in consumer_map.items():
+        for link in links:
+            readers.setdefault(link["name"], set()).add(
+                (producer, link["offset"], link["length"]))
+
+    tied: set = set()
+    for consumer_name, sources in readers.items():
+        module = consumers.get(consumer_name)
+        if len({p for p, _, _ in sources}) < 2 or module is None:
+            continue
+        width = consumer_geometry(module)["c_in"]
+        if all(offset == 0 and length == width for _, offset, length in sources):
+            tied.update(p for p, _, _ in sources)
+    return tied
+
+
+def _blockers(name, producer, links, consumers, summed, tied) -> list[str]:
+    """The rules ``producer`` breaks, in a fixed order."""
+    found = []
+    if getattr(producer, "groups", 1) != 1:     # a Linear has no groups
+        whole = producer.groups == producer.in_channels == producer.out_channels
+        found.append("depthwise" if whole else "grouped")
+    if name in summed:
+        found.append("sum_coupled")
+    elif not links:
+        found.append("terminal")
+    if any(link["kind"] == "conv_transpose" for link in links):
+        found.append("deconv_consumer")
+    if any(getattr(consumers[link["name"]], "groups", 1) != 1
+           for link in links if link["name"] in consumers):
+        found.append("grouped_consumer")
+    names = [link["name"] for link in links]
+    if len(set(names)) < len(names):
+        found.append("multi_offset_consumer")
+    if name in tied:
+        found.append("shared_consumer")
+    return found
+
+
+def _prefilter(model: nn.Module, input_size, producer_type, *,
+               device: str = "cpu", fold_linear: bool = False):
+    """Apply the rules to every producer of ``producer_type``, whatever its kind."""
+    from suture.algo.attention import value_groups
+    from suture.utils.topology import _find_sibling_bn, discover_consumers
+
+    model.eval()
+    head_count = value_groups(model)
+    consumer_map, residual_groups, norm_after = discover_consumers(
+        model, tuple(input_size), device=device, with_norms=True,
+        fold_linear=fold_linear)
+    producers = {n: m for n, m in model.named_modules() if isinstance(m, producer_type)}
+    # Both kinds count as consumers for every producer type, or two Linear
+    # producers feeding one Linear would escape the shared-consumer rule.
+    consumers = {n: m for n, m in model.named_modules()
+                 if isinstance(m, (nn.Conv2d, nn.Linear))}
+    summed = set().union(*residual_groups)
+    tied = _producers_sharing_a_consumer(consumer_map, consumers)
+
+    candidates, rejected = [], []
+    for name, producer in sorted(producers.items()):
+        links = consumer_map.get(name, [])
+        found = _blockers(name, producer, links, consumers, summed, tied)
+        if found:
+            rejected.append({"conv_name": name, "reason": "|".join(found)})
+            continue
+        # The norm to slice with the producer: the one the trace saw read its
+        # output first, which also finds channel LayerNorms whatever their name.
+        # A BatchNorm2d declared beside a convolution is the fallback when the
+        # trace found none. Missing the norm breaks the forward further down.
+        norm_path = norm_after.get(name)
+        if norm_path is None and isinstance(producer, nn.Conv2d):
+            parent = name.rsplit(".", 1)[0] if "." in name else ""
+            norm_path = _find_sibling_bn(model, name, parent)[1]
+        item = {
+            "conv_name": name,
+            "next_layer_names": [dict(link) for link in links],
+            "post_bn_name": norm_path,
+            "c_out": int(getattr(producer, "out_channels", 0)
+                         or getattr(producer, "out_features", 0)),
+        }
+        if head_count.get(name, 1) > 1:     # value projection: cut whole heads
+            item["groups"] = head_count[name]
+        candidates.append(item)
+    return candidates, rejected
+
+
+# Admission: cut each candidate for real and check what its consumers receive.
+
+def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> dict[str, list]:
+    """First positional input of each named module, one entry per call, for one forward of ``x``."""
+    from suture.utils.modules import get_layer
+
+    received: dict[str, list] = {n: [] for n in names}
+
+    def recorder(name):
+        return lambda _m, args, _out: received[name].append(args[0].detach())
+
+    handles = [get_layer(model, n).register_forward_hook(recorder(n)) for n in names]
+    try:
+        with torch.inference_mode():
+            model(x)
+    finally:
+        for handle in handles:
+            handle.remove()
+    return received
+
+
+def _survivor_change(consumer: nn.Module, dense: list, cut: list, keep_abs, patch) -> float:
+    """Worst relative difference, over calls, between the cut inputs and the dense survivors."""
+    from suture.engine._wiring import channel_patch_rows
+
+    if isinstance(consumer, nn.Conv2d):
+        axis, rows = 1, list(keep_abs)
+    else:
+        axis = -1
+        rows = channel_patch_rows(list(keep_abs), *patch) if patch else list(keep_abs)
+    worst = 0.0
+    for full, reduced in zip(dense, cut, strict=True):
+        kept = full.index_select(axis, torch.as_tensor(rows, device=full.device))
+        worst = max(worst, float((reduced - kept).norm() / kept.norm().clamp_min(1e-30)))
+    return worst
+
+
+@contextlib.contextmanager
+def _exact_fp32():
+    """Disable TensorFloat-32 for the duration, then put the caller's flags back.
+
+    TF32 convolutions on a GPU carry relative errors of the same order as
+    `SURVIVOR_RTOL`, enough to refuse channel-wise producers that are in fact
+    admissible. CPU arithmetic is unaffected.
+    """
+    saved = torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32
+    torch.backends.cudnn.allow_tf32 = False
+    torch.backends.cuda.matmul.allow_tf32 = False
+    try:
+        yield
+    finally:
+        torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = saved
+
+
+def _probe(model, item, x, specs, dense, probe_ratio, device):
+    """Cut ``item`` on a copy of ``model``; return why it fails, or None if it passes."""
+    from suture.algo.pruning import prune_producer_layer
+    from suture.utils.modules import get_layer
+
+    name = item["conv_name"]
+    trial = copy.deepcopy(model)
+    try:
+        _, _, stats = prune_producer_layer(
+            trial, name, item["next_layer_names"], probe_ratio,
+            post_bn_name=item.get("post_bn_name"), selection="l2",
+            device=device, groups=item.get("groups", 1))
+        trial.eval()
+        after = _consumer_inputs(trial, [s["name"] for s in specs], x)
+        change = {}
+        for spec in specs:
+            consumer = spec["name"]
+            change[consumer] = _survivor_change(
+                get_layer(model, consumer), dense[consumer], after[consumer],
+                stats["consumer_keep_abs"][consumer], spec.get("patch"))
+        moved = {c: v for c, v in change.items() if v > SURVIVOR_RTOL}
+        if not moved:
+            return None
+        return "survivors_change: " + ", ".join(f"{c} {v:.3g}" for c, v in moved.items())
+    except Exception as exc:  # noqa: BLE001  (a failing cut or forward is the verdict)
+        return f"{type(exc).__name__}: {exc}"[:200]
+    finally:
+        del trial
+
+
+@_exact_fp32()
+def admit_prunable(model: nn.Module, candidates: Sequence[dict], input_size, *,
+                   probe_ratio: float = 0.5, device: str = "cpu",
+                   verbose: bool = False):
+    """Admit each candidate only if cutting it alone leaves its consumers' kept inputs unchanged.
+
+    For every candidate, a deep copy of the network is cut at ``probe_ratio``
+    (largest-L2 filters kept: only the wiring is under test, not the choice of
+    channels) and run on one seeded random batch. A candidate is refused when the
+    cut or the forward raises, or when any consumer's surviving input channels
+    differ from the dense network's by more than `SURVIVOR_RTOL`. The second test
+    matters because the repair calibrates on the uncut network: it is exact only
+    if everything between producer and consumer acts channel by channel, which a
+    normalisation across channels does not.
+
+    Returns:
+        ``(admitted, rejected)``: the passing items as given, and a
+        ``{'conv_name', 'reason'}`` record per refusal, the reason listing the
+        consumers that moved or quoting the exception.
+    """
+    from suture.engine._wiring import normalise_consumer_spec
+
+    model.eval()
+    gen = torch.Generator().manual_seed(0)
+    x = torch.randn(tuple(input_size), generator=gen).to(device, next(model.parameters()).dtype)
+    specs = {}
+    for item in candidates:
+        specs[item["conv_name"]] = [normalise_consumer_spec(link, int(item["c_out"]))
+                                    for link in item["next_layer_names"]]
+    every_consumer = {s["name"] for group in specs.values() for s in group}
+    dense = _consumer_inputs(model, every_consumer, x)
+
+    admitted, rejected = [], []
+    for item in candidates:
+        name = item["conv_name"]
+        reason = _probe(model, item, x, specs[name], dense, probe_ratio, device)
+        if reason is None:
+            admitted.append(item)
+        else:
+            rejected.append({"conv_name": name, "reason": reason})
+        if verbose:
+            verdict = "admit " if reason is None else "reject"
+            detail = "" if reason is None else f": {reason[:90]}"
+            print(f"    [{verdict}] {name}{detail}")
+    return admitted, rejected
+
+
+def _admit_all(candidates, refused_by_rules, model, input_size, probe_ratio,
+               device, verbose, with_rejects):
+    admitted, refused_by_probe = admit_prunable(
+        model, candidates, input_size, probe_ratio=probe_ratio, device=device,
+        verbose=verbose)
+    if with_rejects:
+        return admitted, refused_by_rules + refused_by_probe
+    return admitted
+
+
+def conv_prunable_set(model: nn.Module, input_size, *, probe_ratio: float = 0.5,
+                      device: str = "cpu", verbose: bool = False,
+                      with_rejects: bool = False, fold_linear: bool = False):
+    """The full admission for Conv2d producers: trace, prefilter, then cut and forward.
+
+    Every network adapter goes through this function or `linear_prunable_set`,
+    so "prunable" has one meaning across the package. Returns the admitted plan
+    items, plus every refusal with its reason when ``with_rejects`` is set.
+    """
+    candidates, refused = trace_candidates(model, input_size, device=device,
+                                           fold_linear=fold_linear)
+    return _admit_all(candidates, refused, model, input_size, probe_ratio,
+                      device, verbose, with_rejects)
+
+
+def linear_prunable_set(model: nn.Module, input_size, *, probe_ratio: float = 0.5,
+                        device: str = "cpu", verbose: bool = False,
+                        with_rejects: bool = False):
+    """`conv_prunable_set` for ``nn.Linear`` producers, under the same admission test."""
+    candidates, refused = linear_candidates(model, input_size, device=device)
+    return _admit_all(candidates, refused, model, input_size, probe_ratio,
+                      device, verbose, with_rejects)

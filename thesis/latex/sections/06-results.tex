@@ -1,0 +1,539 @@
+\section{Results}
+\label{ch:results}
+
+The four sections below answer the four questions of Section~\ref{sec:exp-ladder}
+in turn. Each opens with its answer, then gives the measurement behind it and the
+evidence. Every result concerns one network.
+
+\subsection{Recovery of the task score}
+\label{sec:res-repair}
+
+On all four networks, the closed-form solve scores above no repair at
+every allocated operating point of both objectives. It returns the whole score
+only at YOLO-NAS-Pose-N's least compressed plans; at each network's most compressed
+plan it still loses between $10$ and $15\pp$.
+
+\paragraph{Protocol.} The evidence is the allocated operating points
+(Section~\ref{sec:exp-allocator}), scored on each network's evaluation split. A
+plan fixes the filters every admitted producer keeps. It is cut once and scored
+twice: as the cut leaves it, \emph{no repair}, and after the closed-form solve
+\eqref{eq:m-closedform}, which re-fits every surviving weight and bias of each
+consumer on the calibration images (Table~\ref{tab:exp-splits}). The other repair
+variants are compared in Section~\ref{sec:res-variants}. In
+Table~\ref{tab:res-representative} and the rest of this section, the \emph{loss}
+is the dense score minus the solve's, in points of the network's own measure, and
+the \emph{share recovered} is the part of the unrepaired loss that the solve
+returns. Where the unrepaired detector scores close to zero, the share reduces to
+the solve's score over the dense score.
+
+\paragraph{Plans built for the solve.} Every plan was built for the solve: the
+selector ranks filters by the solve's own residual, every layer was priced after
+the solve, and every operating point was chosen by the solve's drop on the
+planning images. To measure how much this favours the solve, plans were also
+built on ResNet-20 and the two detectors for no repair and for the mean-shift
+correction, which only adjusts each consumer's bias (Section~\ref{sec:m-datafree}),
+each layer priced and each point chosen under that variant
+(Appendix~\ref{app:variant-built}). The solve still scores above the variant at
+every one of these plans. On plans built for no repair it recovers a
+smaller share of the unrepaired loss than on its own on ResNet-20 and
+YOLO-NAS-Pose-N, and a similar share on RF-DETR-Large. On plans built for the
+mean-shift correction, where the two sets of plans overlap in compression, its
+lead over that correction on YOLO-NAS-Pose-N is $1.70$
+to $8.66\pp$, against $5.10$ to $19.30\pp$ on its own plans, and the other two
+networks show the same: the solve scores about the same on either, and the mean
+shift scores higher on the plans built for it. The shares and margins of this
+chapter therefore hold for plans built for the solve.
+
+\paragraph{The solve against no repair.} Table~\ref{tab:res-representative} shows
+one point per network, the most compressed whose loss under the solve is below
+$5\pp$. On YOLO-NAS-Pose-N that point removes $30.327\,\%$ of the parameters and
+$13.338\,\%$ of the multiply-accumulates. Without repair, OKS average precision
+falls from $0.6008$ to $0.2388$; one closed-form solve, which takes no
+gradient step, returns it to $0.5664$. The loss that
+remains is $3.44\pp$, and $90.5\,\%$ of the unrepaired loss is recovered.
+
+\input{sections/generated/res_representative_table}
+
+Figures~\ref{fig:res-curves-yolo} and~\ref{fig:res-curves-rfdetr} follow the two
+detectors across every allocated point, each objective on the plane it maximises.
+On YOLO-NAS-Pose-N, at the least compressed plan, $11.500\,\%$ of the parameters
+removed, the unrepaired network already falls to $0.3429$ and the solve returns it
+to the dense score, $0.6009$ against $0.6008$; from $36.346\,\%$ on, the unrepaired
+network scores below $0.008$. On RF-DETR-Large the solve already loses $1.72\pp$
+at the least compressed plan, $6.432\,\%$ of the parameters removed, and the
+unrepaired network falls to $0.0054$ at the most compressed. Every point of the
+four networks is in Appendix~\ref{app:allocated}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_detector_curves_yolo_nas_pose_n.pdf}
+\caption{Allocated operating points on YOLO-NAS-Pose-N, evaluation split: OKS
+average precision with no repair and after the closed-form solve, under the
+parameter objective against the parameters removed (left) and under the
+multiply-accumulate objective against the multiply-accumulates removed (right).
+The shaded band is what the solve returns; the ringed point is the one in
+Table~\ref{tab:res-representative}. At the most compressed plan of the parameter
+objective the network scores below $0.0001$ without repair and $0.4531$ after the solve.}
+\label{fig:res-curves-yolo}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_detector_curves_rfdetr_large.pdf}
+\caption{The same on RF-DETR-Large, box average precision. The solve falls
+short of the dense score from the least compressed plan on.}
+\label{fig:res-curves-rfdetr}
+\end{figure}
+
+\paragraph{What remains.} At the most compressed plan of each network the solve
+still recovers between $69.9$ and $82.1\,\%$ of what the cut took. On
+YOLO-NAS-Pose-N the share recovered falls at every step of compression, from
+$100.0$ to $75.4\,\%$; on RF-DETR-Large it stays between $73.6$ and $83.4\,\%$ at
+every plan, the least compressed included.
+
+\subsubsection{The repair, traced through the network}
+\label{sec:res-trace}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.94\linewidth]{res_trace_yolo_nas_pose_n.pdf}
+\caption{Representation measurement on YOLO-NAS-Pose-N, the 5,000 images of the
+evaluation split: the relative deviation of each convolution and
+transposed convolution output from the dense network's, in execution order. (a) One producer cut to half its width, without repair and after the
+solve. (b) The plan of Table~\ref{tab:res-representative}, without repair, with
+the mean-shift correction and after the solve. Dotted lines mark the cut layers,
+grey dashes the layers no cut reaches.}
+\label{fig:res-trace}
+\end{figure}
+
+The task score says how much the repair returns, not where in the network it acts.
+Figure~\ref{fig:res-trace} shows where, on YOLO-NAS-Pose-N. For each convolution
+and transposed convolution, in execution order, it plots the \emph{relative
+deviation} of the layer's output from the dense network's: the size of the
+difference between the two outputs divided by the size of the dense output, both
+summed over the images, so that $0$ means unchanged and $1$ an error as large as
+the output itself. The images are the 5,000 of the evaluation split, on which the
+task score is read. Panel (a) cuts one layer alone: stage four's downsampling convolution, the
+largest layer that can be cut, reduced by the selector to 256 of its 512 channels;
+on the evaluation split it scores $0.5879$ without repair and $0.5980$ after the
+solve. Panel (b) cuts the 16 layers of the plan in
+Table~\ref{tab:res-representative}.
+
+One layer cut alone moves every later layer that the cut reaches, and the solve
+reduces the deviation at each of them to between $0.32$ and $0.46$ of its
+unrepaired value. Each consumer is fitted on its own, yet the smaller deviation is
+carried through to the pose outputs. Under the plan the deviation rises in the
+backbone and stays high to the outputs; its median over the
+layers the cuts reach is $0.822$ without repair and $0.438$ after the solve. The
+mean-shift correction deviates more than no repair at 50 of those 60 layers,
+although at this plan it scores higher on the task ($0.2500$ against $0.2388$): the
+size of the deviation need not follow the task score, and the trace shows where
+the deviation sits, not why the score falls. RF-DETR-Large's plan, traced up to the
+point where its decoder selects its proposals, is in Appendix~\ref{app:trace}.
+
+\FloatBarrier
+
+\subsection{Comparison of the repair variants}
+\label{sec:res-variants}
+
+The closed-form solve scores highest, with or without the variance correction.
+Both score above
+the two corrections built from per-channel statistics at every point of both
+objectives but one, in every calibration draw, so what the solve adds over them
+comes from re-fitting the surviving weights. The variance correction changes the
+solve's score by little.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_variants.pdf}
+\caption{The five repair variants across YOLO-NAS-Pose-N's allocated operating
+points of the parameter objective, evaluation split (left), and the difference
+between the solve with the variance correction and the plain solve, in points of
+OKS average precision, with the main calibration draw and the two replicate draws
+(right). From $30.327\,\%$ of the parameters removed, dashed line, the difference
+is positive with every draw.}
+\label{fig:res-variants}
+\end{figure}
+
+\paragraph{Protocol.} The same allocated operating points. Three variants join the
+two of Section~\ref{sec:res-repair}, each applied to the same cut and fitted on the
+same calibration images:
+\begin{itemize}\itemsep1pt
+  \item \emph{the mean-shift correction} \eqref{eq:m-meanshift}: each consumer's
+        bias absorbs the mean contribution of the removed channels. It is the bias
+        compensation of FLAP~\cite{an2024flap} and the bias correction that
+        data-free quantisation applies to a weight perturbation~\cite{nagel2019dfq},
+        there with the mean inferred from the normalisation layer's learned shift
+        and scale, here measured on the calibration images;
+  \item \emph{the mean-and-variance correction} \eqref{eq:m-meanvar}: in addition,
+        each output channel of the unchanged surviving weights is rescaled to the
+        spread of the consumer's target. It is the statistics correction of
+        Optimal Brain Compression~\cite{frantar2022obc}, which on YOLOv5 was found
+        more effective than re-estimating the batch-normalisation statistics,
+        applied inside each repaired layer;
+  \item \emph{the solve with the variance correction} \eqref{eq:m-varcorr}: the
+        solved output channels are rescaled to the same spread.
+\end{itemize}
+The two corrections are the standard label-free ones. Both read statistics of each
+channel on its own, which do not say how the removed channels vary with the
+surviving ones (Section~\ref{sec:m-datafree}); only the two solves use that
+relation. Every point is also repaired with the replicate calibration
+draws of Section~\ref{sec:exp-calibration}, the plan and its kept filters
+unchanged, to check that a difference between two variants does not depend on
+which calibration images were used; the scores reported are those of the main
+draw.
+
+\paragraph{The solve against the corrections.} At the points of
+Table~\ref{tab:res-representative} the solve scores above both corrections on
+every network (Table~\ref{tab:res-variants-point}). Across all points
+its median margin over the mean-and-variance correction lies between $1.89$ and
+$11.31\pp$ on every network and objective (Table~\ref{tab:res-draws}). On ResNet-20
+and the two detectors it is above that correction at every point, by at least
+$1.03\pp$, with the smallest margins at each network's least compressed plan; at
+YOLO-NAS-Pose-N's least compressed plans the two corrections already recover most
+of the unrepaired loss.
+The exception is SimpleCNN's least compressed plan, the same under
+both objectives, $0.201\,\%$ of the parameters removed, where the cut costs almost nothing and all
+five variants lie within $0.21\pp$. Everywhere
+else both solves are above the other three variants, at every point and in every
+draw.
+
+\input{sections/generated/res_representative_variants}
+
+\input{sections/generated/res_draws_table}
+
+\paragraph{The variance correction.} The solve with the variance correction and the
+plain solve are the closest pair: the median difference between them over the
+points is at most $0.23\pp$ on every network and objective
+(Table~\ref{tab:res-draws}), and nearly every change of order between calibration
+draws is between these two (Appendix~\ref{sec:app-draws}).
+Figure~\ref{fig:res-variants} follows their difference across YOLO-NAS-Pose-N's
+plans: the variance correction is behind at the least compressed plans and ahead
+from $30.327\,\%$ of the parameters removed, with every draw, by up to $0.73\pp$
+in the main draw.
+Under the multiply-accumulate objective its lead reaches $1.75\pp$ on
+YOLO-NAS-Pose-N and $3.62\pp$ on ResNet-20. Both solves are scored on plans built
+for the plain solve, which, if anything, favours the plain solve.
+
+\FloatBarrier
+
+\subsection{What the allocator builds}
+\label{sec:res-allocator}
+
+The allocator prices each plan by the sum of its layers' single-layer drops. On
+three of the four networks that sum misjudges the drop the cuts make together,
+mostly from below, so each operating point is chosen by measuring candidate plans,
+not read off the budget. What the allocator maximises decides which cost a plan
+saves. For computation alone, running the dense network on a smaller input does
+better than most plans, though it removes no parameter
+(Section~\ref{sec:res-savings}).
+
+\paragraph{Protocol.} Two steps set every plan, and both read the labelled
+planning images, never the evaluation split. The first is the sensitivity table, a
+single-layer measurement: each admitted producer is cut alone to each of the seven
+fractions of Section~\ref{sec:exp-selection}, repaired by the solve, and the
+network is scored on the planning images. The second is the allocation of Section~\ref{sec:m-allocation}: it chooses one fraction
+or none per producer so as to maximise the parameters removed, or under the second
+objective the multiply-accumulates removed, while the sum of the chosen
+single-layer drops stays within the penalty budget $\tau$. It therefore assumes
+that single-layer drops add.
+
+\paragraph{What the table prices.} Figure~\ref{fig:res-sensitivity} shows
+YOLO-NAS-Pose-N's table. The drops run from $-0.120$ to $56.030\pp$; 14 of the 490
+readings are negative, cuts that scored slightly above the dense network on the
+planning images, which the allocator counts as zero \eqref{eq:m-penalty}. The
+head's median drop is $0.04\pp$ at the smallest fraction removed and $4.44\pp$ at the largest, below the backbone's and the neck's
+at both.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_sensitivity_map.pdf}
+\caption{Single-layer measurement on YOLO-NAS-Pose-N, planning split: the drop in
+OKS average precision when one producer is cut alone to each fraction and repaired
+by the solve, for all 70 admitted producers in execution order. The colour scale is
+logarithmic above $0.1\pp$ and linear below it; the 14 negative readings, which the
+allocator counts as zero, take the palest colours.}
+\label{fig:res-sensitivity}
+\end{figure}
+
+\input{sections/generated/res_allocation_table}
+
+\begin{figure}[t]
+\centering
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{res_allocation_yolo_nas_pose_n.pdf}
+\caption{Every plan of both objectives on YOLO-NAS-Pose-N, planning split, under
+the solve: the drop the plan's cuts realise together against the sum of their
+single-layer drops, in points of OKS average precision. A plan above the dashed
+line lost more than the sum predicted.}
+\label{fig:res-allocation}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\centering
+\includegraphics[width=\linewidth]{res_allocation_rfdetr_large.pdf}
+\caption{The same on RF-DETR-Large, in points of box average precision. Every plan
+of both objectives lies above the line.}
+\label{fig:res-allocation-rfdetr}
+\end{minipage}
+\end{figure}
+
+\paragraph{Whether the sum predicts the drop.} Table~\ref{tab:res-allocation}
+compares, at every plan, the drop predicted by the sum of its single-layer drops
+with the drop its cuts cause together, both on the planning images and under the
+solve. On SimpleCNN the two agree within $0.75\pp$ at every plan. On ResNet-20 and
+RF-DETR-Large (Figure~\ref{fig:res-allocation-rfdetr}) the sum underestimates the
+drop at every plan of both objectives, by as much as $15.07\pp$ on ResNet-20. On
+YOLO-NAS-Pose-N (Figure~\ref{fig:res-allocation}) it is close at the three least
+compressed plans of the parameter objective and underestimates the drop from
+$17.954\,\%$ of the parameters removed on. The classifiers' plans are drawn in
+Appendix~\ref{app:additivity}. Why the sum misses is not measured: cuts can
+interact, and an allocator that picks the layers measured cheapest also picks some
+whose drop was measured too low.
+
+\FloatBarrier
+
+\paragraph{The operating point is chosen by measurement.} Because the sum misjudges
+the drop, the budget cannot be set from the accuracy one is willing to lose. The
+operating points are chosen instead as Section~\ref{sec:exp-allocator} describes:
+the allocation is solved at sixteen budgets, each plan is repaired and scored on
+the planning images, and each target keeps the most compressed plan whose measured
+drop meets it. Only the budget is searched; the allocator still decides which
+layers are cut and by how much, and the search costs less than the single-layer
+table on every network (Section~\ref{sec:lim-scope}). The targets reach
+$20\pp$, beyond the largest budget, since a plan's measured drop can exceed its
+budget; both lists are in Appendix~\ref{sec:app-grid}. At the operating points of
+Table~\ref{tab:res-representative}, the drop measured on the planning images is
+larger, on all four networks, than the loss the same plan shows on the evaluation
+split; the cause is not measured.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_objectives_yolo_nas_pose_n.pdf}
+\caption{Allocated operating points of both objectives on YOLO-NAS-Pose-N,
+evaluation split: OKS average precision after the solve against the parameters
+removed (left) and the multiply-accumulates removed (right). Hollow markers are
+points that another allocated point dominates on that plane. The crosses are the
+dense network at a smaller input. The ringed
+point is the one in Table~\ref{tab:res-representative}.}
+\label{fig:res-objectives-yolo}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_objectives_rfdetr_large.pdf}
+\caption{The same on RF-DETR-Large, box average precision after the solve.}
+\label{fig:res-objectives-rfdetr}
+\end{figure}
+
+\paragraph{The two objectives.} Figures~\ref{fig:res-objectives-yolo}
+and~\ref{fig:res-objectives-rfdetr} place both objectives' points of each
+detector, after the solve, on the plane of parameters removed and on the plane of
+multiply-accumulates removed. A point is \emph{dominated} when another point of
+the same network, under either objective, removes at least as much at a score at
+least as high and is strictly better in one. On both detectors each objective's
+points are undominated on the plane it maximises, and few survive on the other:
+on the multiply-accumulate plane the parameter objective keeps 1 of its 11 points
+on YOLO-NAS-Pose-N and 2 of 8 on RF-DETR-Large, and on the parameter plane the
+multiply-accumulate objective keeps 1 of 7 and 2 of 7. The plan of
+Table~\ref{tab:res-representative}, $13.338\,\%$ of YOLO-NAS-Pose-N's
+multiply-accumulates removed at $0.5664$, is dominated by the
+multiply-accumulate objective's plans at $13.429\,\%$ ($0.5908$) and $15.925\,\%$
+($0.5837$). The two objectives build different plans because a weight costs as
+many multiply-accumulates as the positions it is applied at, which differ from
+layer to layer. The plan of Table~\ref{tab:res-representative} takes $78.6\,\%$ of
+the parameters it removes from YOLO-NAS-Pose-N's backbone, where they carry few
+multiply-accumulates, which is why it removes $30.3\,\%$ of the parameters but only
+$13.3\,\%$ of the multiply-accumulates (Appendix~\ref{app:arch-profile}).
+
+\subsubsection{What the plans save}
+\label{sec:res-savings}
+
+\paragraph{A smaller input.} Running a network on smaller images also reduces its
+computation, with no training, but keeps every parameter. The crosses in the
+right-hand panels of Figures~\ref{fig:res-objectives-yolo}
+and~\ref{fig:res-objectives-rfdetr} are the dense networks at 576 and 512 pixels
+(their scores are in Appendix~\ref{app:smaller-inputs}). On the plane of
+multiply-accumulates removed they dominate every plan of both detectors except the
+few least compressed of each objective, so for computation alone a smaller input
+does better over most of the measured range. The plans are those one allocator
+builds, not the best attainable at their cost. RF-DETR-Large is the case most
+favourable to a smaller input: its published medium size differs from the large
+one only in its input, 576 against 704 pixels~\cite{robinson2025rfdetr}. Where
+the storage of the weights is the constraint, only removing parameters reduces it.
+
+\paragraph{Pruning at a smaller input.} The two can be combined. Every allocated
+plan, cut and repaired at the native input, was also run at both smaller inputs
+(Appendix~\ref{app:smaller-inputs}). On YOLO-NAS-Pose-N pruning adds to the smaller
+input: at each input the least compressed plan of each objective keeps the score of
+the dense network at that input, within $0.2\pp$, while also removing about
+$12\,\%$ of the parameters and more of the multiply-accumulates. On RF-DETR-Large it
+costs score: at 576 and 512 pixels even the best plan scores $2.18$ and $2.46\pp$
+below the dense network at the same input.
+
+\paragraph{Latency.} Every plan of both objectives on the two detectors was rebuilt
+as it was evaluated and timed against the dense network, in single precision,
+without reading any score (Table~\ref{tab:res-latency}; every network in
+Appendix~\ref{app:latency}). A GPU is used fully only when it processes many images
+at once, so on one NVIDIA A10G each network is timed in PyTorch at batch 32; on a
+CPU with four logical cores it is timed one image at a time, as a graph exported
+to ONNX.
+
+\input{sections/generated/res_latency_table}
+
+On the CPU the time falls almost in proportion to the multiply-accumulates removed:
+at the median over the plans, the share of time saved is $0.80$ and $0.90$ of the
+share of multiply-accumulates removed, on YOLO-NAS-Pose-N and RF-DETR-Large. On the
+GPU at batch 32 it is $0.36$ and $0.41$, less than half. One image at a time, the
+GPU gains nothing on YOLO-NAS-Pose-N: it computes for only $4.53$\,ms of the
+$13.12$\,ms the dense network takes per image and waits for the rest, and only the
+computing part shrinks. The dense
+network at a smaller input was not timed.
+
+\subsection{Association with a layer statistic}
+\label{sec:res-mechanism}
+
+Within each of the three networks measured, the solve tends to add most to the
+task score, beyond the mean-shift correction, at the layers whose removed channels
+the surviving ones predict best. That prediction is read from one pass of the
+calibration images, before any evaluation.
+
+\paragraph{What the solve can add.} The mean-shift correction restores only the mean of what the
+removed channels contributed (Section~\ref{sec:m-datafree}). The solve can do more
+only through the correlation term of \eqref{eq:m-twoterms}: the part of the
+removed channels' variation that the surviving channels share, and can therefore
+stand in for. How large that part is differs from layer to layer, and it depends
+on the activations and on the consumer's weights, which weigh the removed inputs.
+The measurement asks whether the task score follows this layer-level quantity
+across layers. This does not follow automatically: a consumer's error passes
+through every later layer
+before it reaches the output, and the score reads that output through thresholds
+and a ranking.
+
+\paragraph{What is measured.} Table~\ref{tab:res-quantities} lists the quantities.
+Two are read on one consumer, on the calibration images. The first, $R^2_{y^*}$,
+compares the consumer's output error after the solve, $J_\lambda$, with its error
+after the mean-shift correction, $J_{\mathrm{ms}}$. Both are the mean squared error
+\eqref{eq:m-objective} summed over the consumer's output channels, so each is the
+trace of an error covariance, a sum of variances. The mean shift leaves exactly the
+variance term of \eqref{eq:m-jnorepair}, $J_{\mathrm{ms}} =
+\tr(W_P\Sigma_{PP}W_P\T)$: the fluctuation of the removed channels as the consumer
+weighs them. Without the ridge the solve leaves $J^\star =
+\tr(W_P\Sigma_{P|S}W_P\T)$ \eqref{eq:m-jstar}, so
+\begin{equation}
+  R^2_{y^*} \;=\; 1 - J_\lambda / J_{\mathrm{ms}}
+  \label{eq:res-r2y}
+\end{equation}
+is, at $\lambda = 0$, the correlation term of \eqref{eq:m-twoterms} divided by the variance term: the
+share of the removed channels' contribution that the survivors predict. It is the
+coefficient of determination of CORP~\cite{zhang2026corp}. Being a ratio of two
+errors of the same layer, it does not depend on the scale of that layer's output,
+so it can be compared across layers, which a raw error cannot
+(Section~\ref{sec:rw-lineage}). The second, $R^2_x$, asks the same question of the
+removed inputs themselves, with every channel weighted equally and the consumer's
+weights left out. Its $\Sigma_e$ is the covariance of what a ridged linear
+prediction from the survivors misses, the ridged counterpart of $\Sigma_{P|S}$. It
+checks that no conclusion rests on the weighting by $W_P$.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l l p{0.22\linewidth} Y@{}}
+\toprule
+\textbf{Quantity} & \textbf{Definition} & \textbf{Read on} & \textbf{Meaning} \\
+\midrule
+$R^2_{y^*}$ & $1 - J_\lambda/J_{\mathrm{ms}}$ & a consumer's output, calibration images & share of the consumer's error left after the mean shift that the solve removes \\
+$R^2_x$ & $1 - \tr\Sigma_e/\tr\Sigma_{PP}$ & the removed inputs, calibration images & share of the removed inputs' variance that the survivors predict \\
+incremental recovery & $1 - d_{\mathrm{solve}}/d_{\mathrm{ms}}$ & task score, planning images & share of the drop left after the mean shift that the solve removes \\
+gain & $d_{\mathrm{ms}} - d_{\mathrm{solve}}$ & task score, planning images & the same difference, in points of the measure \\
+\bottomrule
+\end{tabularx}
+\caption{The quantities of Section~\ref{sec:res-mechanism}, for one producer cut
+alone. $J$ and $\Sigma$ are those of Chapter~\ref{ch:method}, $\Sigma_e$ the
+covariance of what a ridged prediction of the removed inputs from the surviving
+ones misses, and $d_{\mathrm{ms}}$, $d_{\mathrm{solve}}$ the single-layer drops
+after the mean shift and after the solve. Each share is $1$ when the survivors
+predict the removed channels exactly.}
+\label{tab:res-quantities}
+\end{table}
+
+The other two quantities are read on the task, from the single-layer
+measurement. Let $d_{\mathrm{ms}}$ and $d_{\mathrm{solve}}$ be the drops in task
+score when the producer is cut alone and repaired by the mean-shift correction and
+by the solve. The \emph{incremental recovery}, $1 - d_{\mathrm{solve}}/d_{\mathrm{ms}}$,
+is $R^2_{y^*}$ one level up: the share of the drop left after the mean shift that
+the solve removes. It is $0$ when the solve does no better than the mean shift and
+$1$ when it removes the whole drop. The \emph{gain}, $d_{\mathrm{ms}} -
+d_{\mathrm{solve}}$, is the same difference in points of the measure.
+
+\paragraph{How the association is measured.} The setting is the single-layer
+measurement on the planning images: each admitted producer of ResNet-20,
+YOLO-NAS-Pose-N and RF-DETR-Large is cut alone to each fraction and repaired by
+the mean shift and by the solve. One layer is cut at a time because only then can
+a change in the task score be attributed to that layer; the result therefore
+concerns layers, not the allocated plans. The statistic needs one pass of the
+calibration images through the dense network. Each consumer's input covariance is accumulated
+once at full width, and every fraction's split into survivors and removed channels
+is a submatrix of it. The survivors are all of the consumer's surviving inputs,
+including those a concatenation brings from other branches, and the ridge is the
+one the repair uses. A producer with several consumers contributes one value, its
+consumers' numerators and denominators summed, each weighted by its number of
+output positions. Both sides are read on training images, and neither is held out:
+the selector chose each cut's removed channels to minimise the solve's residual
+$J_\lambda$ on the same calibration images on which $R^2_{y^*}$ is computed. At each fraction, Spearman's coefficient across the producers measures
+whether the statistic and the incremental recovery order them the same way. It is
+$+1$ when the two orders agree and $0$ when they are unrelated, and because it uses
+ranks it assumes no particular shape for the relation. The incremental recovery
+divides by $d_{\mathrm{ms}}$, and a ratio of two small drops is mostly noise, so a
+producer is \emph{retained} only where $d_{\mathrm{ms}}$ is at least $0.5\pp$. With a
+floor of $0.25$ or $1\pp$ instead, every coefficient below stays positive. No coefficient is given with
+fewer than five retained producers, which leaves out SimpleCNN and its four
+producers.
+
+\paragraph{The association.} Figure~\ref{fig:res-mechanism-scatter} shows every
+retained producer at the middle fraction, $0.5$. Spearman's coefficient is $+0.88$
+on ResNet-20 (8 of its 9 producers retained), $+0.73$ on YOLO-NAS-Pose-N (64 of 70)
+and $+0.90$ on RF-DETR-Large (30 of 37). It is positive at every fraction of all
+three networks, and against the gain too (Appendix~\ref{app:mechanism}); on
+ResNet-20 enough producers are retained only from $0.5$. The two weakest
+coefficients against the incremental recovery, $+0.24$ on YOLO-NAS-Pose-N at $0.875$ and $+0.31$ on RF-DETR-Large
+at $0.25$, cannot be told apart from zero. The producers of one network share its
+data, its training and its structure, so they are not independent repetitions, and
+ResNet-20's eight or nine give a direction rather than a precise value. $R^2_x$
+gives coefficients within $0.11$ of those of $R^2_{y^*}$ at every fraction, so the
+consumer's weights change little.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{res_mechanism_scatter.pdf}
+\caption{Single-layer measurement on the planning split, at half of each producer's
+filters removed: the layer-level share \eqref{eq:res-r2y} against the task-level
+share the solve removes beyond the mean-shift correction, one point per retained
+producer, coloured by section. On YOLO-NAS-Pose-N the head's producers sit together
+at high $R^2_{y^*}$.}
+\label{fig:res-mechanism-scatter}
+\end{figure}
+
+\paragraph{Depth and section.} Layers differ in more than the statistic: in
+depth, in the type of module, in how severe the cut is and in how much it costs,
+and the measurement does not separate these. Two checks ask how much of the
+association they could explain. On YOLO-NAS-Pose-N the statistic rises with depth,
+and depth alone is associated with the incremental recovery at the smaller
+fractions; with the effect of depth removed (partial rank correlation), the
+association stays between $+0.58$ and $+0.72$. Within the backbone and the neck it
+stays positive at every fraction, but in the head it is weak or negative from
+$0.375$ to $0.75$ (Table~\ref{tab:app-mech-sections-yolonasposen}). The head's
+producers sit together at high $R^2_{y^*}$ (Figure~\ref{fig:res-mechanism-scatter})
+and high incremental recovery, so part of the pooled $+0.73$ is a difference
+between the head and the rest of the network. With depth removed the association
+stays positive on RF-DETR-Large and ResNet-20 too, and within RF-DETR-Large's
+backbone alone (Table~\ref{tab:app-mech-sections-rfdetrlarge}).
+
+\paragraph{What it means.} A layer's removed channels can be largely mixtures of
+the channels that survive, or they can carry something the survivors do not. In
+the first case the solve rebuilds most of what the cut removed. In the second,
+the solve can do little more than the mean shift does. The association shows
+that, across the layers of each network, the task score tends to follow this
+difference. The statistic describes how much the solve adds over the mean shift
+at a layer, not whether cutting that layer is cheap, so it is not a rule for
+choosing cuts.

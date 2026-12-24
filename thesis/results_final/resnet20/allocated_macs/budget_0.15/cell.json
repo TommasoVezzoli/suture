@@ -1,0 +1,47 @@
+{
+ "model": "resnet20",
+ "target": "propagated",
+ "l2": 0.001,
+ "ridge_form": "relative",
+ "varcorr_sigma": "captured",
+ "max_samples": null,
+ "calib_seed": 0,
+ "calib_batches": null,
+ "calib_batch": null,
+ "metric": "obc_greedy",
+ "scores_sha256": "5e3ad927a680",
+ "plan_metric": "obc_greedy",
+ "plan_sha256": "a0dd3eafde55",
+ "selection_ablation": false,
+ "decompose": true,
+ "points": [
+  "allocated"
+ ],
+ "arms": [
+  "none",
+  "mean_shift",
+  "mean_var",
+  "full",
+  "full_var"
+ ],
+ "seeds": [
+  0
+ ],
+ "invocations": [
+  {
+   "arms": [
+    "none",
+    "mean_shift",
+    "mean_var",
+    "full",
+    "full_var"
+   ],
+   "points": [
+    "allocated"
+   ],
+   "seeds": [
+    0
+   ]
+  }
+ ]
+}
