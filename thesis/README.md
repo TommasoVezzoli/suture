@@ -4,7 +4,8 @@
 Tommaso Vezzoli, MSc in Artificial Intelligence, Bocconi University, 2026.
 Supervisors: Chiara Plizzari and Luca Biggio.
 
-The PDF is [`thesis.pdf`](thesis.pdf); its LaTeX sources are in [`latex/`](latex/).
+The PDF is [`thesis.pdf`](thesis.pdf), the text of the submitted thesis with a title page added for this
+copy. Its LaTeX sources are in [`latex/`](latex/).
 
 ## Abstract
 
