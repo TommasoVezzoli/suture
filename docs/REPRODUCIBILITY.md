@@ -11,13 +11,15 @@ checkpoint. The plans are rebuilt from the committed sensitivity tables, which n
 checkpoints, because the parameters a plan removes are counted on the network:
 
 ```bash
+pip install -e ".[thesis]"      # Python 3.10
 cd thesis
 python scripts/verify_derived_tables.py              # every derived table regenerates identically
 python scripts/verify_reproduction.py --all-plans    # every plan is allocated again and compared
 ```
 
 `verify_derived_tables.py --with-reachable-mass` also rebuilds the operation counts and the
-reachable parameters, which loads the four checkpoints.
+reachable parameters, which loads the four checkpoints. The comparison is exact, so a newer Python with a
+newer numpy can report two tables as different when only the last digit has changed.
 
 ## 2. Environment
 

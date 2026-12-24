@@ -1,7 +1,10 @@
 # suture
 
-**Remove filters from a trained network, then repair the layers that read them. No training, no
-labels, no gradients.**
+**Remove filters from a trained network, then repair the layers that follow. The repair needs no
+training, no labels and no gradients.**
+
+Removing 30 % of YOLO-NAS-Pose-N's parameters drops its keypoint AP on COCO from 0.60 to 0.24. The
+repair brings it back to 0.57.
 
 Structured pruning deletes whole filters, which gives a smaller network that runs on standard
 hardware. It also breaks the network: the layers that read the deleted filters were trained with them
@@ -25,8 +28,9 @@ are the same cut, without and with the repair.
 | YOLO-NAS-Pose-N, COCO | keypoint AP | 0.6008 | 0.2388 | **0.5664** | 30.3 % | 13.3 % |
 | RF-DETR-Large, COCO | box AP | 0.5652 | 0.3820 | **0.5265** | 16.0 % | 11.6 % |
 
-Each row is the most compressed plan measured whose repaired score is within 0.05 of the original. The
-networks differ in task and metric, so compare within a row only. Every plan, repair variant and
+How much to cut from each layer was planned on separate labelled images. Each row is the most compressed
+plan whose repaired score is within 0.05 of the original, picked once the scores were known. The networks
+differ in task and metric, so compare within a row only. Every plan, repair variant and
 running time is in [`thesis/results_final/RESULTS.md`](thesis/results_final/RESULTS.md).
 
 ## Install

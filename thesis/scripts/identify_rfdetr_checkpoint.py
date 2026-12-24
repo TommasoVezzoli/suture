@@ -22,8 +22,8 @@ from pathlib import Path
 _REPO = Path(__file__).resolve().parents[2]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
-_EXTRAS = __import__("networks.vendored", fromlist=["x"]).extras_dir(required=False)
-if _EXTRAS.is_dir() and str(_EXTRAS) not in sys.path:
+_EXTRAS = __import__("networks.vendored", fromlist=["x"]).extras_dir()
+if str(_EXTRAS) not in sys.path:
     sys.path.append(str(_EXTRAS))
 
 

@@ -12,8 +12,8 @@ Description:        Gates for `engine.workflow`, `engine.pipeline` and the CLI.
                         does not carry must read `None`, because
                         `docs/PROTOCOL.md` only stays enforceable while each
                         protocol constant has exactly one home.
-                      * `pipeline` RAISES where the two checkouts genuinely
-                        differ, rather than approximating. A near-match that
+                      * `pipeline` RAISES for what it does not support,
+                        rather than approximating. A near-match that
                         behaves differently is found in a result; an import
                         error is found immediately.
                       * `cli/__main__.py` is INERT ON IMPORT. Without its
@@ -144,7 +144,7 @@ def test_stages_reads_and_never_writes(tmp_path):
 
 
 # ---------------------------------------------------------------------------
-# pipeline: delegates, and refuses where the repos differ
+# pipeline: delegates, and refuses what it does not support
 # ---------------------------------------------------------------------------
 
 class _Net(nn.Module):

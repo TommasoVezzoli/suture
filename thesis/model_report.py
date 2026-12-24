@@ -19,9 +19,9 @@ Description:        The size-and-coverage report for a network: parameters,
                     on, so `--all` fans out into fresh interpreters rather than
                     building four networks in one.
 
-                    Usage:
-                      python scripts/model_report.py --model yolo_nas_pose_n
-                      python scripts/model_report.py --all --markdown
+                    Usage (from the repository root):
+                      python -m thesis.model_report --model yolo_nas_pose_n
+                      python -m thesis.model_report --all --markdown
 ===============================================================================
 """
 from __future__ import annotations
@@ -143,9 +143,8 @@ def main() -> int:
              f'{cov.get("modified_share_pct", float("nan")):>6.2f} %')
 
     doc = {
-        "_produced_by": "suture/utils/model_report.py",
+        "_produced_by": "thesis/model_report.py",
         "_produced": str(datetime.date.today()),
-        "_shared_core": "suture/utils/accounting.py, byte-identical in both checkouts",
         "networks": {r["model"]: r for r in reports},
     }
     if args.out:

@@ -73,10 +73,12 @@ across two of them.
 
 ## Checking the evidence
 
-Neither check needs a GPU or a dataset. The first needs nothing beyond this repository; the second
-loads the four checkpoints, to count the parameters each plan removes.
+Neither check needs a GPU or a dataset. The first needs Python 3.10 and the packages installed below; the
+second also loads the four checkpoints, to count the parameters each plan removes, and so needs the full
+environment of [`docs/REPRODUCIBILITY.md`](../docs/REPRODUCIBILITY.md) for the two detectors.
 
 ```bash
+pip install -e ".[thesis]"      # Python 3.10
 cd thesis
 python scripts/verify_derived_tables.py               # every derived table regenerates byte for byte
 python scripts/verify_reproduction.py --all-plans     # every plan is allocated again, identically
@@ -84,7 +86,8 @@ python scripts/verify_reproduction.py --all-plans     # every plan is allocated 
 
 `verify_derived_tables.py --with-reachable-mass` also rebuilds the operation-count and
 reachable-parameter tables, which needs the four checkpoints
-([`docs/REPRODUCIBILITY.md`](../docs/REPRODUCIBILITY.md)). The settings behind every number are in
+([`docs/REPRODUCIBILITY.md`](../docs/REPRODUCIBILITY.md)). The comparison is exact, so a newer Python with a
+newer numpy can report two tables as different when only the last digit has changed. The settings behind every number are in
 [`docs/PROTOCOL.md`](../docs/PROTOCOL.md).
 
 ## Rebuilding the tables and figures
