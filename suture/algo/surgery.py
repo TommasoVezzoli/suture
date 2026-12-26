@@ -30,13 +30,14 @@ BATCHNORM_TYPES = (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d)
 # -----------------------------------------------------------------------------
 
 def _conv_like(conv: nn.Conv2d, c_in: int, c_out: int) -> nn.Conv2d:
-    """Fresh Conv2d with `conv`'s kernel, stride, padding, dilation, groups,
-    bias flag, device and dtype, but `c_in` inputs and `c_out` outputs."""
+    """Fresh Conv2d with `conv`'s kernel, stride, padding and its mode, dilation,
+    groups, bias flag, device and dtype, but `c_in` inputs and `c_out` outputs."""
     has_bias = conv.bias is not None
     fresh = nn.Conv2d(in_channels=c_in, out_channels=c_out,
                       kernel_size=conv.kernel_size, stride=conv.stride,
                       padding=conv.padding, dilation=conv.dilation,
-                      groups=conv.groups, bias=has_bias)
+                      groups=conv.groups, bias=has_bias,
+                      padding_mode=conv.padding_mode)
     return fresh.to(device=conv.weight.device, dtype=conv.weight.dtype)
 
 
@@ -102,7 +103,7 @@ def fold_bn_into_conv(conv: nn.Conv2d, bn: nn.BatchNorm2d) -> nn.Conv2d:
 
     fused = nn.Conv2d(conv.in_channels, conv.out_channels, conv.kernel_size,
                       conv.stride, conv.padding, conv.dilation, conv.groups,
-                      bias=True)
+                      bias=True, padding_mode=conv.padding_mode)
     fused = fused.to(device=w.device, dtype=w.dtype)
     fused.weight.data = new_weight
     fused.bias.data = new_bias

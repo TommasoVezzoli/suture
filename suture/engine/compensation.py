@@ -31,9 +31,8 @@ from typing import Callable, Iterable, Sequence
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
-from suture.engine._wiring import channel_patch_rows
+from suture.engine._wiring import channel_patch_rows, input_patches, new_consumer_like
 from suture.engine._wiring import consumer_geometry as _consumer_geometry
 
 
@@ -246,8 +245,7 @@ def consumer_batch_rows(consumer: nn.Conv2d | nn.Linear, geom: dict, x: torch.Te
         rows_x = feats.index_select(1, row_idx).t()
         rows_y = y.reshape(-1, geom["c_out"]).t()
         return rows_x, rows_y, (_sq_and_sum(feats, 0) if partial else None)
-    cols = F.unfold(x, kernel_size=(kh, kw), stride=consumer.stride,
-                    padding=consumer.padding, dilation=consumer.dilation)
+    cols = input_patches(consumer, x)
     picked = cols.index_select(1, row_idx)                   # [N, d, L]
     n_rows = picked.shape[1]
     n_samples = picked.shape[0] * picked.shape[2]
@@ -470,19 +468,10 @@ def build_compensated_consumer(pruned_consumer: nn.Conv2d | nn.Linear,
             f"[c_out={c_out}, c_in*kh*kw={width}]; capture and cut must use the "
             "same kept channels")
 
-    ref = pruned_consumer.weight
-    with_bias = bool(fit_bias)
-    if geom["kind"] == "linear":
-        layer = nn.Linear(c_in, c_out, bias=with_bias)
-    else:
-        layer = nn.Conv2d(c_in, c_out, (kh, kw), stride=pruned_consumer.stride,
-                          padding=pruned_consumer.padding,
-                          dilation=pruned_consumer.dilation,
-                          groups=pruned_consumer.groups, bias=with_bias)
-    layer = layer.to(device=ref.device, dtype=ref.dtype)
-    layer.weight.copy_(W.reshape(layer.weight.shape).to(ref.dtype))
-    if with_bias:
-        layer.bias.copy_(b.to(ref.dtype))
+    layer = new_consumer_like(pruned_consumer, bias=bool(fit_bias))
+    layer.weight.copy_(W.reshape(layer.weight.shape).to(layer.weight.dtype))
+    if layer.bias is not None:
+        layer.bias.copy_(b.to(layer.bias.dtype))
     return layer
 
 

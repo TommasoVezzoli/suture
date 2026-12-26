@@ -45,11 +45,11 @@ from typing import Callable, Iterable, Sequence
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 from suture.engine._wiring import (
     channel_patch_rows,
     consumer_geometry,
+    input_patches,
     new_consumer_like,
     normalise_consumer_spec as _normalise_consumer_spec,
     producer_out_width,
@@ -206,10 +206,7 @@ def accumulate_paired_grams(
                     f"the source consumer ran {len(calls['x'])} times and the target "
                     f"{len(calls['y'])}; the calls cannot be paired")
             for x, y in zip(calls["x"], calls["y"]):
-                patches = F.unfold(
-                    x, kernel_size=(kh, kw), dilation=source_consumer.dilation,
-                    padding=source_consumer.padding, stride=source_consumer.stride,
-                )                                               # [B, d, L]
+                patches = input_patches(source_consumer, x)      # [B, d, L]
                 d, M = patches.shape[1], patches.shape[0] * patches.shape[2]
                 Yk = y.permute(1, 0, 2, 3).reshape(c_out, -1)
                 if Yk.shape[1] != M:

@@ -23,6 +23,7 @@ from typing import Sequence
 import torch
 import torch.nn as nn
 
+from suture.algo.plain import has_own_forward
 
 #: Largest relative change of a consumer's surviving inputs that still admits a
 #: cut. Channel-wise layers reproduce the survivors up to rounding error, while a
@@ -53,7 +54,11 @@ def trace_candidates(model: nn.Module, input_size, *, device: str = "cpu",
         ``cat([y, pool(y), ...])`` block;
     ``shared_consumer``
         several producers each fill one consumer's entire input, so they could
-        only be cut together.
+        only be cut together;
+    ``custom_forward``
+        the producer or a consumer is a subclass that computes something other
+        than its base class, which a rebuilt layer would lose
+        (`algo.plain.make_plain` rewrites the common cases first).
 
     With ``fold_linear`` a convolution may also reach a Linear through a
     channel-major flatten (see `utils.topology.discover_consumers`). Returns
@@ -120,6 +125,9 @@ def _blockers(name, producer, links, consumers, summed, tied) -> list[str]:
         found.append("multi_offset_consumer")
     if name in tied:
         found.append("shared_consumer")
+    if any(has_own_forward(layer) for layer in
+           (producer, *(consumers[n] for n in names if n in consumers))):
+        found.append("custom_forward")
     return found
 
 
@@ -172,8 +180,12 @@ def _prefilter(model: nn.Module, input_size, producer_type, *,
 
 # Admission: cut each candidate for real and check what its consumers receive.
 
-def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> dict[str, list]:
-    """First positional input of each named module, one entry per call, for one forward of ``x``."""
+def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> tuple[dict[str, list], list]:
+    """What one forward of ``x`` feeds each named module, and the shapes it returns.
+
+    The first is the module's first positional input, one entry per call.
+    """
+    from suture.algo.attention import _tensors
     from suture.utils.modules import get_layer
 
     received: dict[str, list] = {n: [] for n in names}
@@ -184,11 +196,11 @@ def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> dict[str, list
     handles = [get_layer(model, n).register_forward_hook(recorder(n)) for n in names]
     try:
         with torch.inference_mode():
-            model(x)
+            shapes = [tuple(t.shape) for t in _tensors(model(x))]
     finally:
         for handle in handles:
             handle.remove()
-    return received
+    return received, shapes
 
 
 def _survivor_change(consumer: nn.Module, dense: list, cut: list, keep_abs, patch) -> float:
@@ -224,7 +236,7 @@ def _exact_fp32():
         torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = saved
 
 
-def _probe(model, item, x, specs, dense, probe_ratio, device):
+def _probe(model, item, x, specs, dense, shapes, probe_ratio, device):
     """Cut ``item`` on a copy of ``model``; return why it fails, or None if it passes."""
     from suture.algo.pruning import prune_producer_layer
     from suture.utils.modules import get_layer
@@ -237,7 +249,9 @@ def _probe(model, item, x, specs, dense, probe_ratio, device):
             post_bn_name=item.get("post_bn_name"), selection="l2",
             device=device, groups=item.get("groups", 1))
         trial.eval()
-        after = _consumer_inputs(trial, [s["name"] for s in specs], x)
+        after, shapes_after = _consumer_inputs(trial, [s["name"] for s in specs], x)
+        if shapes_after != shapes:
+            return "model_output: the network returns this layer's channels"
         change = {}
         for spec in specs:
             consumer = spec["name"]
@@ -263,11 +277,11 @@ def admit_prunable(model: nn.Module, candidates: Sequence[dict], input_size, *,
     For every candidate, a deep copy of the network is cut at ``probe_ratio``
     (largest-L2 filters kept: only the wiring is under test, not the choice of
     channels) and run on one seeded random batch. A candidate is refused when the
-    cut or the forward raises, or when any consumer's surviving input channels
-    differ from the dense network's by more than `SURVIVOR_RTOL`. The second test
-    matters because the repair calibrates on the uncut network: it is exact only
-    if everything between producer and consumer acts channel by channel, which a
-    normalisation across channels does not.
+    cut or the forward raises, when the network's outputs change shape, or when any
+    consumer's surviving input channels differ from the dense network's by more
+    than `SURVIVOR_RTOL`. The last test matters because the repair calibrates on
+    the uncut network: it is exact only if everything between producer and consumer
+    acts channel by channel, which a normalisation across channels does not.
 
     Returns:
         ``(admitted, rejected)``: the passing items as given, and a
@@ -284,12 +298,12 @@ def admit_prunable(model: nn.Module, candidates: Sequence[dict], input_size, *,
         specs[item["conv_name"]] = [normalise_consumer_spec(link, int(item["c_out"]))
                                     for link in item["next_layer_names"]]
     every_consumer = {s["name"] for group in specs.values() for s in group}
-    dense = _consumer_inputs(model, every_consumer, x)
+    dense, shapes = _consumer_inputs(model, every_consumer, x)
 
     admitted, rejected = [], []
     for item in candidates:
         name = item["conv_name"]
-        reason = _probe(model, item, x, specs[name], dense, probe_ratio, device)
+        reason = _probe(model, item, x, specs[name], dense, shapes, probe_ratio, device)
         if reason is None:
             admitted.append(item)
         else:

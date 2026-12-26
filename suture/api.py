@@ -51,7 +51,8 @@ class Compressed:
         model:         the compressed network, in eval mode.
         plan:          one item per cut layer, with the filters it keeps.
         refused:       ``{layer: reason}`` for every layer that cannot be cut.
-        params_before: parameters of the network as given.
+        params_before: parameters of the network as given, a layer whose weight is
+                       computed at every call counting as an ordinary one.
         params_after:  parameters of the compressed network.
     """
 
@@ -93,16 +94,20 @@ def find_prunable(model: nn.Module, input_size: Sequence[int], *,
 
     Every candidate is cut on a copy of the network and a random input of shape
     ``input_size`` (N, C, H, W) is forwarded: a layer is accepted only if its
-    consumers' surviving inputs do not change. ``linear=True`` also considers
-    the output features of `nn.Linear` layers.
+    consumers' surviving inputs do not change and the outputs keep their shape.
+    ``linear=True`` also considers the output features of `nn.Linear` layers.
 
     Returns:
         ``(items, refused)``: plan items for `compress`, and ``{layer: reason}``.
     """
     from suture.algo.discovery import conv_prunable_set, linear_prunable_set
+    from suture.algo.plain import make_plain
 
     probe = copy.deepcopy(model).eval()
-    device = next(probe.parameters()).device
+    first = next(probe.parameters())
+    device = first.device
+    noise = torch.randn(tuple(input_size), generator=torch.Generator().manual_seed(0))
+    make_plain(probe, noise.to(device, first.dtype))
     items, rejected = conv_prunable_set(probe, tuple(input_size), device=device,
                                         with_rejects=True, fold_linear=True)
     if linear:
@@ -137,7 +142,12 @@ def _params(model: nn.Module) -> int:
 
 
 def _prepare(model, images, selection, linear, skip):
-    """A copy of the network, the images on its device and the layers to consider."""
+    """A copy of the network, the images on its device and the layers to consider.
+
+    Layers that compute their weight at every call hold it as an ordinary weight in
+    the copy (`algo.plain`).
+    """
+    from suture.algo.plain import make_plain
     from suture.engine.compensation import SELECTIONS
 
     if selection not in SELECTIONS:
@@ -151,6 +161,7 @@ def _prepare(model, images, selection, linear, skip):
     unknown = skip - {name for name, _ in net.named_modules()}
     if unknown:
         raise ValueError(f"skip names layers the network does not have: {sorted(unknown)}")
+    make_plain(net, images[0][:1].to(next(net.parameters()).dtype))
     items, refused = find_prunable(net, images[0][:1].shape, linear=linear)
     return net, images, [i for i in items if i["conv_name"] not in skip], refused
 

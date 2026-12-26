@@ -196,6 +196,11 @@ The surgery functions default to the L2 norm of the filters when no selection is
   channels, cut equally in every head. Query and key channels pass through the softmax and have no
   closed-form repair.
 - **Normalisation across channels** between producer and consumer is refused (§3).
+- **Layers that compute their weight at every call** (weight or spectral normalisation, weight
+  standardisation) are first rewritten as ordinary layers holding the weight that runs, and only if the
+  output is the same (`algo.plain.make_plain`). Any other subclass that replaces the forward of a
+  convolution or linear layer is refused, as a producer and as a consumer.
+- **The network's outputs keep their shape.** A producer whose channels the network returns is refused.
 
 ## 9. Implementation map and defaults
 
@@ -208,6 +213,7 @@ The surgery functions default to the L2 norm of the filters when no selection is
 | wiring discovery by tracing | `suture/utils/topology.py` |
 | admission by cutting and comparing | `suture/algo/discovery.py` |
 | attention conversion | `suture/algo/attention.py` |
+| layers with a computed weight, made ordinary | `suture/algo/plain.py` |
 | allocation | `suture/algo/allocation.py` |
 | selector panel | `suture/engine/selection.py` |
 | parameter and operation counts | `suture/utils/accounting.py`, `suture/utils/flops.py` |

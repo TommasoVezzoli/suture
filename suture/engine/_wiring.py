@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from typing import Sequence
 
+import torch
+import torch.nn.functional as F
 from torch import nn
 
 
@@ -173,8 +175,9 @@ def new_consumer_like(consumer, *, c_in: int | None = None,
                       c_out: int | None = None, bias: bool = True):
     """New layer of `consumer`'s type and shape, to receive solved parameters.
 
-    The write-back fills in the weights; nothing is copied here. A Conv2d keeps the kernel, stride, padding, dilation and groups
-    of `consumer`; device and dtype follow its weight.
+    The write-back fills in the weights; nothing is copied here. A Conv2d keeps the
+    kernel, stride, padding and its mode, dilation and groups of `consumer`;
+    device and dtype follow its weight.
 
     Args:
         consumer:    the already cut consumer to imitate.
@@ -192,8 +195,24 @@ def new_consumer_like(consumer, *, c_in: int | None = None,
                       kernel_size=(shape["kh"], shape["kw"]),
                       stride=consumer.stride, padding=consumer.padding,
                       dilation=consumer.dilation, groups=consumer.groups,
-                      bias=bias)
+                      bias=bias, padding_mode=consumer.padding_mode)
     return layer.to(**placement)
+
+
+def input_patches(conv: nn.Conv2d, x: torch.Tensor) -> torch.Tensor:
+    """The patches ``conv`` reads from ``x``, as ``[N, c_in*kh*kw, positions]``.
+
+    `torch.nn.functional.unfold` pads with zeros by a number, so any other padding
+    (``'same'``, ``'valid'``, or a ``padding_mode`` such as ``'reflect'``) is applied
+    first, by the amounts the layer itself uses.
+    """
+    padding = conv.padding
+    if conv.padding_mode != "zeros" or isinstance(padding, str):
+        mode = "constant" if conv.padding_mode == "zeros" else conv.padding_mode
+        x = F.pad(x, conv._reversed_padding_repeated_twice, mode=mode)
+        padding = 0
+    return F.unfold(x, kernel_size=conv.kernel_size, stride=conv.stride,
+                    padding=padding, dilation=conv.dilation)
 
 
 def producer_out_width(producer) -> int:
