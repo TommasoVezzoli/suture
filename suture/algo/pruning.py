@@ -177,23 +177,33 @@ def _validated_keep(layer_name, keep, width, groups):
     return chosen
 
 
-def _ranked_keep(model, target, norm_name, n_keep, selection, groups, linear):
+def inference_weight(model, layer, norm_name):
+    """`layer`'s weight as it acts at inference: scaled by the BatchNorm2d after a Conv2d."""
+    norm = get_layer(model, norm_name) if norm_name else None
+    if isinstance(layer, nn.Conv2d) and isinstance(norm, nn.BatchNorm2d):
+        layer = fold_bn_into_conv(copy.deepcopy(layer), copy.deepcopy(norm).eval())
+    return layer.weight.data.clone()
+
+
+def _ranked_keep(model, target, norm_name, n_keep, selection, groups, linear, coupled):
     """Keep the `n_keep` best-ranked output channels of `target`.
 
     A Conv2d followed by a BatchNorm2d is ranked on a folded copy, so the score
-    sees the weight that runs at inference; the live layers are not touched.
+    sees the weight that runs at inference; the live layers are not touched. The
+    scores of the `coupled` layers whose filters write the same channels are added.
     """
     if linear and selection != 'l2':
         raise ValueError(
             f"a Linear producer can only be ranked by 'l2', not {selection!r}: WVR "
             "needs a spatial kernel. Give an explicit `keep` for any other "
             "selector.")
-    weight = target.weight.data
-    norm = get_layer(model, norm_name) if norm_name else None
-    if not linear and isinstance(norm, nn.BatchNorm2d):
-        folded = fold_bn_into_conv(copy.deepcopy(target), copy.deepcopy(norm).eval())
-        weight = folded.weight.data
-    scores = scoring.score_filters(weight.clone(), selection)
+    writers = [(target, norm_name)]
+    for entry in coupled:
+        layer = get_layer(model, entry['name'])
+        if isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer):
+            writers.append((layer, entry.get('norm')))
+    scores = sum(scoring.score_filters(inference_weight(model, layer, norm), selection)
+                 for layer, norm in writers)
     chosen, _ = scoring.select_indices_to_prune(scores, keep_count=n_keep, groups=groups)
     return chosen
 
@@ -257,7 +267,8 @@ def prune_producer_layer(
                           lose the same ones, as ``{'name'[, 'norm']}`` entries:
                           a depthwise convolution after the producer, a layer
                           whose output is added to the producer's, or a norm on
-                          their sum. Without `keep`, the producer alone is ranked.
+                          their sum. Without `keep`, the scores of the layers
+                          that are added are summed.
 
     Returns:
         ``(keep, None, stats)``: the sorted kept indices; ``None`` where a
@@ -300,7 +311,7 @@ def prune_producer_layer(
         n_keep = scoring.resolve_keep_count(width, keep_count=keep_count,
                                             ratio=ratio, groups=groups)
         keep = _ranked_keep(model, producer, norm_name, n_keep, selection,
-                            groups, linear)
+                            groups, linear, coupled)
 
     cut = (slice_linear_output if linear else slice_conv_output)(producer, keep)
     replace_layer(model, layer_name, cut.to(device))

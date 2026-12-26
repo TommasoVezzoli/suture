@@ -329,15 +329,6 @@ def _shapes(tensors) -> list[tuple]:
     return [tuple(t.shape) for t in tensors]
 
 
-def _writers(model, item) -> list[str]:
-    """The layers of ``item`` whose filters produce its channels, depthwise ones excluded."""
-    from suture.utils.modules import get_layer
-
-    others = ((e["name"], get_layer(model, e["name"])) for e in item.get("coupled", ()))
-    return [item["conv_name"], *(n for n, layer in others if not is_depthwise(layer)
-                                 and isinstance(layer, (nn.Conv2d, nn.Linear)))]
-
-
 @torch.no_grad()
 def _unread(model, item, specs, keep):
     """A copy of ``model`` whose consumers ignore the channels outside ``keep``."""
@@ -373,7 +364,8 @@ def _probe(model, item, x, specs, dense, outputs, probe_ratio, device):
         if _shapes(outputs_after) != _shapes(outputs):
             return "model_output: the network returns this layer's channels"
         change = {}
-        if len(_writers(model, item)) > 1:
+        if any(isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer)
+               for layer in (get_layer(model, e["name"]) for e in item.get("coupled", ()))):
             # Cutting a stream changes what its later layers compute, so the cut
             # network is compared with the whole one in which no consumer reads
             # the same channels: the two must agree everywhere.

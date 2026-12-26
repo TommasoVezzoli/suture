@@ -170,8 +170,9 @@ Some layers carry the same channels and must lose the same ones. A plan item lis
   The statistics are captured before the stream is cut. They are exact for the first consumer and
   approximate for the later ones, whose inputs pass through consumers already repaired.
 
-The one-call interface finds these groups (`algo.discovery.trace_candidates`, options `depthwise` and
-`streams`). The pipeline of the thesis refuses them, and no result reported there uses them.
+The groups are found by `algo.discovery.trace_candidates`, options `depthwise` and `streams`.
+`suture.compress` always uses the first and takes the second as an argument; the scripts have a flag
+for each. No result of the thesis uses either.
 
 ## 7. Selecting the filters
 

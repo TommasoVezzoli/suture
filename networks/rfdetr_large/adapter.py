@@ -320,7 +320,8 @@ def evaluate(model: nn.Module, *, device: str = "cpu",
 # The prunable set: convolutions and `nn.Linear`, both prune-then-forward
 # ---------------------------------------------------------------------------
 def prunable_set(model: nn.Module, *, device: str = "cpu",
-                 probe_ratio: float = 0.5, with_rejects: bool = False):
+                 probe_ratio: float = 0.5, with_rejects: bool = False,
+                 depthwise: bool = False, streams: bool = False):
     """Trace, prefilter, then physically cut and forward, over convolutions and `nn.Linear`.
 
     Most of this model's parameters sit in `nn.Linear`, so `linear_prunable_set`
@@ -333,9 +334,11 @@ def prunable_set(model: nn.Module, *, device: str = "cpu",
     only after a wiring change.
     """
     convs = conv_prunable_set(model, INPUT_SIZE, probe_ratio=probe_ratio,
-                              device=device, with_rejects=with_rejects)
+                              device=device, with_rejects=with_rejects,
+                              depthwise=depthwise, streams=streams)
     lins = linear_prunable_set(model, INPUT_SIZE, probe_ratio=probe_ratio,
-                               device=device, with_rejects=with_rejects)
+                               device=device, with_rejects=with_rejects,
+                               streams=streams)
     if with_rejects:
         return convs[0] + lins[0], convs[1] + lins[1]
     return convs + lins

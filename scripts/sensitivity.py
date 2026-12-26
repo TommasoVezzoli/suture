@@ -44,7 +44,7 @@ if str(_REPO) not in sys.path:
 from suture.engine.compensation import RIDGE_FORMS      # noqa: E402
 from suture.engine.decomposition import REPAIR_ARMS      # noqa: E402
 from suture.engine.selection import PANEL_METRICS        # noqa: E402
-from suture.engine.sensitivity import run                # noqa: E402
+from suture.engine.sensitivity import add_coupling_arguments, run  # noqa: E402
 
 
 def main() -> int:
@@ -109,6 +109,7 @@ def main() -> int:
                          "or a selection metric")
     ap.add_argument("--force", action="store_true",
                     help="re-measure rows already present in the CSV")
+    add_coupling_arguments(ap)
     args = ap.parse_args()
     return run(args)
 

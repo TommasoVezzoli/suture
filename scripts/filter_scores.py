@@ -77,7 +77,8 @@ def _verify_native(model_name: str, seed, items, layers, ratios, *,
                 native, _, _ = prune_producer_layer(
                     probe, name, [], float(r),
                     post_bn_name=it.get("post_bn_name"), selection=metric,
-                    device=device, groups=it.get("groups", 1))
+                    device=device, groups=it.get("groups", 1),
+                    coupled=it.get("coupled", ()))
                 panel = keep_from_panel(layers, name, metric, c_out=c_out,
                                         ratio=float(r), groups=it.get("groups", 1))
                 if sorted(int(i) for i in native) != panel:

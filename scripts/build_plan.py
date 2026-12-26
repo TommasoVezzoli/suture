@@ -440,6 +440,7 @@ def main() -> int:
                 "keep_count": int(opt["keep_count"]),
                 "_single_layer_damage_pp": round(float(opt["penalty"]), 4),
                 **({"groups": item["groups"]} if item.get("groups", 1) > 1 else {}),
+                **({"coupled": item["coupled"]} if item.get("coupled") else {}),
             })
         return a, pl
 

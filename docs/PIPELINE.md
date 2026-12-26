@@ -41,8 +41,11 @@ width, and a fixed random input is forwarded. It is admitted only if the forward
 consumers' surviving inputs equal the dense network's. The result is `prunable_<net>.json`, which the
 later steps look for beside the sensitivity table.
 
-Layers whose output is added to another layer's, and layers that feed only a prediction, are refused
-with a reason.
+Layers that feed only a prediction are refused with a reason. So are, by default, depthwise layers and
+layers whose output is added to another's. Two flags cut them in groups that lose the same channels:
+`--depthwise` cuts a depthwise convolution with the layer before it, and `--streams` cuts all the layers
+added into a skip path together ([METHOD.md](METHOD.md) §6.2). Give the same flags to this step and to
+step 4; the later steps read the groups from the files. The thesis used neither.
 
 ## 3. Score the filters
 

@@ -21,8 +21,9 @@ import torch.nn.functional as F
 import suture
 from suture.algo.discovery import conv_prunable_set
 from suture.algo.pruning import apply_plan_surgery, prune_producer_layer
+from suture.algo.scoring import select_indices_to_prune
 from suture.engine.selection import _weight_scores
-from suture.utils.flops import realized_plan_cost
+from suture.utils.flops import conv2d_macs, linear_macs, realized_plan_cost
 
 SIZE = (1, 3, 8, 8)
 C = 12
@@ -269,7 +270,24 @@ def test_layers_of_different_widths_are_not_coupled(residual):
     assert all(torch.equal(v, before[k]) for k, v in residual.state_dict().items())
 
 
-def test_the_closed_form_count_refuses_coupled_layers(separable):
-    items, _ = suture.find_prunable(separable, SIZE)
-    with pytest.raises(ValueError, match="coupled"):
-        realized_plan_cost(separable, [{**items[0], "keep_count": 4}], SIZE)
+@pytest.mark.parametrize("name, repair", [("separable", "none"), ("separable", "full"),
+                                          ("residual", "none"), ("residual", "full")])
+def test_the_closed_form_count_agrees_with_the_cut_network(name, repair, request, images):
+    net = request.getfixturevalue(name)
+    out = suture.compress(net, images, ratio=0.4, streams=True, repair=repair, selection="l2")
+    cost = realized_plan_cost(net, out.plan, SIZE, add_compensation_bias=repair == "full")
+    assert cost["params_final"] == out.params_after
+    assert cost["macs_final"] == conv2d_macs(out.model, SIZE)
+    assert cost["macs_linear_final"] == linear_macs(out.model, SIZE)
+
+
+@pytest.mark.parametrize("selection", ["l2", "wvr"])
+def test_the_surgery_and_the_scores_rank_a_group_alike(residual, selection):
+    item = suture.find_prunable(residual, SIZE, streams=True)[0][1]
+    with torch.no_grad():
+        residual.outer.weight.mul_(torch.linspace(0, 9, C).view(-1, 1, 1, 1))
+    scores = _weight_scores(residual, item)[selection]
+    keep, _, _ = prune_producer_layer(
+        residual, "stem", item["next_layer_names"], keep_count=5, selection=selection,
+        post_bn_name=item["post_bn_name"], coupled=item["coupled"])
+    assert keep == select_indices_to_prune(scores, keep_count=5)[0]

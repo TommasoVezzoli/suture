@@ -203,7 +203,20 @@ def _seeds_for(spec, requested) -> list:
 # measured, or refuse every resume.
 _LEGACY_CELL_DEFAULTS = {"metric": "l2", "scores_sha256": None,
                          "decompose": True, "split": "evaluation",
-                         "ridge_form": LEGACY_RIDGE_FORM}
+                         "ridge_form": LEGACY_RIDGE_FORM, "coupling": []}
+
+
+def add_coupling_arguments(parser) -> None:
+    """The flags that let layers be cut together, for the drivers that admit layers."""
+    parser.add_argument("--depthwise", action="store_true",
+                        help="cut depthwise convolutions with the layer before them")
+    parser.add_argument("--streams", action="store_true",
+                        help="cut all the layers added into a skip path together")
+
+
+def coupling(args) -> dict[str, bool]:
+    """The flags of `add_coupling_arguments` that were given, for `prunable_set`."""
+    return {name: True for name in ("depthwise", "streams") if getattr(args, name, False)}
 
 
 def run(args) -> int:
@@ -291,7 +304,7 @@ def run(args) -> int:
     # would miss every Linear producer of a transformer.
     admitted, rejected = spec.prunable_set(
         model, probe_ratio=args.probe_ratio, device=args.device,
-        with_rejects=True)
+        with_rejects=True, **coupling(args))
     wiring = {it["conv_name"]: it for it in admitted}
     (out / f"prunable_{args.model}.json").write_text(json.dumps(
         {"model": args.model, "probe_ratio": args.probe_ratio,
@@ -332,6 +345,8 @@ def run(args) -> int:
             # Which option set the allocator will get: a shared ratio grid and a
             # per-layer keep grid are two different tables and must not be merged.
             "keep_points": args.keep_points,
+            # Which layers may be cut together (`--depthwise`, `--streams`).
+            "coupling": sorted(coupling(args)),
             # Rows are keyed on (seed, layer, ratio) and cannot express which
             # images the damage was measured on, so two provenances in one
             # directory are refused, like two arms or two selections.
