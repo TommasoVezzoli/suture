@@ -361,7 +361,15 @@ def realized_plan_cost(model: nn.Module, plan,
         ``macs_total0``, ``macs_total_final``, ``macs_total_removed`` and
         ``mac_total_red_pct``. ConvTranspose2d is not counted; a plan never
         changes it.
+
+    Raises:
+        ValueError: an item with ``coupled`` layers, which this count does not
+            price; count the parameters of the network once cut.
     """
+    plan = list(plan)
+    if any(item.get('coupled') for item in plan):
+        raise ValueError("realized_plan_cost does not price coupled layers; count "
+                         "the parameters of the network once cut.")
     dev = device or next(model.parameters()).device
     positions = _application_counts(model, input_size, dev)
 

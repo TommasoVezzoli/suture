@@ -861,7 +861,7 @@ def repair_plan_sequential(
     Args:
         model:       compressed in place.
         plan:        items with ``conv_name``, ``next_layer_names``, optional
-                     ``post_bn_name`` and ``groups``, and one of ``keep`` /
+                     ``post_bn_name``, ``groups`` and ``coupled``, and one of ``keep`` /
                      ``keep_count`` / ``ratio``; an item with none of them (or
                      ``ratio <= 0``) is skipped.
         input_iter:  re-iterable calibration inputs (a list of tensors).
@@ -906,7 +906,8 @@ def repair_plan_sequential(
         actually written back, against whichever target was captured.
     """
     import copy
-    from suture.algo.pruning import prune_producer_layer
+    from suture.algo.pruning import (
+        prune_producer_layer, slice_consumer_input, slice_output)
     from suture.utils.bn_stats import (
         assert_all_eval, normalisation_scale, running_moments)
     from suture.utils.modules import get_layer, replace_layer
@@ -980,8 +981,10 @@ def repair_plan_sequential(
                 model, conv_name, consumer_specs, ratio, keep=keep_set,
                 keep_count=keep_count, post_bn_name=item.get("post_bn_name"),
                 selection=selection, device=dev,
-                consumer_states=consumer_states, groups=item.get("groups", 1))
+                consumer_states=consumer_states, groups=item.get("groups", 1),
+                coupled=item.get("coupled", ()))
         keep_abs_map = stats.get("consumer_keep_abs") or {}
+        coupled = {entry["name"] for entry in item.get("coupled", ())}
 
         consumer_report: dict[str, dict] = {}
         for entry in consumer_specs:
@@ -1050,6 +1053,12 @@ def repair_plan_sequential(
                                              exact_pinv=exact_pinv,
                                              patch=spec.get("patch"))
 
+            # A layer inside a residual block can read a stream and write to it. It
+            # is repaired at its full output width, that of the captured target,
+            # and loses its output channels afterwards.
+            if cname in coupled:
+                replace_layer(model, cname, slice_consumer_input(
+                    orig_consumer, keep_abs, spec.get("patch")))
             pruned_consumer = get_layer(model, cname)
             # The write-back and nothing else; empty by construction on 'none'.
             with _phase(timings, "solve"):
@@ -1091,6 +1100,8 @@ def repair_plan_sequential(
                 J = float(per_ch.sum())
                 residual = {"J": J, "energy_centred": energy,
                             "rel": (J / energy) ** 0.5 if energy > 0 else float("nan")}
+            if cname in coupled:
+                replace_layer(model, cname, slice_output(get_layer(model, cname), keep))
 
             consumer_report[cname] = {"keep_abs": keep_abs, "decomposition": dec,
                                       "residual": residual}

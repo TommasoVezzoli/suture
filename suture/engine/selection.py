@@ -73,18 +73,33 @@ def _weight_scores(model: nn.Module, item: dict) -> dict[str, torch.Tensor]:
 
     Reproduces the surgery's own scoring (`algo.pruning.prune_producer_layer`):
     when the plan item names an `nn.BatchNorm2d`, the scores come off a folded
-    copy and neither the conv nor the norm is touched.
+    copy and neither the conv nor the norm is touched. Layers whose outputs are
+    added to the producer's are cut with it, so their scores are summed; a
+    depthwise layer follows the producer and has no say.
     `scripts/filter_scores.py --verify-native` checks the two against each other.
     """
+    from suture.algo.surgery import is_depthwise
+    from suture.utils.modules import get_layer
+
+    total = _layer_weight_scores(model, item["conv_name"], item.get("post_bn_name"))
+    for entry in item.get("coupled", ()):
+        layer = get_layer(model, entry["name"])
+        if isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer):
+            more = _layer_weight_scores(model, entry["name"], entry.get("norm"))
+            total = {k: v + more[k] for k, v in total.items() if k in more}
+    return total
+
+
+def _layer_weight_scores(model: nn.Module, name: str, bn_name: str | None) -> dict:
+    """`_weight_scores` for one layer."""
     import copy
 
     from suture.algo.scoring import get_l2_scores, get_wvr_scores
     from suture.algo.surgery import fold_bn_into_conv
     from suture.utils.modules import get_layer
 
-    producer = get_layer(model, item["conv_name"])
+    producer = get_layer(model, name)
     W = producer.weight.data
-    bn_name = item.get("post_bn_name")
     if bn_name is not None:
         bn = get_layer(model, bn_name)
         if isinstance(bn, nn.BatchNorm2d):

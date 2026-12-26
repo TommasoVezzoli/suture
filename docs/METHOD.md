@@ -157,6 +157,22 @@ no reported result uses it. On the first cut of a plan the two targets coincide.
 correlation split of §5 does not apply to it, and the variants `mean_shift` and `mean_var` are refused
 under it.
 
+### 6.2 Layers cut together
+
+Some layers carry the same channels and must lose the same ones. A plan item lists them under
+`coupled`, and one elimination order (§7) serves the whole group.
+
+- **A depthwise convolution** computes output channel `c` from input channel `c` alone. It loses the
+  channels of the layer before it, its surviving outputs do not change, and the consumers are the
+  layers after it. The repair is the one of §3, on exact statistics.
+- **A residual stream** is written by every layer whose output is added to it. The elimination order
+  minimises the error summed over all the layers that read the stream, and each of them is repaired.
+  The statistics are captured before the stream is cut. They are exact for the first consumer and
+  approximate for the later ones, whose inputs pass through consumers already repaired.
+
+The one-call interface finds these groups (`algo.discovery.trace_candidates`, options `depthwise` and
+`streams`). The pipeline of the thesis refuses them, and no result reported there uses them.
+
 ## 7. Selecting the filters
 
 Every reported result selects with greedy structured OBC, `obc_greedy`: channels are removed one at a
@@ -187,9 +203,12 @@ The surgery functions default to the L2 norm of the filters when no selection is
 - **The repair is limited by what the survivors predict.** `R²_y*` is the fraction of the removed
   channels' contribution to the consumer's output that the survivors predict linearly, computed from the
   repair's own moments (`thesis/scripts/conditional_covariance.py`).
-- **Residual sums are refused.** Producers whose outputs are added must keep the same channels, which
-  would need one score for the whole group. Producers that share a consumer's entire input, such as a
-  head run once per pyramid level, are refused for the same reason.
+- **Residual sums are cut only on request.** Producers whose outputs are added must keep the same
+  channels, so they are refused unless `streams` cuts them as one group (§6.2). The same holds for
+  producers that share a consumer's entire input, such as a head run once per pyramid level.
+- **Products of channels are refused.** In a squeeze-and-excitation block one branch computes a factor
+  for each channel of another. The trace does not follow the product, so a layer on either side of it
+  is refused.
 - **Reshapes of the channel axis are refused, with two exceptions.** A channel-major flatten before a
   linear layer gives each channel a block of `H·W` consecutive inputs and is handled exactly. A
   self-attention converted by `algo.attention.convert_attention` exposes its value channels as ordinary

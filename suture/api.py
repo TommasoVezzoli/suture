@@ -50,7 +50,8 @@ class Compressed:
     Attributes:
         model:         the compressed network, in eval mode.
         plan:          one item per cut layer, with the filters it keeps.
-        refused:       ``{layer: reason}`` for every layer that cannot be cut.
+        refused:       ``{layer: reason}`` for every layer that cannot be cut on
+                       its own.
         params_before: parameters of the network as given, a layer whose weight is
                        computed at every call counting as an ordinary one.
         params_after:  parameters of the compressed network.
@@ -89,16 +90,20 @@ class Searched(Compressed):
 
 
 def find_prunable(model: nn.Module, input_size: Sequence[int], *,
-                  linear: bool = False) -> tuple[list[dict], dict[str, str]]:
+                  linear: bool = False, streams: bool = False) -> tuple[list[dict], dict[str, str]]:
     """The layers of ``model`` whose filters can be removed, and why others cannot.
 
     Every candidate is cut on a copy of the network and a random input of shape
     ``input_size`` (N, C, H, W) is forwarded: a layer is accepted only if its
     consumers' surviving inputs do not change and the outputs keep their shape.
-    ``linear=True`` also considers the output features of `nn.Linear` layers.
+    ``linear=True`` also considers the output features of `nn.Linear` layers, and
+    ``streams=True`` the layers whose outputs are added, cut together. An item's
+    ``coupled`` names the layers that lose the same channels as its own; their
+    reason in ``refused`` is ``cut_with: <layer>``.
 
     Returns:
-        ``(items, refused)``: plan items for `compress`, and ``{layer: reason}``.
+        ``(items, refused)``: plan items for `compress`, and ``{layer: reason}``
+        for every layer that cannot be cut on its own.
     """
     from suture.algo.discovery import conv_prunable_set, linear_prunable_set
     from suture.algo.plain import make_plain
@@ -109,10 +114,11 @@ def find_prunable(model: nn.Module, input_size: Sequence[int], *,
     noise = torch.randn(tuple(input_size), generator=torch.Generator().manual_seed(0))
     make_plain(probe, noise.to(device, first.dtype))
     items, rejected = conv_prunable_set(probe, tuple(input_size), device=device,
-                                        with_rejects=True, fold_linear=True)
+                                        with_rejects=True, fold_linear=True,
+                                        depthwise=True, streams=streams)
     if linear:
         more, also = linear_prunable_set(probe, tuple(input_size), device=device,
-                                         with_rejects=True)
+                                         with_rejects=True, streams=streams)
         items, rejected = items + more, rejected + also
     return items, {r["conv_name"]: r["reason"] for r in rejected}
 
@@ -141,7 +147,11 @@ def _params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
 
 
-def _prepare(model, images, selection, linear, skip):
+def _layers(item: dict) -> set[str]:
+    return {item["conv_name"], *(entry["name"] for entry in item.get("coupled", ()))}
+
+
+def _prepare(model, images, selection, linear, skip, streams):
     """A copy of the network, the images on its device and the layers to consider.
 
     Layers that compute their weight at every call hold it as an ordinary weight in
@@ -162,8 +172,8 @@ def _prepare(model, images, selection, linear, skip):
     if unknown:
         raise ValueError(f"skip names layers the network does not have: {sorted(unknown)}")
     make_plain(net, images[0][:1].to(next(net.parameters()).dtype))
-    items, refused = find_prunable(net, images[0][:1].shape, linear=linear)
-    return net, images, [i for i in items if i["conv_name"] not in skip], refused
+    items, refused = find_prunable(net, images[0][:1].shape, linear=linear, streams=streams)
+    return net, images, [i for i in items if skip.isdisjoint(_layers(i))], refused
 
 
 def _scores(net, item, images, selection, n_keep) -> torch.Tensor:
@@ -191,7 +201,7 @@ def _cut_and_repair(net, plan, images, repair, selection) -> None:
 
 def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
              ratio: float | Mapping[str, float], selection: str = "obc_greedy",
-             repair: str = "full", linear: bool = False,
+             repair: str = "full", linear: bool = False, streams: bool = False,
              skip: Iterable[str] = ()) -> Compressed:
     """Remove filters from a copy of ``model`` and repair the layers that read them.
 
@@ -209,7 +219,11 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
                    ``'mean_shift'``, ``'mean_var'`` and ``'full_var'`` are the
                    other variants of `docs/PIPELINE.md`.
         linear:    also cut `nn.Linear` layers.
-        skip:      layers to leave alone.
+        streams:   also cut the skip paths: all the layers whose outputs are
+                   added lose the same channels, and every layer that reads the
+                   sum is repaired. The first of them names the group in
+                   ``ratio`` and in the plan.
+        skip:      layers to leave alone, with those that must be cut with them.
 
     Returns:
         A `Compressed`.
@@ -222,7 +236,7 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
     """
     from suture.algo.scoring import resolve_keep_count, select_indices_to_prune
 
-    net, images, items, refused = _prepare(model, images, selection, linear, skip)
+    net, images, items, refused = _prepare(model, images, selection, linear, skip, streams)
     if isinstance(ratio, Mapping):
         for name in sorted(set(ratio) - {item["conv_name"] for item in items}):
             raise ValueError(f"{name!r} cannot be cut: "
@@ -262,7 +276,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
                        evaluate: Callable[[nn.Module], float], *, max_loss: float,
                        depths: int = 7, selection: str = "obc_greedy",
                        repair: str = "full", linear: bool = False,
-                       skip: Iterable[str] = (), verbose: bool = False) -> Searched:
+                       streams: bool = False, skip: Iterable[str] = (), verbose: bool = False) -> Searched:
     """The most compressed network found whose score drops by at most ``max_loss``.
 
     1. Every prunable layer is cut alone to ``depths`` evenly spaced widths,
@@ -287,7 +301,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
         max_loss: largest drop accepted, in the units of the score: 0.02 is two
                   points of an accuracy between 0 and 1.
         depths:   cuts measured per layer; the allocator can choose only these.
-        selection, repair, linear, skip: as in `compress`.
+        selection, repair, linear, streams, skip: as in `compress`.
         verbose:  print each measurement.
 
     Returns:
@@ -308,7 +322,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
     if depths < 1:
         raise ValueError(f"depths must be at least 1, got {depths!r}.")
     say = print if verbose else (lambda *_: None)
-    dense, images, items, refused = _prepare(model, images, selection, linear, skip)
+    dense, images, items, refused = _prepare(model, images, selection, linear, skip, streams)
     before, reference = _params(dense), _measured(evaluate, dense)
     say(f"original: score {reference:.4f}, {before:,} parameters")
 

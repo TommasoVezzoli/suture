@@ -15,7 +15,7 @@ import torch.nn as nn
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from suture.engine._wiring import channel_patch_rows, consumer_geometry  # noqa: E402
-from suture.algo.pruning import _slice_consumer_input  # noqa: E402
+from suture.algo.pruning import slice_consumer_input  # noqa: E402
 from suture.utils.topology import discover_consumers  # noqa: E402
 
 
@@ -76,7 +76,7 @@ def test_folded_slice_keeps_the_KEPT_CHANNELS_BLOCKS_not_the_first_features():
     with torch.no_grad():
         fc.weight.copy_(torch.arange(5 * 36, dtype=torch.float32).reshape(5, 36))
     keep = [0, 2]
-    sliced = _slice_consumer_input(fc, keep, patch=(3, 3))
+    sliced = slice_consumer_input(fc, keep, patch=(3, 3))
 
     assert sliced.in_features == len(keep) * 9           # 18, not 2
     expected_cols = channel_patch_rows(keep, 3, 3)
@@ -84,21 +84,21 @@ def test_folded_slice_keeps_the_KEPT_CHANNELS_BLOCKS_not_the_first_features():
     assert torch.equal(sliced.weight, fc.weight[:, expected_cols])
 
     # the bug this guards: without the patch it would keep features [0, 2]
-    wrong = _slice_consumer_input(fc, keep, patch=None)
+    wrong = slice_consumer_input(fc, keep, patch=None)
     assert wrong.in_features == 2
     assert not torch.equal(wrong.weight, sliced.weight)
 
 
 def test_unfolded_linear_slicing_is_unchanged_by_the_new_argument():
     fc = nn.Linear(6, 3)
-    a = _slice_consumer_input(fc, [1, 4])
-    b = _slice_consumer_input(fc, [1, 4], patch=None)
+    a = slice_consumer_input(fc, [1, 4])
+    b = slice_consumer_input(fc, [1, 4], patch=None)
     assert torch.equal(a.weight, b.weight) and a.in_features == 2
 
 
 def test_a_conv_consumer_is_untouched_by_the_patch_argument():
     conv = nn.Conv2d(6, 3, 3)
-    a = _slice_consumer_input(conv, [0, 5])
+    a = slice_consumer_input(conv, [0, 5])
     assert a.in_channels == 2
     assert torch.equal(a.weight, conv.weight[:, [0, 5]])
 
