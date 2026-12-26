@@ -130,7 +130,8 @@ def test_depthwise_layers_are_cut_with_the_layer_before_them(separable, images):
     assert _error(new, dense, images[0]) < 2e-2
     bare = suture.compress(separable, images, ratio=0.5, repair="none").model
     assert _error(bare, dense, images[0]) > 0.2
-    assert out.refused == {"dw1": "cut_with: conv", "dw2": "cut_with: conv", "point": "terminal"}
+    assert out.refused.pop("point").startswith("terminal: ")
+    assert out.refused == {"dw1": "cut_with: conv", "dw2": "cut_with: conv"}
 
 
 def test_the_thesis_admission_still_refuses_them(separable, residual):
@@ -146,8 +147,9 @@ def test_a_skip_path_is_cut_only_on_request(residual, images):
     assert _names(suture.find_prunable(residual, SIZE)[0]) == ["inner"]
     items, refused = suture.find_prunable(residual, SIZE, streams=True)
     assert _names(items) == ["inner", "stem"]
-    assert refused == {"both": "cut_with: stem", "outer": "cut_with: stem",
-                       "read": "sum_coupled"}     # its output is added to that of `fc`
+    # The output of `read` is added to that of `fc`; `streams` is on, so it is not advised.
+    assert refused.pop("read") == "sum_coupled: its output is added to another tensor"
+    assert refused == {"both": "cut_with: stem", "outer": "cut_with: stem"}
     assert not suture.compress(residual, images, ratio={"inner": 0.3}).refused.keys() & {"inner"}
 
 

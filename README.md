@@ -58,10 +58,12 @@ result = suture.compress(model, images, ratio=0.3)
 result.model            # the compressed network, an ordinary nn.Module
 result.params_removed   # fraction of the parameters removed
 result.refused          # {layer: reason} for every layer that cannot be cut on its own
+result.repairs          # what the repair could not restore in each layer, from 0 (exact) to about 1
 torch.save(result.model, "compressed.pt")
 ```
 
-`images` is a list of input batches, preprocessed as for inference, without labels. The noise above only
+`images` is a list of input batches, preprocessed as for inference, without labels. A batch is a tensor, or
+a dictionary of keyword arguments for networks that take several inputs. The noise above only
 shows that the code runs, and `compress` warns that 16 images are too few. The repair fits the images it
 is given, so use real ones, and more of them.
 
@@ -87,7 +89,8 @@ repairs each reader in turn. Your model is not modified.
 - **Saving.** The layers have new shapes, so save the whole module or export it. The original class
   cannot load the compressed `state_dict`. Read it back with `torch.load(path, weights_only=False)`.
 
-`suture.find_prunable(model, input_size)` lists the prunable layers without cutting anything.
+`suture.find_prunable(model, images[0])` lists the prunable layers without cutting anything. An input shape
+works too.
 [`examples/compress_resnet20.py`](examples/compress_resnet20.py) is a complete example with scores.
 
 ### Let it choose the cuts
@@ -129,7 +132,7 @@ minimise operations instead of parameters. All the results above come from them.
 
 | supported | refused, with a reason |
 |---|---|
-| convolutions and linear layers, with their BatchNorm or per-channel norm | grouped convolutions other than depthwise, and layers feeding them |
+| convolutions and linear layers, with the BatchNorm, per-channel norm or PReLU after them | grouped convolutions other than depthwise, and layers feeding them |
 | depthwise convolutions, cut with the layer before them | layers whose channels multiply another's, as around squeeze-and-excitation |
 | residual sums, with `streams=True` | layers read through a normalisation across channels |
 | any stride, dilation and padding, including `"same"`, `reflect` and `circular` | layers whose channels the network returns, and layers that feed only a prediction |
@@ -140,8 +143,10 @@ minimise operations instead of parameters. All the results above come from them.
 A layer that computes its weight at every call, as under weight normalisation, comes back as an ordinary
 layer holding that weight.
 
-Each layer is tested by cutting it on a copy and running the network, so an unsupported pattern is
-refused rather than cut wrongly.
+Each layer is tested by cutting it on a copy and running the network. It is refused if anything other than
+the layers to be repaired notices the missing filters.
+[`tests/networks`](tests/networks/test_known_networks.py) lists 24 networks of torchvision and timm, with
+how many layers of each can be cut.
 
 ## Repository
 
@@ -150,9 +155,9 @@ refused rather than cut wrongly.
 | [`suture/`](suture/) | the package: `api.py`, then the algorithms, the repair engine and the counters |
 | [`scripts/`](scripts/) | the five steps of the measured pipeline |
 | [`networks/`](networks/) | the four networks of the thesis |
-| [`docs/`](docs/) | [the method](docs/METHOD.md), [the pipeline](docs/PIPELINE.md), [the measurement protocol](docs/PROTOCOL.md), [reproducibility](docs/REPRODUCIBILITY.md) |
+| [`docs/`](docs/) | [the method](docs/METHOD.md), [the pipeline](docs/PIPELINE.md), [the measurement protocol](docs/PROTOCOL.md), [reproducibility](docs/REPRODUCIBILITY.md), [the roadmap](docs/ROADMAP.md) |
 | [`thesis/`](thesis/) | the thesis, every measured result, and the scripts behind each table and figure |
-| [`tests/`](tests/) | `pytest tests/unit` needs only the package; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
+| [`tests/`](tests/) | `pytest tests/unit` needs only the package, `tests/networks` also torchvision and timm; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
 | [`examples/`](examples/) | two complete compressions of ResNet-20 |
 
 ## The thesis

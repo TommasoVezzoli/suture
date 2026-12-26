@@ -11,6 +11,7 @@ dist/
 
 # Local assistant settings
 CLAUDE.local.md
+/notes/
 .claude/
 
 # Data, weights and generated artefacts: never committed

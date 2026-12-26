@@ -11,13 +11,13 @@ Description:        Structured pruning with a closed-form, training-free repair.
                                  budget allocation, attention made cuttable
                       engine/    calibration statistics, the closed-form solve,
                                  the repair variants, sensitivity, latency
-                      utils/     parameter and operation counts, the
+                      utils/     batches, parameter and operation counts, the
                                  fresh-process runner, normalisation guards
                       adapters/  the registry through which the drivers in
                                  `scripts/` reach a network
 ===============================================================================
 """
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = ["Compressed", "Searched", "compress", "compress_to_target", "find_prunable",
            "__version__"]
 

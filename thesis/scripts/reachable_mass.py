@@ -53,7 +53,7 @@ def _masses(model, admitted) -> tuple[int, int, int, int, int]:
     narrowed: the repair does not change its surviving weights (ch. 4, the
     producer-consumer pair).  A consumer is rewritten: every one of its
     surviving input columns gets a new value from the solve.  A producer's
-    sibling normalisation is resized: `_slice_bn` rebuilds it at the new
+    sibling normalisation is resized: `slice_channel_norm` rebuilds it at the new
     width and carries `weight`, `bias` and both running buffers across.
     `touched` is the union of all three.
 

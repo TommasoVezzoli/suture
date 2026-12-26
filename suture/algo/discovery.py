@@ -25,6 +25,7 @@ import torch.nn as nn
 
 from suture.algo.plain import has_own_forward
 from suture.algo.surgery import is_depthwise
+from suture.utils.batches import cast, run
 
 #: Largest relative change of a consumer's surviving inputs that still admits a
 #: cut. Channel-wise layers reproduce the survivors up to rounding error, while a
@@ -48,6 +49,9 @@ def trace_candidates(model: nn.Module, input_size, *, device: str = "cpu",
         shared by the whole sum (`docs/METHOD.md` §8);
     ``terminal``
         nothing downstream reads its channels, as for an output head;
+    ``untraced(op)``
+        its channels go through ``op``, such as a product of two layers or a reshape,
+        which the trace does not follow;
     ``deconv_consumer`` / ``grouped_consumer``
         a consumer is a transposed or grouped convolution, which the surgery does
         not re-slice;
@@ -133,11 +137,12 @@ def _channel_groups(names, bonds) -> dict[str, tuple[str, ...]]:
             for name in names}
 
 
-def _blockers(writers, links, consumers, *, summed: bool, tied: bool) -> list[str]:
+def _blockers(writers, links, consumers, *, summed: bool, tied: bool,
+              lost: str | None = None) -> list[str]:
     """The rules broken by ``writers``, cut together, in a fixed order.
 
     ``summed`` and ``tied`` say whether a sum or a shared consumer binds them to a
-    layer that would not be cut with them.
+    layer that would not be cut with them, and ``lost`` where the trace stopped.
     """
     found = []
     for writer in writers:
@@ -147,7 +152,7 @@ def _blockers(writers, links, consumers, *, summed: bool, tied: bool) -> list[st
     if summed:
         found.append("sum_coupled")
     elif not links:
-        found.append("terminal")
+        found.append(f"untraced({lost})" if lost else "terminal")
     if any(link["kind"] == "conv_transpose" for link in links):
         found.append("deconv_consumer")
     if any(getattr(consumers[link["name"]], "groups", 1) != 1
@@ -177,9 +182,9 @@ def _prefilter(model: nn.Module, input_size, producer_type, *,
 
     model.eval()
     head_count = value_groups(model)
-    consumer_map, residual_groups, norm_after, norm_reads = discover_consumers(
-        model, tuple(input_size), device=device, with_norms=True,
-        with_norm_reads=True, fold_linear=fold_linear)
+    consumer_map, residual_groups, norm_after, norm_reads, lost = discover_consumers(
+        model, input_size, device=device, with_norms=True, with_norm_reads=True,
+        with_lost=True, fold_linear=fold_linear)
     producers = {n: m for n, m in model.named_modules() if isinstance(m, producer_type)}
     # Both kinds count as consumers for every producer type, or two Linear
     # producers feeding one Linear would escape the shared-consumer rule.
@@ -212,7 +217,8 @@ def _prefilter(model: nn.Module, input_size, producer_type, *,
             or len({_width(producers[n]) for n in writers if n in producers}) > 1)
         found = _blockers([producers.get(n, producers[name]) for n in writers], links,
                           consumers, summed=odd or (not streams and not summed.isdisjoint(group)),
-                          tied=not streams and not tied.isdisjoint(group))
+                          tied=not streams and not tied.isdisjoint(group),
+                          lost=next((lost[n] for n in group if n in lost), None))
         if any(n in through and not consumer_map.get(n) and n not in summed for n in group):
             found.append("terminal")
         if found:
@@ -285,7 +291,7 @@ def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> tuple[dict[str
     handles = [get_layer(model, n).register_forward_hook(recorder(n)) for n in names]
     try:
         with torch.inference_mode():
-            outputs = list(_tensors(model(x)))
+            outputs = list(_tensors(run(model, x)))
     finally:
         for handle in handles:
             handle.remove()
@@ -345,40 +351,41 @@ def _unread(model, item, specs, keep):
     return whole
 
 
-def _probe(model, item, x, specs, dense, outputs, probe_ratio, device):
-    """Cut ``item`` on a copy of ``model``; return why it fails, or None if it passes."""
+def _relative_change(new: torch.Tensor, old: torch.Tensor) -> float:
+    return float((new.double() - old.double()).norm() / old.double().norm().clamp_min(1e-30))
+
+
+def _probe(model, item, x, specs, shapes, probe_ratio, device):
+    """Cut ``item`` on a copy of ``model``; return why it fails, or None if it passes.
+
+    The reference is the whole network in which no traced consumer reads the removed
+    channels. If nothing else read them, the two agree on every output and on every
+    surviving input. A layer the trace missed, such as a norm over all the channels,
+    shows up as a difference.
+    """
     from suture.algo.pruning import prune_producer_layer
     from suture.utils.modules import get_layer
 
-    name = item["conv_name"]
     trial = copy.deepcopy(model)
     try:
         _, _, stats = prune_producer_layer(
-            trial, name, item["next_layer_names"], probe_ratio,
+            trial, item["conv_name"], item["next_layer_names"], probe_ratio,
             post_bn_name=item.get("post_bn_name"), selection="l2",
             device=device, groups=item.get("groups", 1),
             coupled=item.get("coupled", ()))
         trial.eval()
         readers = [s["name"] for s in specs]
         after, outputs_after = _consumer_inputs(trial, readers, x)
-        if _shapes(outputs_after) != _shapes(outputs):
+        if _shapes(outputs_after) != shapes:
             return "model_output: the network returns this layer's channels"
-        change = {}
-        if any(isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer)
-               for layer in (get_layer(model, e["name"]) for e in item.get("coupled", ()))):
-            # Cutting a stream changes what its later layers compute, so the cut
-            # network is compared with the whole one in which no consumer reads
-            # the same channels: the two must agree everywhere.
-            whole = _unread(model, item, specs, stats["keep_indices"])
-            dense, outputs = _consumer_inputs(whole, readers, x)
-            change["output"] = max((float((a - b).norm() / b.norm().clamp_min(1e-30))
-                                    for a, b in zip(outputs_after, outputs)), default=0.0)
-        for spec in specs:
-            consumer = spec["name"]
-            change[consumer] = _survivor_change(
-                get_layer(model, consumer), dense[consumer], after[consumer],
-                stats["consumer_keep_abs"][consumer], spec.get("patch"))
-        moved = {c: v for c, v in change.items() if v > SURVIVOR_RTOL}
+        whole = _unread(model, item, specs, stats["keep_indices"])
+        before, outputs = _consumer_inputs(whole, readers, x)
+        change = {spec["name"]: _survivor_change(
+            get_layer(model, spec["name"]), before[spec["name"]], after[spec["name"]],
+            stats["consumer_keep_abs"][spec["name"]], spec.get("patch")) for spec in specs}
+        change["output"] = max((_relative_change(a, b) for a, b in zip(outputs_after, outputs)
+                                if b.is_floating_point()), default=0.0)
+        moved = {c: v for c, v in change.items() if not v <= SURVIVOR_RTOL}
         if not moved:
             return None
         return "survivors_change: " + ", ".join(f"{c} {v:.3g}" for c, v in moved.items())
@@ -396,15 +403,13 @@ def admit_prunable(model: nn.Module, candidates: Sequence[dict], input_size, *,
 
     For every candidate, a deep copy of the network is cut at ``probe_ratio``
     (largest-L2 filters kept: only the wiring is under test, not the choice of
-    channels) and run on one seeded random batch. A candidate is refused when the
-    cut or the forward raises, when the network's outputs change shape, or when any
-    consumer's surviving input channels differ from the dense network's by more
-    than `SURVIVOR_RTOL`. The last test matters because the repair calibrates on
-    the uncut network: it is exact only if everything between producer and consumer
-    acts channel by channel, which a normalisation across channels does not. An
-    item with several writers changes its own later inputs, so there the reference
-    is the whole network with the same channels left unread, and the outputs are
-    compared too.
+    channels) and run on one seeded random batch, or on ``input_size`` itself when it
+    is a batch. A candidate is refused when the cut or the forward raises, when the
+    network's outputs change shape, or when an output or a consumer's surviving
+    input differs by more than `SURVIVOR_RTOL` from the whole network whose
+    consumers leave the removed channels unread. The repair relies on it: it is
+    exact only if everything between producer and consumer acts channel by channel,
+    and if no other layer reads the channels.
 
     Returns:
         ``(admitted, rejected)``: the passing items as given, and a
@@ -414,19 +419,27 @@ def admit_prunable(model: nn.Module, candidates: Sequence[dict], input_size, *,
     from suture.engine._wiring import normalise_consumer_spec
 
     model.eval()
-    gen = torch.Generator().manual_seed(0)
-    x = torch.randn(tuple(input_size), generator=gen).to(device, next(model.parameters()).dtype)
+    x = input_size
+    if isinstance(x, (tuple, list, torch.Size)):
+        x = torch.randn(tuple(x), generator=torch.Generator().manual_seed(0))
+    x = cast(x, device, next(model.parameters()).dtype)
     specs = {}
     for item in candidates:
         specs[item["conv_name"]] = [normalise_consumer_spec(link, int(item["c_out"]))
                                     for link in item["next_layer_names"]]
-    every_consumer = {s["name"] for group in specs.values() for s in group}
-    dense, outputs = _consumer_inputs(model, every_consumer, x)
+    shapes = _shapes(_consumer_inputs(model, (), x)[1])
 
-    admitted, rejected = [], []
+    admitted, rejected, precise = [], [], None
     for item in candidates:
         name = item["conv_name"]
-        reason = _probe(model, item, x, specs[name], dense, outputs, probe_ratio, device)
+        reason = _probe(model, item, x, specs[name], shapes, probe_ratio, device)
+        if reason is not None and reason.startswith("survivors_change: output"):
+            # Only the outputs moved. A network that sorts or selects, as a detector
+            # does, can turn a rounding difference into a large one; in double
+            # precision only a real change is left.
+            precise = precise or copy.deepcopy(model).double()
+            again = _probe(precise, item, x, specs[name], shapes, probe_ratio, device)
+            reason = reason if again is not None else None
         if reason is None:
             admitted.append(item)
         else:

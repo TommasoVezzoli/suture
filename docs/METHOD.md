@@ -66,9 +66,16 @@ channels of the producer unchanged. The consumer's surviving inputs are unchange
 every operation between the two acts channel by channel: BatchNorm at inference, elementwise
 activations, pooling, upsampling, concatenation. Capturing `X` before the cut and restricting it to
 `S` then gives exactly what the pruned consumer will read. A normalisation across channels breaks
-this, because it renormalises the survivors after a cut. `algo.discovery.admit_prunable` detects
-that by cutting each candidate and comparing its consumers' surviving inputs with the dense
-network's, to a relative tolerance `SURVIVOR_RTOL`, and refuses the producer.
+this, because it renormalises the survivors after a cut. So does any other operation that reads the
+removed channels, such as a similarity between feature vectors, and that one may not lie between the two.
+`algo.discovery.admit_prunable` detects both. It cuts each candidate on a copy, and compares it with the
+whole network in which the consumers alone ignore the removed channels. The consumers' surviving inputs
+and every output of the network must agree, to a relative tolerance `SURVIVOR_RTOL`, or the producer is
+refused. When only an output differs, the comparison is repeated in double precision, because a detector
+that sorts its predictions can turn a rounding error into a large difference.
+
+**A consumer whose inputs never vary** has nothing to fit: its covariance is zero and so is the ridge.
+The bias alone then restores its output, which is constant too.
 
 **A linear consumer is the base case.** Patch extraction exists to reduce a convolution to the
 linear problem; for `nn.Linear` there is nothing to extract and `K = 1`. A 1×1 convolution and a
@@ -217,7 +224,7 @@ The surgery functions default to the L2 norm of the filters when no selection is
   self-attention converted by `algo.attention.convert_attention` exposes its value channels as ordinary
   channels, cut equally in every head. Query and key channels pass through the softmax and have no
   closed-form repair.
-- **Normalisation across channels** between producer and consumer is refused (§3).
+- **Normalisation across channels**, and any other operation that reads all the channels, is refused (§3).
 - **Layers that compute their weight at every call** (weight or spectral normalisation, weight
   standardisation) are first rewritten as ordinary layers holding the weight that runs, and only if the
   output is the same (`algo.plain.make_plain`). Any other subclass that replaces the forward of a

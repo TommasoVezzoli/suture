@@ -255,20 +255,18 @@ def test_affine_norm_slicing_copies_and_declines_what_it_does_not_own():
     norm = nn.LayerNorm(P)
     with torch.no_grad():
         norm.weight.copy_(torch.arange(P, dtype=torch.float32))
-    sliced = surgery.slice_channel_affine_norm(norm, KEEP)
+    sliced = surgery.slice_channel_norm(norm, KEEP)
     assert sliced is not norm and norm.weight.shape == (P,), "the input was modified"
     assert torch.equal(sliced.weight, torch.tensor(KEEP, dtype=torch.float32))
-    # BatchNorms carry running statistics and a mode; `pruning._slice_bn` does those.
-    assert surgery.slice_channel_affine_norm(nn.BatchNorm2d(P), KEEP) is None
-    # Modules without a 1-D affine weight are not norms to this function.
-    assert surgery.slice_channel_affine_norm(nn.ReLU(), KEEP) is None
+    # Modules that store nothing per channel are not norms to this function.
+    assert surgery.slice_channel_norm(nn.ReLU(), KEEP) is None
 
 
 def test_a_groupnorm_that_no_longer_divides_is_refused():
     gn = nn.GroupNorm(4, 12)
-    assert surgery.slice_channel_affine_norm(gn, list(range(8))).num_channels == 8
+    assert surgery.slice_channel_norm(gn, list(range(8))).num_channels == 8
     with pytest.raises(ValueError, match="num_groups"):
-        surgery.slice_channel_affine_norm(gn, KEEP)          # 7 survivors, 4 groups
+        surgery.slice_channel_norm(gn, KEEP)          # 7 survivors, 4 groups
 
 
 # -----------------------------------------------------------------------------

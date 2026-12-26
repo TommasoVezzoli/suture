@@ -24,6 +24,7 @@ import torch.nn.functional as F
 from torch.nn.utils import parametrize
 from torch.overrides import TorchFunctionMode
 
+from suture.utils.batches import run
 from suture.utils.modules import replace_layer
 
 #: Largest relative difference between a layer and its ordinary form.
@@ -98,7 +99,7 @@ def make_plain(model: nn.Module, probe: torch.Tensor) -> list[str]:
         lambda _m, args, out, name=name: calls[name].append((args[0], out)))
         for name, layer in special.items()]
     try:
-        model(probe)
+        run(model, probe)
     finally:
         for handle in handles:
             handle.remove()

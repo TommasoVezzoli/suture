@@ -34,6 +34,7 @@ import torch.nn as nn
 
 from suture.engine._wiring import channel_patch_rows, input_patches, new_consumer_like
 from suture.engine._wiring import consumer_geometry as _consumer_geometry
+from suture.utils.batches import run
 
 
 #: Ways to turn the user's coefficient ``l2`` into the ridge ``lambda`` applied
@@ -212,11 +213,23 @@ class ConsumerGramAccumulator:
         if self.count == 0:
             raise RuntimeError("input_scale needs at least one accumulated batch")
         n = float(self.count)
-        if self.whole_sq is None:
-            sq, s = self.input_squares(), self.x_sum
-        else:
-            sq, s = self.whole_sq, self.whole_sum
+        sq, s = self._whole_moments()
         return float((sq - s * s / n).sum() / (n * sq.numel()))
+
+    def _whole_moments(self) -> tuple[torch.Tensor, torch.Tensor]:
+        if self.whole_sq is None:
+            return self.input_squares(), self.x_sum
+        return self.whole_sq, self.whole_sum
+
+    @torch.no_grad()
+    def input_is_constant(self) -> bool:
+        """Whether the input is the same at every sample, up to rounding.
+
+        Nothing can be learnt from such an input: its effect is a constant, which
+        the bias alone restores.
+        """
+        mean_square = float(self._whole_moments()[0].mean()) / float(self.count)
+        return self.input_scale() <= 1e-12 * mean_square
 
     def ridge(self, l2: float, ridge_form: str) -> float:
         """``lambda`` for coefficient ``l2`` under ``ridge_form`` (see `RIDGE_FORMS`)."""
@@ -422,9 +435,6 @@ def accumulate_consumer_grams(model: nn.Module, consumer: nn.Conv2d | nn.Linear,
     """
     params = next(model.parameters())
     dev = params.device if device is None else torch.device(device)
-    # The forward runs in the model's own dtype, whatever dtype the stored
-    # calibration batches have.
-    run_dtype = params.dtype
     geom = _consumer_geometry(consumer, patch)
     kh, kw = geom["kh"], geom["kw"]
     rows = channel_patch_rows(keep_in, kh, kw)
@@ -442,7 +452,7 @@ def accumulate_consumer_grams(model: nn.Module, consumer: nn.Conv2d | nn.Linear,
                 break
             seen.clear()
             if forward_fn is None:
-                model(item.to(dev, run_dtype) if torch.is_tensor(item) else item)
+                run(model, item)
             else:
                 forward_fn(model, item)
             if not seen:
@@ -950,7 +960,6 @@ def in_execution_order(model: nn.Module, plan: Sequence[dict], input_iter: Itera
     """
     from suture.utils.modules import get_layer
 
-    dev = next(model.parameters()).device if device is None else torch.device(device)
     rank: dict[str, int] = {}
 
     def make_hook(name):
@@ -973,8 +982,7 @@ def in_execution_order(model: nn.Module, plan: Sequence[dict], input_iter: Itera
     try:
         item = next(iter(input_iter))
         if forward_fn is None:
-            dtype = next(model.parameters()).dtype
-            model(item.to(dev, dtype) if torch.is_tensor(item) else item)
+            run(model, item)
         else:
             forward_fn(model, item)
     finally:
