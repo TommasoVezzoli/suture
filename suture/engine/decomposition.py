@@ -239,20 +239,8 @@ def restrict_accumulator(accumulator: ConsumerGramAccumulator,
     travel with the rows, so the restricted solve takes the same relative ridge
     as the capture it came from.
     """
-    idx = torch.tensor([int(r) for r in rows], dtype=torch.long,
-                       device=accumulator.XtX.device)
-    out = ConsumerGramAccumulator(d_in=len(idx), c_out=accumulator.c_out,
-                                  device=accumulator.XtX.device)
-    out.XtX = accumulator.XtX.index_select(0, idx).index_select(1, idx).clone()
-    out.YtX = accumulator.YtX.index_select(1, idx).clone()
-    out.x_sum = accumulator.x_sum.index_select(0, idx).clone()
-    out.y_sum = accumulator.y_sum.clone()
-    out.y_sq = accumulator.y_sq.clone()
-    out.count = accumulator.count
-    whole = accumulator.whole_sq is not None
-    out.whole_sq = (accumulator.whole_sq if whole else accumulator.XtX.diagonal()).clone()
-    out.whole_sum = (accumulator.whole_sum if whole else accumulator.x_sum).clone()
-    return out
+    return accumulator.restricted(torch.tensor([int(r) for r in rows], dtype=torch.long,
+                                               device=accumulator.device))
 
 
 @torch.no_grad()
@@ -300,8 +288,13 @@ def residual_energy_per_channel(accumulator: ConsumerGramAccumulator,
     """
     idx = (rows if torch.is_tensor(rows)
            else torch.tensor([int(r) for r in rows], dtype=torch.long,
-                             device=accumulator.XtX.device))
+                             device=accumulator.device))
     n = float(accumulator.count)
+    if accumulator.batches is not None:
+        X, Y = accumulator.samples()
+        left = Y - W.to(torch.float64) @ X.index_select(0, idx)
+        return (left if b is None else left - b.to(torch.float64).unsqueeze(1)
+                ).square().sum(dim=1) / n
     XtX_r = accumulator.XtX.index_select(0, idx).index_select(1, idx)
     YtX_r = accumulator.YtX.index_select(1, idx)
     x_r = accumulator.x_sum.index_select(0, idx)
@@ -401,7 +394,7 @@ def mean_var_parameters(accumulator: ConsumerGramAccumulator,
     geom = consumer_geometry(orig_consumer, patch)
     kh, kw = geom["kh"], geom["kw"]
     c_out = geom["c_out"]
-    dev = accumulator.XtX.device
+    dev = accumulator.device
     n = float(accumulator.count)
     W_full = orig_consumer.weight.detach().reshape(c_out, -1).to(torch.float64).to(dev)
     if W_full.shape[1] != accumulator.d_in:
@@ -412,12 +405,10 @@ def mean_var_parameters(accumulator: ConsumerGramAccumulator,
     rows_s = channel_patch_rows(sorted(int(c) for c in keep_in), kh, kw)
     idx_s = torch.tensor(rows_s, dtype=torch.long, device=dev)
     x_bar_s = accumulator.x_sum.index_select(0, idx_s) / n
-    sig_ss = (accumulator.XtX.index_select(0, idx_s).index_select(1, idx_s) / n
-              - torch.outer(x_bar_s, x_bar_s))
     W_s = W_full.index_select(1, idx_s)
     y_bar, var_y = accumulator.output_moments()
     target2 = var_y if dense_sigma2 is None else dense_sigma2.to(torch.float64).to(dev)
-    star2 = ((W_s @ sig_ss) * W_s).sum(dim=1).clamp(min=0.0)
+    star2 = accumulator.fitted_variance(W_s, idx_s).clamp(min=0.0)
     # A dead output channel (no surviving variance) has nothing to rescale; leaving
     # s = 1 there keeps the arm equal to mean-shift on it rather than dividing by ~0.
     floor = 1e-30 * max(float(star2.max()), 1.0)
@@ -1093,8 +1084,8 @@ def repair_plan_sequential(
                 b_w = (None if written.bias is None
                        else written.bias.detach().to(torch.float64))
                 per_ch = residual_energy_per_channel(
-                    acc, W_w.to(acc.XtX.device),
-                    None if b_w is None else b_w.to(acc.XtX.device), rows_s)
+                    acc, W_w.to(acc.device),
+                    None if b_w is None else b_w.to(acc.device), rows_s)
                 _, sigma2 = acc.output_moments()
                 energy = float(sigma2.sum())
                 J = float(per_ch.sum())

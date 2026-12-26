@@ -50,6 +50,12 @@ from suture.engine._wiring import consumer_geometry as _consumer_geometry
 #: later inverts.
 RIDGE_FORMS: tuple[str, ...] = ("absolute", "relative")
 
+#: A consumer with more inputs than this keeps the calibration samples themselves
+#: for as long as they are fewer than its inputs. A flattened convolution can have
+#: tens of thousands of inputs and give one sample per image, and its Gram matrix
+#: would take gigabytes to hold what a few hundred rows determine.
+LARGE_INPUT = 4096
+
 #: Ridge form assumed for any stamp, plan or panel that does not record one.
 LEGACY_RIDGE_FORM = "absolute"
 
@@ -65,15 +71,25 @@ class ConsumerGramAccumulator:
     ``X X^T`` (``XtX``), ``Y X^T`` (``YtX``), the row sums of ``X`` and ``Y``,
     the per-channel sum of ``y^2`` and the sample count. All sums are float64,
     whatever the dtype of the incoming batches.
+
+    With more than `LARGE_INPUT` inputs, ``XtX`` and ``YtX`` are not formed while
+    the samples are fewer than the inputs: the batches are kept, and the solve and
+    the greedy selector work on the ``M x M`` matrix of the samples, which gives
+    the same solution. Reading either sum forms both from the kept batches, in the
+    order they came.
     """
 
     def __init__(self, d_in: int, c_out: int, *, device: str | torch.device = "cpu") -> None:
-        where = torch.device(device)
+        where = self._device = torch.device(device)
         self.d_in = int(d_in)
         self.c_out = int(c_out)
         as64 = {"dtype": torch.float64, "device": where}
-        self.XtX = torch.zeros(d_in, d_in, **as64)
-        self.YtX = torch.zeros(c_out, d_in, **as64)
+        self.batches: list[tuple[torch.Tensor, torch.Tensor]] | None = None
+        self._XtX = self._YtX = None
+        if d_in > LARGE_INPUT:
+            self.batches = []
+        else:
+            self._empty_sums()
         self.x_sum = torch.zeros(d_in, **as64)
         self.y_sum = torch.zeros(c_out, **as64)
         # Sum of y^2 kept per output channel: the variance of channel i is then
@@ -86,6 +102,78 @@ class ConsumerGramAccumulator:
         self.whole_sq: torch.Tensor | None = None
         self.whole_sum: torch.Tensor | None = None
 
+    def _empty_sums(self) -> None:
+        as64 = {"dtype": torch.float64, "device": self.device}
+        self._XtX = torch.zeros(self.d_in, self.d_in, **as64)
+        self._YtX = torch.zeros(self.c_out, self.d_in, **as64)
+
+    @torch.no_grad()
+    def _form_sums(self) -> None:
+        """Replace the kept batches by the sums they give."""
+        if self.batches is not None:
+            kept, self.batches = self.batches, None
+            self._empty_sums()
+            for X, Y in kept:
+                self._add(X.to(torch.float64), Y.to(torch.float64))
+
+    def _add(self, xs: torch.Tensor, ys: torch.Tensor) -> None:
+        self._XtX += xs @ xs.T
+        self._YtX += ys @ xs.T
+
+    @property
+    def device(self) -> torch.device:
+        return self._device
+
+    @property
+    def XtX(self) -> torch.Tensor:
+        self._form_sums()
+        return self._XtX
+
+    @XtX.setter
+    def XtX(self, value: torch.Tensor) -> None:
+        self._form_sums()
+        self._XtX = value
+
+    @property
+    def YtX(self) -> torch.Tensor:
+        self._form_sums()
+        return self._YtX
+
+    @YtX.setter
+    def YtX(self, value: torch.Tensor) -> None:
+        self._form_sums()
+        self._YtX = value
+
+    def samples(self) -> tuple[torch.Tensor, torch.Tensor]:
+        """The kept batches side by side, ``([d_in, M], [c_out, M])`` in float64."""
+        return tuple(torch.cat([pair[k] for pair in self.batches], dim=1).to(torch.float64)
+                     for k in (0, 1))
+
+    @torch.no_grad()
+    def input_squares(self) -> torch.Tensor:
+        """Sum of squares of each input row."""
+        if self.batches is None:
+            return self.XtX.diagonal()
+        return self.samples()[0].square().sum(dim=1)
+
+    @torch.no_grad()
+    def restricted(self, rows: torch.Tensor) -> ConsumerGramAccumulator:
+        """A new accumulator over the input rows ``rows`` only (an index tensor)."""
+        out = ConsumerGramAccumulator(d_in=0, c_out=self.c_out, device=self.device)
+        out.d_in = len(rows)
+        if self.batches is None:
+            out.XtX = self.XtX.index_select(0, rows).index_select(1, rows).clone()
+            out.YtX = self.YtX.index_select(1, rows).clone()
+        else:
+            out.batches = [(X.index_select(0, rows), Y) for X, Y in self.batches]
+        out.x_sum = self.x_sum.index_select(0, rows).clone()
+        out.y_sum, out.y_sq = self.y_sum.clone(), self.y_sq.clone()
+        out.count = self.count
+        whole = self.whole_sq is not None
+        out.whole_sq = (self.whole_sq if whole else self.input_squares()).clone()
+        out.whole_sum = (self.whole_sum if whole else self.x_sum).clone()
+        return out
+
     @torch.no_grad()
     def update(self, X: torch.Tensor, Y: torch.Tensor, *,
                whole: tuple[torch.Tensor, torch.Tensor] | None = None) -> None:
@@ -97,17 +185,20 @@ class ConsumerGramAccumulator:
         mixed = (whole is None) != (self.whole_sq is None)
         if self.count and mixed:
             raise ValueError("whole-input moments must come with every batch, or none")
-        xs = X.to(self.XtX.dtype)
-        ys = Y.to(self.YtX.dtype)
-        self.XtX += xs @ xs.T
-        self.YtX += ys @ xs.T
+        xs, ys = X.to(torch.float64), Y.to(torch.float64)
+        if self.batches is not None and self.count + int(xs.shape[1]) > self.d_in:
+            self._form_sums()
+        if self.batches is not None:
+            self.batches.append((X.detach(), Y.detach()))
+        else:
+            self._add(xs, ys)
         self.x_sum += xs.sum(1)
         self.y_sum += ys.sum(1)
         self.y_sq += (ys * ys).sum(1)
         self.count += int(xs.shape[1])
         if whole is None:
             return
-        w_sq, w_sum = (t.to(self.XtX.dtype) for t in whole)
+        w_sq, w_sum = (t.to(torch.float64) for t in whole)
         if self.whole_sq is None:
             self.whole_sq = torch.zeros_like(w_sq)
             self.whole_sum = torch.zeros_like(w_sum)
@@ -122,7 +213,7 @@ class ConsumerGramAccumulator:
             raise RuntimeError("input_scale needs at least one accumulated batch")
         n = float(self.count)
         if self.whole_sq is None:
-            sq, s = self.XtX.diagonal(), self.x_sum
+            sq, s = self.input_squares(), self.x_sum
         else:
             sq, s = self.whole_sq, self.whole_sum
         return float((sq - s * s / n).sum() / (n * sq.numel()))
@@ -163,25 +254,52 @@ class ConsumerGramAccumulator:
         if self.count == 0:
             raise RuntimeError("solve needs at least one accumulated batch")
         n = float(self.count)
-        gram, cross = self.XtX, self.YtX
-        if fit_bias:
-            x_mean = self.x_sum / n
-            y_mean = self.y_sum / n
-            # centred moments: subtract n * outer products of the means
-            gram = gram - n * torch.outer(x_mean, x_mean)
-            cross = cross - n * torch.outer(y_mean, x_mean)
         lam_n = self.ridge(l2, ridge_form) * n
-        system = gram + lam_n * torch.eye(self.d_in, dtype=gram.dtype, device=gram.device)
-        # system is symmetric, so W^T = system^{-1} cross^T
-        weight = torch.linalg.solve(system, cross.T).T.contiguous()
+        x_mean, y_mean = self.x_sum / n, self.y_sum / n
+        if self.batches is not None:
+            # W = Y (X^T X + lambda n I)^{-1} X^T, the same minimiser
+            X, Y = self._centred_samples(fit_bias)
+            system = X.T @ X
+            system.diagonal().add_(lam_n)
+            weight = torch.linalg.solve(system, Y.T).T @ X.T
+        else:
+            system, cross, _, _ = self.centered_moments(centered=fit_bias)
+            system.diagonal().add_(lam_n)
+            # system is symmetric, so W^T = system^{-1} cross^T
+            weight = torch.linalg.solve(system, cross.T).T.contiguous()
         if not fit_bias:
             return weight, None
         return weight, y_mean - weight @ x_mean
 
+    def _centred_samples(self, centered: bool) -> tuple[torch.Tensor, torch.Tensor]:
+        X, Y = self.samples()
+        if centered:
+            n = float(self.count)
+            X -= (self.x_sum / n).unsqueeze(1)
+            Y -= (self.y_sum / n).unsqueeze(1)
+        return X, Y
+
+    @torch.no_grad()
+    def fitted_variance(self, weight: torch.Tensor,
+                        rows: torch.Tensor | None = None) -> torch.Tensor:
+        """Variance of each row of ``weight @ x``, with ``x`` cut to ``rows`` if given."""
+        n = float(self.count)
+        if self.batches is not None:
+            X, _ = self._centred_samples(True)
+            fit = weight @ (X if rows is None else X.index_select(0, rows))
+            return fit.square().sum(dim=1) / n
+        gram, total = self.XtX, self.x_sum
+        if rows is not None:
+            gram = gram.index_select(0, rows).index_select(1, rows)
+            total = total.index_select(0, rows)
+        mean = total / n
+        cov = gram / n - torch.outer(mean, mean)
+        return ((weight @ cov) * weight).sum(dim=1)
+
     @torch.no_grad()
     def centered_moments(self, *, centered: bool = True):
         """``(M, P, Syy, n)``: input Gram, cross moment, per-channel output energy
-        and sample count.
+        and sample count, all new tensors.
 
         Shapes are ``[d_in, d_in]``, ``[c_out, d_in]`` and ``[c_out]``. With
         ``centered`` the means are taken out (as `solve` does when it fits an
@@ -197,10 +315,17 @@ class ConsumerGramAccumulator:
             return gram, cross, energy, n
         x_mean = self.x_sum / n
         y_mean = self.y_sum / n
-        gram = gram - n * torch.outer(x_mean, x_mean)
-        cross = cross - n * torch.outer(y_mean, x_mean)
+        # By blocks of rows, so that a large Gram is held twice and not four times.
+        for lo in range(0, self.d_in, 4096):
+            gram[lo:lo + 4096] -= n * torch.outer(x_mean[lo:lo + 4096], x_mean)
+        cross -= n * torch.outer(y_mean, x_mean)
         energy = energy - n * (y_mean * y_mean)
         return gram, cross, energy, n
+
+    def centred_energy(self) -> torch.Tensor:
+        """Total output energy about the mean."""
+        n = float(self.count)
+        return (self.y_sq - n * (self.y_sum / n).square()).sum()
 
     @torch.no_grad()
     def output_moments(self) -> tuple[torch.Tensor, torch.Tensor]:
@@ -388,10 +513,9 @@ def variance_correct(W: torch.Tensor, accumulator: ConsumerGramAccumulator, *,
     if count <= 0:
         raise RuntimeError("variance_correct needs at least one accumulated batch")
 
-    on = accumulator.XtX.device
+    on = accumulator.device
     weight = W.to(torch.float64).to(on)
     x_mean = accumulator.x_sum / count
-    cov = accumulator.XtX / count - torch.outer(x_mean, x_mean)
     y_mean, y_var = accumulator.output_moments()
     if dense_sigma2 is None:
         goal = y_var
@@ -401,7 +525,7 @@ def variance_correct(W: torch.Tensor, accumulator: ConsumerGramAccumulator, *,
         raise ValueError(f"dense_sigma2 must have shape [c_out={accumulator.c_out}], "
                          f"not {tuple(goal.shape)}")
 
-    fitted = ((weight @ cov) * weight).sum(dim=1).clamp(min=0.0)
+    fitted = accumulator.fitted_variance(weight).clamp(min=0.0)
     # Channels whose fitted variance is (numerically) zero are left unscaled.
     tiny = 1e-30 * max(float(fitted.max()), 1.0)
     ratio = (goal.clamp(min=0.0) / fitted.clamp(min=tiny)).sqrt()
@@ -504,7 +628,7 @@ def consumer_reconstruction_error(
                 "the weight columns of the kept channels")
         flat = flat[:, channel_patch_rows(keep_in, kh, kw)]
     if consumer.bias is None:
-        bias = torch.zeros(c_out, dtype=torch.float64, device=accumulator.YtX.device)
+        bias = torch.zeros(c_out, dtype=torch.float64, device=accumulator.device)
     else:
         bias = consumer.bias.detach().to(torch.float64)
 
@@ -565,8 +689,7 @@ def _greedy_state(spec: dict, n_producer: int | None, *, l2: float, ridge_form: 
     """
     acc = spec["accumulator"]
     K = int(spec["k_per_channel"])
-    M, P, Syy, n = acc.centered_moments(centered=fit_bias)
-    D = M.shape[0]
+    D = acc.d_in
     if D % K != 0:
         raise ValueError(f"d_in={D} is not a multiple of k_per_channel={K}")
     width = D // K
@@ -576,17 +699,76 @@ def _greedy_state(spec: dict, n_producer: int | None, *, l2: float, ridge_form: 
                          f"{width} channels")
     if n_producer is not None and span_len != n_producer:
         raise ValueError("every consumer must see the same number of producer channels")
-    lam = acc.ridge(l2, ridge_form) * n
-    inv = torch.linalg.inv(M + lam * torch.eye(D, dtype=M.dtype, device=M.device))
-    energy = float(Syy.sum())
+    lam = acc.ridge(l2, ridge_form) * float(acc.count)
+    if acc.batches is not None:
+        state, energy = _sample_state(acc, K, lam, fit_bias)
+    else:
+        M, P, Syy, _ = acc.centered_moments(centered=fit_bias)
+        M.diagonal().add_(lam)
+        inv = torch.linalg.inv(M)
+        energy = float(Syy.sum())
+        state = {"Hinv": inv, "W": P @ inv, "Pc": P}
     return {
-        "K": K, "lam": lam, "syy": energy, "n_axis": width, "len": span_len,
-        "Hinv": inv, "W": P @ inv, "Pc": P.clone(),
+        **state, "K": K, "lam": lam, "syy": energy, "n_axis": width, "len": span_len,
         "w": (1.0 / max(energy, 1e-30)) if saliency_weight == "relative" else 1.0,
         # position of each producer channel on this consumer's (shrinking) axis;
         # the channels outside the span are never candidates but stay in W
         "slot": list(range(first, first + span_len)),
     }
+
+
+def _sample_state(acc: ConsumerGramAccumulator, K: int, lam: float, fit_bias: bool):
+    """The greedy's bookkeeping when the samples are fewer than the inputs.
+
+    With ``X`` the centred inputs, ``Q = (X^T X + lam I)^{-1}`` is ``M x M``, and the
+    diagonal blocks of the inverse Gram are ``S_c / lam`` with
+    ``S_c = I - X_c Q X_c^T``. Only these blocks, the weights and ``Q`` are kept.
+    The criterion reads ``Y`` through ``Y^T Y``, so a wide output is replaced by its
+    ``M x M`` triangular factor.
+    """
+    X, Y = acc._centred_samples(fit_bias)
+    energy = float(acc.centred_energy() if fit_bias else acc.y_sq.sum())
+    if Y.shape[0] > Y.shape[1]:
+        Y = torch.linalg.qr(Y, mode="r").R
+    inner = X.T @ X
+    inner.diagonal().add_(lam)
+    Q = torch.linalg.inv(inner)
+    blocks = X.reshape(-1, K, X.shape[1])                       # [channels, K, M]
+    S = torch.eye(K, dtype=X.dtype, device=X.device) - blocks @ Q @ blocks.mT
+    return {"X": X, "Q": Q, "S": S, "W": Y @ Q @ X.T, "Pc": Y @ X.T}, energy
+
+
+def _saliencies(st: dict, positions: Sequence[int]) -> list[float]:
+    """Block OBS saliency ``tr(W_B (Hinv_BB)^{-1} W_B^T)`` of the channels at ``positions``."""
+    K = st["K"]
+    if "S" in st:
+        at = torch.tensor([st["slot"][p] for p in positions], device=st["S"].device)
+        W = st["W"].reshape(st["W"].shape[0], -1, K).index_select(1, at).permute(1, 2, 0)
+        solved = torch.linalg.solve(st["S"].index_select(0, at), W)
+        return (st["lam"] * (W * solved).sum(dim=(1, 2))).tolist()
+    found = []
+    for pos in positions:
+        lo = st["slot"][pos] * K
+        blk_inv = torch.linalg.inv(st["Hinv"][lo:lo + K, lo:lo + K])
+        W_B = st["W"][:, lo:lo + K]
+        found.append(float(((W_B @ blk_inv) * W_B).sum()))
+    return found
+
+
+def _drop_sample_block(st: dict, pos: int) -> None:
+    """`_drop_block` for a state of `_sample_state`; the removed rows become zero."""
+    K, channel = st["K"], st["slot"].pop(pos)
+    rows = slice(channel * K, (channel + 1) * K)
+    V = st["Q"] @ st["X"][rows].T                               # [M, K]
+    G = st["X"] @ V                                             # [inputs, K]
+    V_S = torch.linalg.solve(st["S"][channel], V.T)             # S_B^{-1} V^T
+    G_S = torch.linalg.solve(st["S"][channel], G.T)
+    st["Q"] += V @ V_S
+    st["W"] += st["W"][:, rows].clone() @ G_S
+    st["S"] -= G.reshape(-1, K, K) @ G_S.T.reshape(-1, K, K).mT
+    for held in (st["X"].T, st["W"], st["Pc"]):
+        held[:, rows] = 0.0
+    st["S"][channel] = torch.eye(K, dtype=V.dtype, device=V.device)
 
 
 def _relative_error(st: dict) -> float:
@@ -602,6 +784,9 @@ def _drop_block(st: dict, pos: int) -> None:
     Its ``K`` rows leave the inverse Gram by a block Schur complement and the
     weights are updated to the re-solved optimum on the remaining rows.
     """
+    if "S" in st:
+        _drop_sample_block(st, pos)
+        return
     K = st["K"]
     dev = st["Hinv"].device
     start = st["slot"][pos] * K
@@ -698,20 +883,13 @@ def greedy_structured_obc_order_multi(consumers: Sequence[dict], *, l2: float = 
         for ch in alive:
             sizes[ch // group_size] += 1
         largest = max(sizes)
-        scores = []
-        for pos, ch in enumerate(alive):
-            if sizes[ch // group_size] != largest:
-                scores.append(float("inf"))
-                continue
-            # block OBS saliency tr(W_B (Hinv_BB)^{-1} W_B^T), summed over consumers
-            acc_score = 0.0
-            for st in states:
-                K = st["K"]
-                lo = st["slot"][pos] * K
-                blk_inv = torch.linalg.inv(st["Hinv"][lo:lo + K, lo:lo + K])
-                W_B = st["W"][:, lo:lo + K]
-                acc_score += st["w"] * float(((W_B @ blk_inv) * W_B).sum())
-            scores.append(acc_score)
+        open_to_cut = [p for p, ch in enumerate(alive) if sizes[ch // group_size] == largest]
+        scores = [float("inf")] * len(alive)
+        for p in open_to_cut:
+            scores[p] = 0.0
+        for st in states:           # the block saliencies, summed over consumers
+            for p, saliency in zip(open_to_cut, _saliencies(st, open_to_cut)):
+                scores[p] += st["w"] * saliency
 
         # lowest score; ties go to the earliest position (stable sort)
         pos = sorted(range(len(alive)), key=lambda q: scores[q])[0]

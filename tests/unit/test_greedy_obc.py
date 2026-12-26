@@ -145,13 +145,14 @@ class _MomentsOnly:
     """Just enough of the accumulator interface, over moments given directly."""
 
     ridge = Acc.ridge
+    batches = None
 
     def __init__(self, Mc, Pc, Syy, n):
-        self.d_in = Mc.shape[0]
+        self.d_in, self.count = Mc.shape[0], n
         self._moments = (Mc, Pc, Syy, float(n))
 
     def centered_moments(self, *, centered=True):
-        return self._moments
+        return tuple(m.clone() if torch.is_tensor(m) else m for m in self._moments)
 
     def input_scale(self):
         Mc, n = self._moments[0], self._moments[3]
