@@ -1,4 +1,4 @@
-"""Gate for the conditional-covariance measurement (`scripts/conditional_covariance.py`).
+"""Tests for the conditional-covariance measurement (`scripts/conditional_covariance.py`).
 
 Two things can silently corrupt this measurement and neither raises:
 
@@ -241,7 +241,7 @@ def test_r2_y_ignores_a_removed_channel_the_consumer_does_not_read():
 
 
 def test_ridge_is_absolute_not_diagonal_scaled():
-    """The exact defect `harness-gate-two-divergences` warns about.
+    """The ridge is added as it is, not scaled by the Gram's diagonal.
 
     Scale Σ DOWN by 1e-4 at a fixed λ. Under the engine's ABSOLUTE `Σ + λI` the
     ridge then dominates the Gram and the predictor is damped towards zero, so

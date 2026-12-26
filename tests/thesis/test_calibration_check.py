@@ -3,7 +3,7 @@
 File:               test_calibration_check.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        Gates for `scripts/calibration_check.py`: the held-out residual
+Description:        Tests for `scripts/calibration_check.py`: the held-out residual
                     it reads off second moments equals the one a forward pass
                     measures, its streamed capture of several consumers at once
                     equals the engine's own capture of each, and a consumer run

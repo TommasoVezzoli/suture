@@ -23,6 +23,8 @@ from typing import Sequence
 import torch
 import torch.nn as nn
 
+from suture.algo.plain import has_own_forward
+from suture.algo.surgery import is_depthwise
 
 #: Largest relative change of a consumer's surviving inputs that still admits a
 #: cut. Channel-wise layers reproduce the survivors up to rounding error, while a
@@ -33,7 +35,8 @@ SURVIVOR_RTOL = 1e-4
 # Prefilter: rules applied to the traced wiring before any cut is tried.
 
 def trace_candidates(model: nn.Module, input_size, *, device: str = "cpu",
-                     fold_linear: bool = False):
+                     fold_linear: bool = False, depthwise: bool = False,
+                     streams: bool = False):
     """Trace the network and sort its Conv2d producers into candidates and refusals.
 
     A refusal names every rule it breaks, joined by ``|``:
@@ -53,17 +56,31 @@ def trace_candidates(model: nn.Module, input_size, *, device: str = "cpu",
         ``cat([y, pool(y), ...])`` block;
     ``shared_consumer``
         several producers each fill one consumer's entire input, so they could
-        only be cut together.
+        only be cut together;
+    ``custom_forward``
+        the producer or a consumer is a subclass that computes something other
+        than its base class, which a rebuilt layer would lose
+        (`algo.plain.make_plain` rewrites the common cases first);
+    ``cut_with``
+        the layer loses its channels together with the one named, whose item
+        lists it under ``coupled``.
+
+    Two options cut layers together instead of refusing them. With ``depthwise`` a
+    depthwise convolution follows the layer before it: filter ``c`` reads only
+    channel ``c``, so both lose the same ones, and the layers after it are the
+    consumers. With ``streams`` the layers that meet in a sum, or that feed one
+    consumer in turn, form one item.
 
     With ``fold_linear`` a convolution may also reach a Linear through a
     channel-major flatten (see `utils.topology.discover_consumers`). Returns
     ``(candidates, rejected)``; passing here admits nothing, `admit_prunable` does.
     """
     return _prefilter(model, input_size, nn.Conv2d, device=device,
-                      fold_linear=fold_linear)
+                      fold_linear=fold_linear, depthwise=depthwise, streams=streams)
 
 
-def linear_candidates(model: nn.Module, input_size, *, device: str = "cpu"):
+def linear_candidates(model: nn.Module, input_size, *, device: str = "cpu",
+                      streams: bool = False):
     """`trace_candidates` for ``nn.Linear`` producers.
 
     The rules are the same; the two about grouped kernels never fire. In a
@@ -76,11 +93,11 @@ def linear_candidates(model: nn.Module, input_size, *, device: str = "cpu"):
 
     Returns ``(candidates, rejected)``.
     """
-    return _prefilter(model, input_size, nn.Linear, device=device)
+    return _prefilter(model, input_size, nn.Linear, device=device, streams=streams)
 
 
-def _producers_sharing_a_consumer(consumer_map, consumers) -> set:
-    """Producers that, with at least one other, each fill some consumer's whole input."""
+def _producers_sharing_a_consumer(consumer_map, consumers) -> list[set]:
+    """Sets of two or more producers that each fill the same consumer's whole input."""
     from suture.engine._wiring import consumer_geometry
 
     readers: dict[str, set] = {}
@@ -89,24 +106,45 @@ def _producers_sharing_a_consumer(consumer_map, consumers) -> set:
             readers.setdefault(link["name"], set()).add(
                 (producer, link["offset"], link["length"]))
 
-    tied: set = set()
+    tied: list[set] = []
     for consumer_name, sources in readers.items():
         module = consumers.get(consumer_name)
         if len({p for p, _, _ in sources}) < 2 or module is None:
             continue
         width = consumer_geometry(module)["c_in"]
         if all(offset == 0 and length == width for _, offset, length in sources):
-            tied.update(p for p, _, _ in sources)
+            tied.append({p for p, _, _ in sources})
     return tied
 
 
-def _blockers(name, producer, links, consumers, summed, tied) -> list[str]:
-    """The rules ``producer`` breaks, in a fixed order."""
+def _channel_groups(names, bonds) -> dict[str, tuple[str, ...]]:
+    """Merge ``bonds`` (sets of layers that carry the same channels) into groups.
+
+    Returns every layer's group, in the order of ``names``; a layer without a bond
+    is alone in its group.
+    """
+    group = {name: {name} for name in names}
+    for bond in bonds:
+        merged = set().union(*(group.get(name, {name}) for name in bond))
+        for name in merged:
+            group[name] = merged
+    order = {name: k for k, name in enumerate(names)}
+    return {name: tuple(sorted(group[name], key=lambda n: order.get(n, len(order))))
+            for name in names}
+
+
+def _blockers(writers, links, consumers, *, summed: bool, tied: bool) -> list[str]:
+    """The rules broken by ``writers``, cut together, in a fixed order.
+
+    ``summed`` and ``tied`` say whether a sum or a shared consumer binds them to a
+    layer that would not be cut with them.
+    """
     found = []
-    if getattr(producer, "groups", 1) != 1:     # a Linear has no groups
-        whole = producer.groups == producer.in_channels == producer.out_channels
-        found.append("depthwise" if whole else "grouped")
-    if name in summed:
+    for writer in writers:
+        if getattr(writer, "groups", 1) != 1:       # a Linear has no groups
+            found.append("depthwise" if is_depthwise(writer) else "grouped")
+            break
+    if summed:
         found.append("sum_coupled")
     elif not links:
         found.append("terminal")
@@ -118,62 +156,125 @@ def _blockers(name, producer, links, consumers, summed, tied) -> list[str]:
     names = [link["name"] for link in links]
     if len(set(names)) < len(names):
         found.append("multi_offset_consumer")
-    if name in tied:
+    if tied:
         found.append("shared_consumer")
+    if any(has_own_forward(layer) for layer in
+           (*writers, *(consumers[n] for n in names if n in consumers))):
+        found.append("custom_forward")
     return found
 
 
+def _width(layer: nn.Module) -> int:
+    return int(getattr(layer, "out_channels", 0) or getattr(layer, "out_features", 0))
+
+
 def _prefilter(model: nn.Module, input_size, producer_type, *,
-               device: str = "cpu", fold_linear: bool = False):
+               device: str = "cpu", fold_linear: bool = False,
+               depthwise: bool = False, streams: bool = False):
     """Apply the rules to every producer of ``producer_type``, whatever its kind."""
     from suture.algo.attention import value_groups
     from suture.utils.topology import _find_sibling_bn, discover_consumers
 
     model.eval()
     head_count = value_groups(model)
-    consumer_map, residual_groups, norm_after = discover_consumers(
+    consumer_map, residual_groups, norm_after, norm_reads = discover_consumers(
         model, tuple(input_size), device=device, with_norms=True,
-        fold_linear=fold_linear)
+        with_norm_reads=True, fold_linear=fold_linear)
     producers = {n: m for n, m in model.named_modules() if isinstance(m, producer_type)}
     # Both kinds count as consumers for every producer type, or two Linear
     # producers feeding one Linear would escape the shared-consumer rule.
     consumers = {n: m for n, m in model.named_modules()
                  if isinstance(m, (nn.Conv2d, nn.Linear))}
-    summed = set().union(*residual_groups)
-    tied = _producers_sharing_a_consumer(consumer_map, consumers)
+    sharing = _producers_sharing_a_consumer(consumer_map, consumers)
+    summed, tied = set().union(*residual_groups), set().union(*sharing)
+
+    # Layers that carry the same channels: a depthwise convolution and the layer
+    # before it, and the layers that meet in a sum or feed one consumer in turn.
+    through = {n for n, m in consumers.items()
+               if depthwise and is_depthwise(m) and not has_own_forward(m)}
+    bonds = [{name, link["name"]} for name, links in consumer_map.items()
+             for link in links if link["name"] in through
+             and link["offset"] == 0 and link["length"] == consumers[link["name"]].in_channels]
+    if streams:
+        bonds += [*residual_groups, *sharing]
+    group_of = _channel_groups(
+        [n for n, m in model.named_modules()
+         if isinstance(m, (nn.Conv2d, nn.ConvTranspose2d, nn.Linear))], bonds)
 
     candidates, rejected = [], []
-    for name, producer in sorted(producers.items()):
-        links = consumer_map.get(name, [])
-        found = _blockers(name, producer, links, consumers, summed, tied)
+    for name in sorted(producers):
+        group = group_of[name]
+        # A group of depthwise layers alone has no layer before it to be cut with.
+        writers = [n for n in group if n not in through] or list(group)
+        links = _merged_links(consumer_map, group, through)
+        odd = len(writers) > 1 and (
+            any(n not in producers or head_count.get(n, 1) > 1 for n in writers)
+            or len({_width(producers[n]) for n in writers if n in producers}) > 1)
+        found = _blockers([producers.get(n, producers[name]) for n in writers], links,
+                          consumers, summed=odd or (not streams and not summed.isdisjoint(group)),
+                          tied=not streams and not tied.isdisjoint(group))
+        if any(n in through and not consumer_map.get(n) and n not in summed for n in group):
+            found.append("terminal")
         if found:
-            rejected.append({"conv_name": name, "reason": "|".join(found)})
+            reason = "|".join(dict.fromkeys(found)) if name in writers else "depthwise"
+            rejected.append({"conv_name": name, "reason": reason})
+            continue
+        if name != writers[0]:
+            rejected.append({"conv_name": name, "reason": f"cut_with: {writers[0]}"})
             continue
         # The norm to slice with the producer: the one the trace saw read its
         # output first, which also finds channel LayerNorms whatever their name.
         # A BatchNorm2d declared beside a convolution is the fallback when the
         # trace found none. Missing the norm breaks the forward further down.
         norm_path = norm_after.get(name)
-        if norm_path is None and isinstance(producer, nn.Conv2d):
+        if norm_path is None and isinstance(producers[name], nn.Conv2d):
             parent = name.rsplit(".", 1)[0] if "." in name else ""
             norm_path = _find_sibling_bn(model, name, parent)[1]
+            if (depthwise or streams) and norm_path in norm_reads:
+                norm_path = None        # it reads another layer
         item = {
             "conv_name": name,
             "next_layer_names": [dict(link) for link in links],
             "post_bn_name": norm_path,
-            "c_out": int(getattr(producer, "out_channels", 0)
-                         or getattr(producer, "out_features", 0)),
+            "c_out": _width(producers[name]),
         }
         if head_count.get(name, 1) > 1:     # value projection: cut whole heads
             item["groups"] = head_count[name]
+        if depthwise or streams:
+            coupled = _coupled(name, group, norm_after, norm_reads, norm_path)
+            if coupled:
+                item["coupled"] = coupled
         candidates.append(item)
     return candidates, rejected
 
 
+def _merged_links(consumer_map, group, through) -> list[dict]:
+    """What reads the channels of ``group``, its own depthwise layers left out."""
+    merged = {}
+    for name in group:
+        for link in consumer_map.get(name, []):
+            if not (link["name"] in through and link["name"] in group):
+                merged.setdefault((link["name"], link["offset"], link["length"]), link)
+    return list(merged.values())
+
+
+def _coupled(name, group, norm_after, norm_reads, norm_path) -> list[dict]:
+    """Everything that loses the producer's channels with it, except its own norm."""
+    layers = [{"name": n, "norm": norm_after.get(n)} for n in group if n != name]
+    done = {norm_path, *(entry["norm"] for entry in layers)}
+    norms = [{"name": n} for n, sources in norm_reads.items()
+             if n not in done and sources and sources <= set(group)]
+    return layers + norms
+
+
 # Admission: cut each candidate for real and check what its consumers receive.
 
-def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> dict[str, list]:
-    """First positional input of each named module, one entry per call, for one forward of ``x``."""
+def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> tuple[dict[str, list], list]:
+    """What one forward of ``x`` feeds each named module, and the tensors it returns.
+
+    The first is the module's first positional input, one entry per call.
+    """
+    from suture.algo.attention import _tensors
     from suture.utils.modules import get_layer
 
     received: dict[str, list] = {n: [] for n in names}
@@ -184,11 +285,11 @@ def _consumer_inputs(model: nn.Module, names, x: torch.Tensor) -> dict[str, list
     handles = [get_layer(model, n).register_forward_hook(recorder(n)) for n in names]
     try:
         with torch.inference_mode():
-            model(x)
+            outputs = list(_tensors(model(x)))
     finally:
         for handle in handles:
             handle.remove()
-    return received
+    return received, outputs
 
 
 def _survivor_change(consumer: nn.Module, dense: list, cut: list, keep_abs, patch) -> float:
@@ -224,7 +325,27 @@ def _exact_fp32():
         torch.backends.cudnn.allow_tf32, torch.backends.cuda.matmul.allow_tf32 = saved
 
 
-def _probe(model, item, x, specs, dense, probe_ratio, device):
+def _shapes(tensors) -> list[tuple]:
+    return [tuple(t.shape) for t in tensors]
+
+
+@torch.no_grad()
+def _unread(model, item, specs, keep):
+    """A copy of ``model`` whose consumers ignore the channels outside ``keep``."""
+    from suture.engine._wiring import channel_patch_rows, consumer_geometry
+    from suture.utils.modules import get_layer
+
+    whole = copy.deepcopy(model)
+    gone = sorted(set(range(int(item["c_out"]))) - set(keep))
+    for spec in specs:
+        reader = get_layer(whole, spec["name"])
+        geom = consumer_geometry(reader, spec.get("patch"))
+        block = (geom["kh"], geom["kw"]) if geom["kind"] == "linear" else (1, 1)
+        reader.weight[:, channel_patch_rows([spec["offset"] + c for c in gone], *block)] = 0
+    return whole
+
+
+def _probe(model, item, x, specs, dense, outputs, probe_ratio, device):
     """Cut ``item`` on a copy of ``model``; return why it fails, or None if it passes."""
     from suture.algo.pruning import prune_producer_layer
     from suture.utils.modules import get_layer
@@ -235,10 +356,23 @@ def _probe(model, item, x, specs, dense, probe_ratio, device):
         _, _, stats = prune_producer_layer(
             trial, name, item["next_layer_names"], probe_ratio,
             post_bn_name=item.get("post_bn_name"), selection="l2",
-            device=device, groups=item.get("groups", 1))
+            device=device, groups=item.get("groups", 1),
+            coupled=item.get("coupled", ()))
         trial.eval()
-        after = _consumer_inputs(trial, [s["name"] for s in specs], x)
+        readers = [s["name"] for s in specs]
+        after, outputs_after = _consumer_inputs(trial, readers, x)
+        if _shapes(outputs_after) != _shapes(outputs):
+            return "model_output: the network returns this layer's channels"
         change = {}
+        if any(isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer)
+               for layer in (get_layer(model, e["name"]) for e in item.get("coupled", ()))):
+            # Cutting a stream changes what its later layers compute, so the cut
+            # network is compared with the whole one in which no consumer reads
+            # the same channels: the two must agree everywhere.
+            whole = _unread(model, item, specs, stats["keep_indices"])
+            dense, outputs = _consumer_inputs(whole, readers, x)
+            change["output"] = max((float((a - b).norm() / b.norm().clamp_min(1e-30))
+                                    for a, b in zip(outputs_after, outputs)), default=0.0)
         for spec in specs:
             consumer = spec["name"]
             change[consumer] = _survivor_change(
@@ -263,11 +397,14 @@ def admit_prunable(model: nn.Module, candidates: Sequence[dict], input_size, *,
     For every candidate, a deep copy of the network is cut at ``probe_ratio``
     (largest-L2 filters kept: only the wiring is under test, not the choice of
     channels) and run on one seeded random batch. A candidate is refused when the
-    cut or the forward raises, or when any consumer's surviving input channels
-    differ from the dense network's by more than `SURVIVOR_RTOL`. The second test
-    matters because the repair calibrates on the uncut network: it is exact only
-    if everything between producer and consumer acts channel by channel, which a
-    normalisation across channels does not.
+    cut or the forward raises, when the network's outputs change shape, or when any
+    consumer's surviving input channels differ from the dense network's by more
+    than `SURVIVOR_RTOL`. The last test matters because the repair calibrates on
+    the uncut network: it is exact only if everything between producer and consumer
+    acts channel by channel, which a normalisation across channels does not. An
+    item with several writers changes its own later inputs, so there the reference
+    is the whole network with the same channels left unread, and the outputs are
+    compared too.
 
     Returns:
         ``(admitted, rejected)``: the passing items as given, and a
@@ -284,12 +421,12 @@ def admit_prunable(model: nn.Module, candidates: Sequence[dict], input_size, *,
         specs[item["conv_name"]] = [normalise_consumer_spec(link, int(item["c_out"]))
                                     for link in item["next_layer_names"]]
     every_consumer = {s["name"] for group in specs.values() for s in group}
-    dense = _consumer_inputs(model, every_consumer, x)
+    dense, outputs = _consumer_inputs(model, every_consumer, x)
 
     admitted, rejected = [], []
     for item in candidates:
         name = item["conv_name"]
-        reason = _probe(model, item, x, specs[name], dense, probe_ratio, device)
+        reason = _probe(model, item, x, specs[name], dense, outputs, probe_ratio, device)
         if reason is None:
             admitted.append(item)
         else:
@@ -313,23 +450,26 @@ def _admit_all(candidates, refused_by_rules, model, input_size, probe_ratio,
 
 def conv_prunable_set(model: nn.Module, input_size, *, probe_ratio: float = 0.5,
                       device: str = "cpu", verbose: bool = False,
-                      with_rejects: bool = False, fold_linear: bool = False):
+                      with_rejects: bool = False, fold_linear: bool = False,
+                      depthwise: bool = False, streams: bool = False):
     """The full admission for Conv2d producers: trace, prefilter, then cut and forward.
 
     Every network adapter goes through this function or `linear_prunable_set`,
     so "prunable" has one meaning across the package. Returns the admitted plan
     items, plus every refusal with its reason when ``with_rejects`` is set.
+    ``depthwise`` and ``streams`` are those of `trace_candidates`.
     """
     candidates, refused = trace_candidates(model, input_size, device=device,
-                                           fold_linear=fold_linear)
+                                           fold_linear=fold_linear,
+                                           depthwise=depthwise, streams=streams)
     return _admit_all(candidates, refused, model, input_size, probe_ratio,
                       device, verbose, with_rejects)
 
 
 def linear_prunable_set(model: nn.Module, input_size, *, probe_ratio: float = 0.5,
                         device: str = "cpu", verbose: bool = False,
-                        with_rejects: bool = False):
+                        with_rejects: bool = False, streams: bool = False):
     """`conv_prunable_set` for ``nn.Linear`` producers, under the same admission test."""
-    candidates, refused = linear_candidates(model, input_size, device=device)
+    candidates, refused = linear_candidates(model, input_size, device=device, streams=streams)
     return _admit_all(candidates, refused, model, input_size, probe_ratio,
                       device, verbose, with_rejects)

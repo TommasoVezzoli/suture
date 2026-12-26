@@ -159,7 +159,7 @@ def test_variants_absent_on_only_SOME_instances_still_produce_a_job(tmp_path,
         "only the incomplete instance is re-measured"
 
 
-def test_the_missing_list_keeps_the_ledger_order(tmp_path, monkeypatch):
+def test_the_missing_list_keeps_the_table_order(tmp_path, monkeypatch):
     man = _manifest(tmp_path, [{"seed": None, "param_red_pct": 10.0,
                                 "variants": ["full_var", "none"]}])
     monkeypatch.setattr(FV, "manifest_path", lambda k: tmp_path / "m.json")

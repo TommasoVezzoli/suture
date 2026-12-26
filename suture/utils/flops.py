@@ -347,7 +347,7 @@ def realized_plan_cost(model: nn.Module, plan,
         plan:           items with ``conv_name``, ``next_layer_names`` (names, or
                         ``{'name', ...}`` dicts that may hold a ``patch`` for a
                         conv -> flatten -> Linear edge), optionally
-                        ``post_bn_name``, and the kept count as ``keep_count``,
+                        ``post_bn_name`` and ``coupled``, and the kept count as ``keep_count``,
                         a ``keep`` list or a ``ratio``.
         input_size:     dummy-input shape for the forward that reads positions.
         divide_groups:  group-aware Conv2d MACs in the dense ``macs0``.
@@ -369,15 +369,22 @@ def realized_plan_cost(model: nn.Module, plan,
 
     out_width: dict[str, int] = {}     # producer -> filters kept
     lost_inputs: dict[str, int] = {}   # consumer -> input features removed
-    norm_of: dict[str, str] = {}       # producer -> its normalisation
+    norms: list[tuple[str, int]] = []  # normalisation, channels kept
     repaired: set[str] = set()         # sliceable consumers, for the added bias
     for item in plan:
         producer_name = item['conv_name']
         producer = _get(model, producer_name)
         kept = _kept_filters(item, producer)
         out_width[producer_name] = kept
-        if item.get('post_bn_name'):
-            norm_of[producer_name] = item['post_bn_name']
+        norms.append((item.get('post_bn_name'), kept))
+        for entry in item.get('coupled', ()):
+            # A coupled entry is a layer with its norm, or a norm on a sum.
+            layer = _get(model, entry['name'])
+            if isinstance(layer, (nn.Conv2d, nn.Linear)):
+                out_width[entry['name']] = kept
+                norms.append((entry.get('norm'), kept))
+            else:
+                norms.append((entry['name'], kept))
         removed = producer_out_width(producer) - kept
         for spec in (item.get('next_layer_names') or []):
             consumer = spec if isinstance(spec, str) else spec['name']
@@ -411,12 +418,14 @@ def realized_plan_cost(model: nn.Module, plan,
         else:
             conv_macs_removed += delta * positions.get(name, 0)
 
-    for producer_name, norm_name in norm_of.items():
+    for norm_name, kept in norms:
+        if not norm_name:
+            continue
         try:
             norm = _get(model, norm_name)
         except AttributeError:
             continue
-        params_removed += _norm_params_removed(norm, out_width[producer_name])
+        params_removed += _norm_params_removed(norm, kept)
 
     if add_compensation_bias:
         for name in repaired:

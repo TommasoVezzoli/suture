@@ -3,7 +3,7 @@
 File:               test_registry.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        The gates the ladder's generalisation must not lose
+Description:        What every registered network must satisfy to be measured
                     (`docs/PROTOCOL.md`, A1).
 
                     Every test here pins an invariant that is SILENT when it
@@ -100,9 +100,8 @@ def test_the_dense_cell_reports_a_metric_with_its_cost(dense_cell):
 def test_a_repaired_cell_reports_the_two_route_gap_under_its_gate(dense_cell):
     """The decomposition's two algebraic routes must agree, or the row is void.
 
-    `scripts/e1_decomposition.py` gates its whole moments stage on this; the
-    generalisation returns it on every repaired cell so no driver can report a
-    metric without it.
+    Every repaired cell returns the gap, so no driver can report a metric
+    without it.
     """
     plan = [dict(it, ratio=0.5) for it in toy.SPEC.prunable_set(toy.build())]
     res = R.run_cell_in_fresh_process("_toy", metric="l2", plan=plan, arm="full",
@@ -179,7 +178,7 @@ def test_the_transformer_is_wired(tmp_path):
 
     No checkpoint is touched: `build` raises a *named* FileNotFoundError rather
     than a partial load when the hub cache is empty. What is asserted is the
-    wiring: `notes` refuses a cross-ledger difference and points at the one place
+    wiring: `notes` refuses a difference between two baselines and points at the one place
     the baseline lives, and `post_bn_fn` is None because no module carries
     running statistics.
     """

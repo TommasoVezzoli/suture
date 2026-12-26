@@ -50,7 +50,7 @@ def _md5(path: str) -> str:
 
 
 def _pair_mass(model, items) -> tuple[int, dict]:
-    """Parameters the solve re-parameterises: every pair's producer AND consumer.
+    """Parameters of every pair's producer and consumer, and of the layers cut with them.
 
     Counted over a set of module paths, so a consumer read by two producers is
     counted once.
@@ -61,6 +61,7 @@ def _pair_mass(model, items) -> tuple[int, dict]:
         touched.add(it["conv_name"])
         for e in it["next_layer_names"]:
             touched.add(e["name"] if isinstance(e, dict) else e)
+        touched.update(e["name"] for e in it.get("coupled", ()))
     per = {}
     for name in sorted(touched):
         per[name] = int(sum(p.numel() for p in mods[name].parameters(recurse=False)))
@@ -71,6 +72,7 @@ def main() -> int:
     import torch.nn as nn
 
     from suture.adapters import registry as R
+    from suture.engine.sensitivity import add_coupling_arguments, coupling
 
     ap = argparse.ArgumentParser(description=__doc__.split("Usage")[0])
     ap.add_argument("--model", required=True, choices=R.available())
@@ -80,6 +82,7 @@ def main() -> int:
                     help="ratio the prune-then-forward admission test cuts at")
     ap.add_argument("--device", default="cpu")
     ap.add_argument("--out-dir", required=True)
+    add_coupling_arguments(ap)
     args = ap.parse_args()
 
     out = Path(args.out_dir)
@@ -142,7 +145,7 @@ def main() -> int:
     t0 = time.time()
     admitted, rejected = spec.prunable_set(
         model, probe_ratio=args.probe_ratio, device=args.device,
-        with_rejects=True)
+        with_rejects=True, **coupling(args))
     admit_s = time.time() - t0
 
     conv_names = {n for n, m in model.named_modules() if isinstance(m, nn.Conv2d)}

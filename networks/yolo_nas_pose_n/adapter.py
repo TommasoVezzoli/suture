@@ -1,6 +1,6 @@
 """
 ===============================================================================
-File:               yolo_nas.py
+File:               adapter.py
 Project:            suture
 Author:             Tommaso Vezzoli
 Description:        YOLO-NAS-Pose-N on COCO-pose, behind the registry's
@@ -178,7 +178,8 @@ def evaluate(model: nn.Module, *, device: str = "cpu", max_samples: int | None =
 
 
 def prunable_set(model: nn.Module, *, device: str = "cpu",
-                 probe_ratio: float = 0.5, with_rejects: bool = False):
+                 probe_ratio: float = 0.5, with_rejects: bool = False,
+                 depthwise: bool = False, streams: bool = False):
     """Trace, prefilter, then prune-then-forward over the convolutions.
 
     The same admission test as every other network. It is expensive here: one
@@ -187,7 +188,8 @@ def prunable_set(model: nn.Module, *, device: str = "cpu",
     wiring change.
     """
     return conv_prunable_set(model, INPUT_SIZE, probe_ratio=probe_ratio,
-                             device=device, with_rejects=with_rejects)
+                             device=device, with_rejects=with_rejects,
+                             depthwise=depthwise, streams=streams)
 
 
 def post_bn_fn(model: nn.Module, consumer_name: str):

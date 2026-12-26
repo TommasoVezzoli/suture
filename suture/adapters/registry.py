@@ -82,7 +82,10 @@ class ModelSpec:
         prunable_set:  ``(model, *, device, probe_ratio, with_rejects=False) ->
                        list[dict]`` of plan items (``conv_name``,
                        ``next_layer_names``, ``post_bn_name``), each already
-                       admitted by prune-then-forward. With
+                       admitted by prune-then-forward. An adapter that takes
+                       ``depthwise`` and ``streams`` (`algo.discovery`) can also
+                       cut layers together; the drivers pass them only when
+                       their flags are given. With
                        ``with_rejects=True`` it returns ``(admitted, rejected)``
                        so a driver can write the blockers out beside the set.
                        The adapter decides which producer kinds are traced:

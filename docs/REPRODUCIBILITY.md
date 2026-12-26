@@ -51,7 +51,7 @@ Install `super_gradients` before anything that could upgrade numpy.
 its own, which `networks/vendored.py` adds to the import path:
 
 ```bash
-pip install --no-deps --target outputs/e0_pkgs rfdetr==1.9.1 ultralytics==8.4.117 \
+pip install --no-deps --target outputs/detector_pkgs rfdetr==1.9.1 ultralytics==8.4.117 \
     pydantic==2.13.4 pydantic_core==2.46.4 annotated_types==0.8.0 typing_inspection==0.4.4 \
     transformers==5.14.1 timm==1.0.28 tokenizers==0.22.2 huggingface_hub==1.26.0 hf_xet==1.6.0 \
     safetensors==0.8.0 httpx==0.28.1 httpcore==1.0.9 h11==0.16.0 anyio==4.14.2 sniffio==1.3.1 \

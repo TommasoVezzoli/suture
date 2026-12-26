@@ -23,6 +23,8 @@ from __future__ import annotations
 
 import copy
 import math
+import re
+import warnings
 from dataclasses import dataclass, field
 from typing import Callable, Iterable, Mapping, Sequence
 
@@ -50,8 +52,10 @@ class Compressed:
     Attributes:
         model:         the compressed network, in eval mode.
         plan:          one item per cut layer, with the filters it keeps.
-        refused:       ``{layer: reason}`` for every layer that cannot be cut.
-        params_before: parameters of the network as given.
+        refused:       ``{layer: reason}`` for every layer that cannot be cut on
+                       its own.
+        params_before: parameters of the network as given, a layer whose weight is
+                       computed at every call counting as an ordinary one.
         params_after:  parameters of the compressed network.
     """
 
@@ -88,28 +92,44 @@ class Searched(Compressed):
 
 
 def find_prunable(model: nn.Module, input_size: Sequence[int], *,
-                  linear: bool = False) -> tuple[list[dict], dict[str, str]]:
+                  linear: bool = False, streams: bool = False) -> tuple[list[dict], dict[str, str]]:
     """The layers of ``model`` whose filters can be removed, and why others cannot.
 
     Every candidate is cut on a copy of the network and a random input of shape
     ``input_size`` (N, C, H, W) is forwarded: a layer is accepted only if its
-    consumers' surviving inputs do not change. ``linear=True`` also considers
-    the output features of `nn.Linear` layers.
+    consumers' surviving inputs do not change and the outputs keep their shape.
+    ``linear=True`` also considers the output features of `nn.Linear` layers, and
+    ``streams=True`` the layers whose outputs are added, cut together. An item's
+    ``coupled`` names the layers that lose the same channels as its own; their
+    reason in ``refused`` is ``cut_with: <layer>``.
 
     Returns:
-        ``(items, refused)``: plan items for `compress`, and ``{layer: reason}``.
+        ``(items, refused)``: plan items for `compress`, and ``{layer: reason}``
+        for every layer that cannot be cut on its own.
     """
     from suture.algo.discovery import conv_prunable_set, linear_prunable_set
+    from suture.algo.plain import make_plain
 
     probe = copy.deepcopy(model).eval()
-    device = next(probe.parameters()).device
+    first = next(probe.parameters())
+    device = first.device
+    noise = torch.randn(tuple(input_size), generator=torch.Generator().manual_seed(0))
+    make_plain(probe, noise.to(device, first.dtype))
     items, rejected = conv_prunable_set(probe, tuple(input_size), device=device,
-                                        with_rejects=True, fold_linear=True)
+                                        with_rejects=True, fold_linear=True,
+                                        depthwise=True, streams=streams)
     if linear:
         more, also = linear_prunable_set(probe, tuple(input_size), device=device,
-                                         with_rejects=True)
+                                         with_rejects=True, streams=streams)
         items, rejected = items + more, rejected + also
-    return items, {r["conv_name"]: r["reason"] for r in rejected}
+    return items, {r["conv_name"]: _readable(r["reason"]) for r in rejected}
+
+
+def _readable(reason: str) -> str:
+    """``reason``, with an exception raised by the trial cut put in words."""
+    if re.match(r"\w*Error\b", reason):
+        return f"does_not_run: with this layer cut, the network fails ({reason})"
+    return reason
 
 
 def _ratio_of(item: dict, ratio) -> float:
@@ -136,14 +156,30 @@ def _params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
 
 
-def _prepare(model, images, selection, linear, skip):
-    """A copy of the network, the images on its device and the layers to consider."""
+def _layers(item: dict) -> set[str]:
+    return {item["conv_name"], *(entry["name"] for entry in item.get("coupled", ()))}
+
+
+def _prepare(model, images, selection, linear, skip, streams):
+    """A copy of the network, the images on its device and the layers to consider.
+
+    Layers that compute their weight at every call hold it as an ordinary weight in
+    the copy (`algo.plain`).
+    """
+    from suture.algo.plain import make_plain
     from suture.engine.compensation import SELECTIONS
 
     if selection not in SELECTIONS:
         raise ValueError(f"selection must be one of {SELECTIONS}, got {selection!r}.")
     net = copy.deepcopy(model).eval()
     device = next(net.parameters()).device
+    if torch.is_tensor(images):
+        raise TypeError("images must be a list of batches; put a single batch in a list: [x].")
+    images = list(images)
+    for k, batch in enumerate(images):
+        if not torch.is_tensor(batch):
+            raise TypeError(f"images[{k}] is a {type(batch).__name__}, not a tensor; give the "
+                            "inputs alone, as in [x for x, _ in loader].")
     images = [batch.to(device) for batch in images]
     if not images:
         raise ValueError("at least one batch of images is needed.")
@@ -151,8 +187,9 @@ def _prepare(model, images, selection, linear, skip):
     unknown = skip - {name for name, _ in net.named_modules()}
     if unknown:
         raise ValueError(f"skip names layers the network does not have: {sorted(unknown)}")
-    items, refused = find_prunable(net, images[0][:1].shape, linear=linear)
-    return net, images, [i for i in items if i["conv_name"] not in skip], refused
+    make_plain(net, images[0][:1].to(next(net.parameters()).dtype))
+    items, refused = find_prunable(net, images[0][:1].shape, linear=linear, streams=streams)
+    return net, images, [i for i in items if skip.isdisjoint(_layers(i))], refused
 
 
 def _scores(net, item, images, selection, n_keep) -> torch.Tensor:
@@ -168,19 +205,75 @@ def _scores(net, item, images, selection, n_keep) -> torch.Tensor:
     return scores
 
 
-def _cut_and_repair(net, plan, images, repair, selection) -> None:
+def _cut_and_repair(net, plan, images, repair, selection) -> list[dict]:
+    """Cut ``plan`` out of ``net`` in place and repair it; return the engine's reports."""
     from suture.engine.decomposition import repair_plan_sequential
 
+    reports = []
+    trainable = {name: p.requires_grad for name, p in net.named_parameters()}
     if plan:
-        repair_plan_sequential(net, plan, images, arm=repair, selection=selection,
-                               l2=RIDGE, ridge_form=_RIDGE_FORM, decompose=False,
-                               device=next(net.parameters()).device, progress=False)
+        reports = repair_plan_sequential(
+            net, plan, images, arm=repair, selection=selection, l2=RIDGE,
+            ridge_form=_RIDGE_FORM, decompose=False,
+            device=next(net.parameters()).device, progress=False)
+    # A rebuilt layer stays frozen if it was; a bias the repair adds follows its weight.
+    for name, p in net.named_parameters():
+        p.requires_grad_(trainable.get(name, trainable.get(f"{name.rpartition('.')[0]}.weight", True)))
     net.eval()
+    return reports
+
+
+def _first(names: list[str], n: int = 3) -> str:
+    rest = len(names) - n
+    return ", ".join(names[:n]) + (f" and {rest} more" if rest > 0 else "")
+
+
+def _warn_few_samples(reports) -> None:
+    short = [f"{name} ({fit['samples']} samples for {fit['inputs']} inputs)"
+             for report in reports for name, fit in report["consumers"].items()
+             if fit.get("samples", math.inf) < fit.get("inputs", 0)]
+    if short:
+        warnings.warn(
+            f"too few images to fit {_first(short)}. The repair can then be worse than "
+            "none on new images: give more images, or leave out the layer before.",
+            stacklevel=3)
+
+
+def _warn_if_untrainable(model, net, x) -> None:
+    """Warn when ``model`` runs in training mode and ``net``, cut from it, does not.
+
+    A branch used only in training, such as an auxiliary classifier, is not seen by
+    the trace and still expects the channels that were removed.
+    """
+    called = set()
+    handles = [m.register_forward_hook(lambda m, *_: called.add(m)) for m in net.modules()]
+    try:
+        with torch.no_grad():
+            net(x[:1])
+    finally:
+        for handle in handles:
+            handle.remove()
+    idle = [n for n, m in net.named_modules()
+            if m not in called and any(True for _ in m.parameters(recurse=False))]
+
+    def trains(network):
+        try:
+            with torch.no_grad(), torch.random.fork_rng(devices=[]):
+                copy.deepcopy(network).train()(x[:2])
+        except Exception:  # noqa: BLE001  (whether it runs is the question)
+            return False
+        return True
+
+    if idle and trains(model) and not trains(net):
+        warnings.warn(
+            f"the compressed network works for inference but not in training mode: {_first(idle)} "
+            "run only in training and still expect the removed channels. Remove these branches "
+            "before training it further.", stacklevel=3)
 
 
 def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
              ratio: float | Mapping[str, float], selection: str = "obc_greedy",
-             repair: str = "full", linear: bool = False,
+             repair: str = "full", linear: bool = False, streams: bool = False,
              skip: Iterable[str] = ()) -> Compressed:
     """Remove filters from a copy of ``model`` and repair the layers that read them.
 
@@ -198,12 +291,20 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
                    ``'mean_shift'``, ``'mean_var'`` and ``'full_var'`` are the
                    other variants of `docs/PIPELINE.md`.
         linear:    also cut `nn.Linear` layers.
-        skip:      layers to leave alone.
+        streams:   also cut the skip paths: all the layers whose outputs are
+                   added lose the same channels, and every layer that reads the
+                   sum is repaired. The first of them names the group in
+                   ``ratio`` and in the plan.
+        skip:      layers to leave alone, with those that must be cut with them.
 
     Returns:
         A `Compressed`.
 
+    Warns when a layer is fitted on fewer samples than it has inputs, and when the
+    network can no longer run in training mode because of a branch used only there.
+
     Raises:
+        TypeError:  ``images`` is a single tensor, or a batch is not a tensor.
         ValueError: no images; a ratio outside [0, 1); a selection that is
                     unknown or cannot score a linear layer; a layer named in
                     ``ratio`` that cannot be cut, or in ``skip`` that the
@@ -211,11 +312,14 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
     """
     from suture.algo.scoring import resolve_keep_count, select_indices_to_prune
 
-    net, images, items, refused = _prepare(model, images, selection, linear, skip)
+    skip = set(skip)
+    net, images, items, refused = _prepare(model, images, selection, linear, skip, streams)
     if isinstance(ratio, Mapping):
         for name in sorted(set(ratio) - {item["conv_name"] for item in items}):
-            raise ValueError(f"{name!r} cannot be cut: "
-                             f"{refused.get(name, 'no such layer, or a linear one without linear=True')}")
+            why = refused.get(name, "no such layer, or a linear one without linear=True")
+            if name not in refused and name in dict(net.named_modules()) and skip:
+                why = "it is in skip, or must be cut with a layer that is"
+            raise ValueError(f"{name!r} cannot be cut: {why}")
 
     # Every layer is ranked on the network as given, before anything is cut.
     plan = []
@@ -229,7 +333,11 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
         plan.append({**item, "keep": keep})
 
     before = _params(net)
-    _cut_and_repair(net, plan, images, repair, selection)
+    reports = _cut_and_repair(net, plan, images, repair, selection)
+    if repair in ("full", "full_var"):
+        _warn_few_samples(reports)
+    if plan:
+        _warn_if_untrainable(model, net, images[0])
     return Compressed(net, plan, refused, before, _params(net))
 
 
@@ -251,7 +359,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
                        evaluate: Callable[[nn.Module], float], *, max_loss: float,
                        depths: int = 7, selection: str = "obc_greedy",
                        repair: str = "full", linear: bool = False,
-                       skip: Iterable[str] = (), verbose: bool = False) -> Searched:
+                       streams: bool = False, skip: Iterable[str] = (), verbose: bool = False) -> Searched:
     """The most compressed network found whose score drops by at most ``max_loss``.
 
     1. Every prunable layer is cut alone to ``depths`` evenly spaced widths,
@@ -276,7 +384,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
         max_loss: largest drop accepted, in the units of the score: 0.02 is two
                   points of an accuracy between 0 and 1.
         depths:   cuts measured per layer; the allocator can choose only these.
-        selection, repair, linear, skip: as in `compress`.
+        selection, repair, linear, streams, skip: as in `compress`.
         verbose:  print each measurement.
 
     Returns:
@@ -297,7 +405,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
     if depths < 1:
         raise ValueError(f"depths must be at least 1, got {depths!r}.")
     say = print if verbose else (lambda *_: None)
-    dense, images, items, refused = _prepare(model, images, selection, linear, skip)
+    dense, images, items, refused = _prepare(model, images, selection, linear, skip, streams)
     before, reference = _params(dense), _measured(evaluate, dense)
     say(f"original: score {reference:.4f}, {before:,} parameters")
 
@@ -358,5 +466,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
             best = (net, score, plan)
 
     net, score, plan = best or (dense, reference, [])
+    if plan:
+        _warn_if_untrainable(model, net, images[0])
     return Searched(net, plan, refused, before, _params(net), score_before=reference,
                     score_after=score, sensitivity=sensitivity, trials=trials)

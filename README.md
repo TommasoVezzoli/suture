@@ -38,6 +38,7 @@ running time is in [`thesis/results_final/RESULTS.md`](thesis/results_final/RESU
 ```bash
 git clone https://github.com/TommasoVezzoli/suture.git && cd suture
 pip install -e .
+pip install torchvision          # only for the example below
 ```
 
 The package needs only `torch` and `numpy`. The four networks above need more:
@@ -50,15 +51,19 @@ import torch, torchvision
 import suture
 
 model = torchvision.models.resnet18(weights="DEFAULT").eval()
-images = [...]          # batches of inputs, preprocessed as for inference; no labels
+images = [torch.randn(8, 3, 224, 224) for _ in range(2)]    # replace the noise with your images
 
 result = suture.compress(model, images, ratio=0.3)
 
 result.model            # the compressed network, an ordinary nn.Module
 result.params_removed   # fraction of the parameters removed
-result.refused          # {layer: reason} for every layer that cannot be cut
+result.refused          # {layer: reason} for every layer that cannot be cut on its own
 torch.save(result.model, "compressed.pt")
 ```
+
+`images` is a list of input batches, preprocessed as for inference, without labels. The noise above only
+shows that the code runs, and `compress` warns that 16 images are too few. The repair fits the images it
+is given, so use real ones, and more of them.
 
 `compress` traces the network, finds the layers that can be cut, ranks their filters, cuts them and
 repairs each reader in turn. Your model is not modified.
@@ -71,6 +76,11 @@ repairs each reader in turn. Your model is not modified.
   CPU, against 9 with `selection="l2"`, which reads only the weights.
 - **How many images.** The CIFAR and COCO results above use from 256 to 16,384 images, depending on the
   network ([docs/PROTOCOL.md](docs/PROTOCOL.md)). Layers that follow a flatten need the most.
+  The warning appears when a layer has fewer samples than inputs, because the repair can then do harm.
+- **Skip connections.** `streams=True` also cuts the skip paths of residual networks. All the layers
+  added into a path lose the same channels, and every layer that reads the path is repaired. It is off
+  by default: at equal size, cutting only the paths cost ResNet-20 more accuracy than cutting inside its
+  blocks. Use it to go further than the blocks allow, or let `compress_to_target` weigh the two.
 - **Linear layers and transformers.** `linear=True` also cuts linear layers. To cut self-attention, call
   `suture.algo.attention.convert_attention(model, images[0])` first: it rewrites each attention in place,
   checks that the output is unchanged, and lets `compress` cut its value channels evenly in every head.
@@ -119,10 +129,16 @@ minimise operations instead of parameters. All the results above come from them.
 
 | supported | refused, with a reason |
 |---|---|
-| convolutions and linear layers, with their BatchNorm or per-channel norm | layers whose output is added to another's (residual sums) |
-| readers fed through concatenation, pooling, upsampling or a flatten | grouped and depthwise convolutions, and layers feeding them |
-| the value channels of self-attention, after `suture.algo.attention.convert_attention` | layers read through a normalisation across channels |
-| | layers that feed only a prediction |
+| convolutions and linear layers, with their BatchNorm or per-channel norm | grouped convolutions other than depthwise, and layers feeding them |
+| depthwise convolutions, cut with the layer before them | layers whose channels multiply another's, as around squeeze-and-excitation |
+| residual sums, with `streams=True` | layers read through a normalisation across channels |
+| any stride, dilation and padding, including `"same"`, `reflect` and `circular` | layers whose channels the network returns, and layers that feed only a prediction |
+| readers fed through concatenation, pooling, upsampling or a flatten | custom layers that compute something other than a convolution or a linear map |
+| weight normalisation, spectral normalisation and weight standardisation | |
+| the value channels of self-attention, after `suture.algo.attention.convert_attention` | |
+
+A layer that computes its weight at every call, as under weight normalisation, comes back as an ordinary
+layer holding that weight.
 
 Each layer is tested by cutting it on a copy and running the network, so an unsupported pattern is
 refused rather than cut wrongly.

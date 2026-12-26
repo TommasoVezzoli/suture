@@ -10,13 +10,18 @@ Description:        The one-call interface: what it cuts, what it leaves alone,
 from __future__ import annotations
 
 import copy
+import warnings
 
 import pytest
 import torch
 import torch.nn as nn
+import torch.nn.functional as F
+from torch.nn.utils.parametrizations import weight_norm
 
 import suture
 from suture.algo.attention import convert_attention
+from suture.algo.scoring import select_indices_to_prune
+from suture.api import _scores
 from suture.engine.decomposition import repair_plan_sequential
 
 
@@ -150,9 +155,185 @@ def test_a_converted_self_attention_is_cut_evenly_in_every_head_and_repaired():
     assert _error(cut["full"].model, net, x) < 0.7 * _error(cut["none"].model, net, x)
 
 
+# --- which filters go -----------------------------------------------------------
+
+@pytest.mark.parametrize("selection", ["obc_greedy", "l2", "wvr"])
+def test_the_filters_that_matter_least_are_the_ones_removed(net, images, selection):
+    useless = [1, 4, 5, 8, 10, 11]
+    with torch.no_grad():
+        net.conv2.weight[useless] *= 1e-3
+        net.conv2.bias[useless] = 0.0
+    kept = [i for i in range(12) if i not in useless]
+    out = suture.compress(net, images, ratio={"conv2": 0.5}, selection=selection)
+    assert out.plan[0]["keep"] == kept
+    found = suture.compress_to_target(net, images, lambda m: 1.0, max_loss=0.1, depths=1,
+                                      selection=selection, skip=["conv1"])
+    assert found.plan[0]["keep"] == kept
+
+
+def test_one_ranking_serves_every_depth_of_the_search(net, images):
+    """The search ranks a layer once, down to its narrowest width, and reads every
+    wider cut from that ranking: each must be the set ranked for that width alone."""
+    item = suture.find_prunable(net, images[0].shape)[0][1]
+    ranked = _scores(net, item, images, "obc_greedy", 3)
+    for n_keep in (3, 6, 9):
+        alone = suture.compress(net, images, ratio={"conv2": 1 - n_keep / 12})
+        assert select_indices_to_prune(ranked, keep_count=n_keep)[0] == alone.plan[0]["keep"]
+
+
+# --- the layers that read a cut one ---------------------------------------------
+
+class Standardised(nn.Conv2d):
+    """Weight standardisation: the weight that runs is computed at every call."""
+
+    def forward(self, x):
+        w = self.weight - self.weight.mean((1, 2, 3), keepdim=True)
+        return F.conv2d(x, w / w.std((1, 2, 3), keepdim=True), self.bias, self.stride,
+                        self.padding)
+
+
+class Squashed(nn.Conv2d):
+    def forward(self, x):
+        return torch.tanh(super().forward(x))
+
+
+def _pair_with_twins(reader):
+    """A layer whose last 8 filters repeat its first 8, and the layer that reads it.
+
+    Half the filters can go at no cost, if and only if the repair is exact.
+    """
+    first = nn.Conv2d(3, 16, 3, padding=1)
+    with torch.no_grad():
+        first.weight[8:], first.bias[8:] = first.weight[:8], first.bias[:8]
+    return nn.Sequential(first, nn.ReLU(), reader, nn.Flatten(), nn.LazyLinear(5))
+
+
+@pytest.mark.parametrize("reader", [
+    lambda: nn.Conv2d(16, 6, 3, stride=2, padding=1),
+    lambda: nn.Conv2d(16, 6, 3, padding=2, dilation=2),
+    lambda: nn.Conv2d(16, 6, (4, 3), padding="same"),
+    lambda: nn.Conv2d(16, 6, 3, padding="valid"),
+    lambda: nn.Conv2d(16, 6, 3, padding=1, padding_mode="reflect"),
+    lambda: nn.Conv2d(16, 6, 3, padding=(1, 2), padding_mode="circular"),
+    lambda: Standardised(16, 6, 3, stride=2),
+    lambda: weight_norm(nn.Conv2d(16, 6, 3)),
+], ids=["stride", "dilation", "same", "valid", "reflect", "circular", "standardised",
+        "weight_norm"])
+def test_a_reader_is_repaired_whatever_its_geometry_or_reparameterisation(images, reader):
+    torch.manual_seed(0)
+    net = _pair_with_twins(reader()).eval()
+    net(images[0])
+    with torch.no_grad():
+        before = net(images[1])
+    cut = {arm: suture.compress(net, images, ratio={"0": 0.5}, repair=arm).model
+           for arm in ("none", "full")}
+    assert cut["full"][0].out_channels == 8
+    assert _error(cut["full"], net, images[1]) < 1e-3 * _error(cut["none"], net, images[1])
+    with torch.no_grad():
+        assert torch.equal(net(images[1]), before), "the network given was changed"
+
+
+def test_a_reader_that_is_not_a_convolution_is_refused(images):
+    net = _pair_with_twins(Squashed(16, 6, 3)).eval()
+    net(images[0])
+    out = suture.compress(net, images, ratio=0.5)
+    assert out.refused["0"] == "custom_forward" and out.plan == []
+
+
+def test_a_layer_the_network_returns_is_refused(net, images):
+    class Features(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.net = net
+
+        def forward(self, x):
+            return {"features": self.net.conv1(x), "scores": self.net(x)}
+
+    out = suture.compress(Features().eval(), images, ratio=0.5)
+    assert out.refused["net.conv1"].startswith("model_output")
+    assert [i["conv_name"] for i in out.plan] == ["net.conv2"]
+
+
+def test_a_compressed_network_is_saved_and_read_back(net, images, tmp_path):
+    out = suture.compress(net, images, ratio=0.5)
+    torch.save(out.model, tmp_path / "compressed.pt")
+    again = torch.load(tmp_path / "compressed.pt", weights_only=False)
+    with torch.no_grad():
+        assert torch.equal(again(images[0]), out.model(images[0]))
+
+
 def test_no_images_is_refused(net):
     with pytest.raises(ValueError, match="at least one batch"):
         suture.compress(net, [], ratio=0.5)
+
+
+@pytest.mark.parametrize("wrap, message", [
+    (lambda xs: xs[0], r"\[x\]"),
+    (lambda xs: [(x, torch.zeros(len(x))) for x in xs], "inputs alone"),
+])
+def test_images_of_the_wrong_kind_are_refused(net, images, wrap, message):
+    with pytest.raises(TypeError, match=message):
+        suture.compress(net, wrap(images), ratio=0.5)
+
+
+def test_a_layer_both_given_a_ratio_and_skipped_is_refused(net, images):
+    with pytest.raises(ValueError, match="in skip"):
+        suture.compress(net, images, ratio={"conv2": 0.5}, skip=iter(["conv2"]))
+
+
+def test_frozen_weights_stay_frozen(net, images):
+    for layer in (net.conv1, net.conv2):
+        layer.requires_grad_(False)
+    out = suture.compress(net, images, ratio=0.5).model
+    assert {n: p.requires_grad for n, p in out.named_parameters()} == {
+        n: p.requires_grad for n, p in net.named_parameters()}
+
+
+def test_a_fit_on_fewer_samples_than_inputs_warns(net, images):
+    with pytest.warns(UserWarning, match=r"fc1 \(64 samples for 96 inputs\)"):
+        suture.compress(net, images[:1], ratio={"conv2": 0.5})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        suture.compress(net, images, ratio={"conv2": 0.5})
+        suture.compress(net, images[:1], ratio={"conv2": 0.5}, repair="mean_shift")
+
+
+class Auxiliary(Net):
+    """A second head, used in training only, that reads ``conv1``."""
+
+    def __init__(self):
+        super().__init__()
+        self.aux = nn.Conv2d(16, 5, 1)
+
+    def forward(self, x):
+        out = super().forward(x)
+        return (out, self.aux(self.conv1(x))) if self.training else out
+
+
+def test_a_branch_used_only_in_training_warns_when_the_cut_breaks_it(images):
+    net = Auxiliary().eval()
+    with pytest.warns(UserWarning, match="training mode: aux"):
+        suture.compress(net, images, ratio={"conv1": 0.5})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        suture.compress(net, images, ratio={"conv2": 0.5})
+
+
+class Concatenated(nn.Module):
+    """One normalisation over two layers' channels, as in DenseNet."""
+
+    def __init__(self):
+        super().__init__()
+        self.a, self.b = nn.Conv2d(3, 8, 1), nn.Conv2d(3, 8, 1)
+        self.bn, self.head = nn.BatchNorm2d(16), nn.Conv2d(16, 4, 1)
+
+    def forward(self, x):
+        return self.head(self.bn(torch.cat([self.a(x), self.b(x)], 1)))
+
+
+def test_no_refusal_is_a_bare_exception():
+    _, refused = suture.find_prunable(Concatenated().eval(), (1, 3, 8, 8))
+    assert refused and not any("Error" in r.split(":")[0] for r in refused.values())
 
 
 # --- compress_to_target -------------------------------------------------------
@@ -209,6 +390,17 @@ def test_the_plan_rebuilds_the_returned_network(net, images, agreement):
                            l2=1e-3, ridge_form="relative", decompose=False, progress=False)
     got = out.model.state_dict()
     assert all(torch.equal(v, got[k]) for k, v in ref.state_dict().items())
+
+
+def test_the_search_uses_the_repair_and_leaves_out_the_layers_it_is_told_to(
+        net, images, agreement):
+    loss = {}
+    for repair in ("none", "full"):
+        out = suture.compress_to_target(net, images, agreement, max_loss=0.5, depths=1,
+                                        skip=["conv1"], repair=repair)
+        assert [r["layer"] for r in out.sensitivity] == ["conv2"]
+        loss[repair] = out.sensitivity[0]["loss"]
+    assert loss["full"] < 0.7 * loss["none"]
 
 
 def test_an_unreachable_target_returns_an_uncut_copy(net, images):

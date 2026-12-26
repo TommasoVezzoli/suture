@@ -135,7 +135,7 @@ def _calibration_stream(key: str, *, first_batch: int = 0, n_batches: int,
         idx = frozen_order(key, len(ds))[:n_images]
     else:
         # At the frozen seed both CIFAR rows take the branch above, and the two
-        # spellings give identical indices (`tests/test_splits.py`). This branch
+        # spellings give identical indices (`tests/integration/test_splits.py`). This branch
         # serves an off-protocol `seed`, such as the selection panel's replicate
         # streams, whose draw the frozen slice does not describe.
         g = torch.Generator().manual_seed(seed)
@@ -273,7 +273,8 @@ def _post_bn_fn(model: nn.Module, consumer_name: str):
 
 
 def _prunable(model, input_size, *, device, probe_ratio, with_rejects,
-              include_linear: bool, fold_linear: bool = False):
+              include_linear: bool, fold_linear: bool = False,
+              depthwise: bool = False, streams: bool = False):
     """Trace and admit convolutions, and `nn.Linear` producers if `include_linear`.
 
     `include_linear` is opt-in per model: ResNet-20's admitted set is a fixed
@@ -286,11 +287,13 @@ def _prunable(model, input_size, *, device, probe_ratio, with_rejects,
     """
     convs = conv_prunable_set(model, input_size, probe_ratio=probe_ratio,
                               device=device, with_rejects=with_rejects,
-                              fold_linear=fold_linear)
+                              fold_linear=fold_linear,
+                              depthwise=depthwise, streams=streams)
     if not include_linear:
         return convs
     lins = linear_prunable_set(model, input_size, probe_ratio=probe_ratio,
-                               device=device, with_rejects=with_rejects)
+                               device=device, with_rejects=with_rejects,
+                               streams=streams)
     if with_rejects:
         return convs[0] + lins[0], convs[1] + lins[1]
     return convs + lins
@@ -306,7 +309,7 @@ def _make_spec(key: str, build, *, seeds, notes: str,
     `calib_batches * calib_batch` must equal this model's frozen `n_calib` in
     `networks.splits`. A driver that passes no `--calib-batches` falls back to
     these defaults, so a disagreement would make the split row declare one draw
-    while every cell takes another (`tests/test_registry.py`).
+    while every cell takes another (`tests/integration/test_registry.py`).
     """
     return ModelSpec(
         name=key,
@@ -318,10 +321,10 @@ def _make_spec(key: str, build, *, seeds, notes: str,
         calibration_stream=lambda **kw: _calibration_stream(key, **kw),
         evaluate=lambda model, **kw: _accuracy(key, model, **kw),
         prunable_set=lambda model, *, device="cpu", probe_ratio=0.5,
-        with_rejects=False: _prunable(
+        with_rejects=False, **coupling: _prunable(
             model, INPUT_SIZE, device=device, probe_ratio=probe_ratio,
             with_rejects=with_rejects, include_linear=include_linear,
-            fold_linear=fold_linear),
+            fold_linear=fold_linear, **coupling),
         post_bn_fn=_post_bn_fn,
         calibrate_labelled=lambda **kw: _calibrate_labelled(key, **kw),
         loss_fn=_cifar_loss,

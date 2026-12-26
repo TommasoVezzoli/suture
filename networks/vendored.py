@@ -27,15 +27,15 @@ from pathlib import Path
 
 _REPO = Path(__file__).resolve().parents[1]
 
-# In preference order. The first is canonical; the others are accepted so that
-# a checkout with the directory elsewhere still resolves it.
+# In preference order. The first is the documented one; `e0_pkgs` is the name of
+# the folder the thesis environment was built with.
 _CANDIDATES = (
+    _REPO / "outputs" / "detector_pkgs",
     _REPO / "outputs" / "e0_pkgs",
-    _REPO / "vendor" / "e0_pkgs",
 )
 
 INSTALL_HINT = (
-    "the `pip install --no-deps --target outputs/e0_pkgs` command of "
+    "the `pip install --no-deps --target outputs/detector_pkgs` command of "
     "docs/REPRODUCIBILITY.md §2 (rfdetr, ultralytics and their dependencies)")
 
 

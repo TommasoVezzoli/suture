@@ -73,30 +73,39 @@ def _weight_scores(model: nn.Module, item: dict) -> dict[str, torch.Tensor]:
 
     Reproduces the surgery's own scoring (`algo.pruning.prune_producer_layer`):
     when the plan item names an `nn.BatchNorm2d`, the scores come off a folded
-    copy and neither the conv nor the norm is touched.
+    copy and neither the conv nor the norm is touched. Layers whose outputs are
+    added to the producer's are cut with it, so their scores are summed.
     `scripts/filter_scores.py --verify-native` checks the two against each other.
     """
-    import copy
-
+    from suture.algo.pruning import inference_weight
     from suture.algo.scoring import get_l2_scores, get_wvr_scores
-    from suture.algo.surgery import fold_bn_into_conv
     from suture.utils.modules import get_layer
 
-    producer = get_layer(model, item["conv_name"])
-    W = producer.weight.data
-    bn_name = item.get("post_bn_name")
-    if bn_name is not None:
-        bn = get_layer(model, bn_name)
-        if isinstance(bn, nn.BatchNorm2d):
-            W = fold_bn_into_conv(copy.deepcopy(producer),
-                                  copy.deepcopy(bn).eval()).weight.data
-    W = W.clone()
-    out = {"l2": get_l2_scores(W)}
+    weights = [inference_weight(model, get_layer(model, name), norm)
+               for name, norm in _writers(model, item)]
+    out = {"l2": sum(get_l2_scores(W) for W in weights)}
     # WVR is 4-D only; an `nn.Linear` producer has none, which is a refusal at
     # plan time rather than a silent substitution.
-    if W.dim() == 4:
-        out["wvr"] = get_wvr_scores(W)
+    if all(W.dim() == 4 for W in weights):
+        out["wvr"] = sum(get_wvr_scores(W) for W in weights)
     return out
+
+
+def _writers(model: nn.Module, item: dict) -> list[tuple[str, str | None]]:
+    """``(layer, norm)`` for each layer whose filters produce the item's channels.
+
+    The producer, then the coupled layers added to it. A depthwise layer follows
+    the producer and writes no channel of its own.
+    """
+    from suture.algo.surgery import is_depthwise
+    from suture.utils.modules import get_layer
+
+    found = [(item["conv_name"], item.get("post_bn_name"))]
+    for entry in item.get("coupled", ()):
+        layer = get_layer(model, entry["name"])
+        if isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer):
+            found.append((entry["name"], entry.get("norm")))
+    return found
 
 
 def _gradient_scores(model: nn.Module, spec, items: Sequence[dict], *,
@@ -124,8 +133,9 @@ def _gradient_scores(model: nn.Module, spec, items: Sequence[dict], *,
 
     batches = spec.calibrate_labelled(n_batches=n_batches, batch_size=batch_size,
                                       seed=seed, device=device)
-    params = {f"{it['conv_name']}.weight": get_layer(model, it["conv_name"]).weight
-              for it in items}
+    writers = {it["conv_name"]: [name for name, _ in _writers(model, it)] for it in items}
+    params = {f"{name}.weight": get_layer(model, name).weight
+              for names in writers.values() for name in names}
     for p in params.values():
         p.requires_grad_(True)
     model.eval()
@@ -141,13 +151,18 @@ def _gradient_scores(model: nn.Module, spec, items: Sequence[dict], *,
     n = stats["n_batches"]
     out: dict[str, dict[str, torch.Tensor]] = {}
     for it in items:
-        key = f"{it['conv_name']}.weight"
-        w = params[key].detach()
-        scores = compute_filter_importances(w, stats["sum_g"][key] / n,
-                                            stats["sum_g2"][key] / n)
-        scores.pop("l2_energy")   # a monotone map of `l2`; identical ranking
-        out[it["conv_name"]] = {k: v.detach().cpu() for k, v in scores.items()
-                                if k in GRADIENT_METRICS}
+        # Layers cut together lose the same channels, so their scores are summed.
+        total: dict[str, torch.Tensor] = {}
+        for name in writers[it["conv_name"]]:
+            key = f"{name}.weight"
+            scores = compute_filter_importances(params[key].detach(),
+                                                stats["sum_g"][key] / n,
+                                                stats["sum_g2"][key] / n)
+            for k in GRADIENT_METRICS:      # `l2_energy` ranks as `l2` does
+                if k in scores:
+                    v = scores[k].detach().cpu()
+                    total[k] = total[k] + v if k in total else v
+        out[it["conv_name"]] = total
     model.zero_grad(set_to_none=True)
     for p in params.values():
         p.requires_grad_(False)

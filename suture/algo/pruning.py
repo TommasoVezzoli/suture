@@ -29,9 +29,11 @@ from suture.algo import scoring
 from suture.algo.surgery import (
     BATCHNORM_TYPES,
     fold_bn_into_conv,
+    is_depthwise,
     slice_channel_affine_norm,
     slice_conv_input,
     slice_conv_output,
+    slice_depthwise,
     slice_linear_input,
     slice_linear_output,
 )
@@ -94,7 +96,37 @@ def _slice_sibling_norm(model, norm_name, keep, device):
     return kind
 
 
-def _slice_consumer_input(consumer, keep_abs, patch=None):
+def slice_output(layer, keep):
+    """New copy of a Conv2d, depthwise Conv2d or Linear with its output channels cut to `keep`."""
+    if isinstance(layer, nn.Linear):
+        return slice_linear_output(layer, keep)
+    return (slice_depthwise if is_depthwise(layer) else slice_conv_output)(layer, keep)
+
+
+def _check_coupled(model, layer_name, width, coupled):
+    """Raise unless every coupled layer has the producer's width."""
+    for entry in coupled:
+        layer = get_layer(model, entry['name'])
+        if (isinstance(layer, (nn.Conv2d, nn.Linear))
+                and wiring.producer_out_width(layer) != width):
+            raise ValueError(
+                f"'{entry['name']}' has {wiring.producer_out_width(layer)} output "
+                f"channels and '{layer_name}' has {width}; only layers of equal "
+                "width can lose the same channels.")
+
+
+def _slice_coupled(model, coupled, keep, device):
+    """Cut every layer that shares the producer's channels to the same `keep`."""
+    for entry in coupled:
+        layer = get_layer(model, entry['name'])
+        if isinstance(layer, (nn.Conv2d, nn.Linear)):
+            replace_layer(model, entry['name'], slice_output(layer, keep).to(device))
+            _slice_sibling_norm(model, entry.get('norm'), keep, device)
+        else:
+            _slice_sibling_norm(model, entry['name'], keep, device)
+
+
+def slice_consumer_input(consumer, keep_abs, patch=None):
     """New copy of `consumer` with its input axis cut to `keep_abs`.
 
     `keep_abs` counts channels. A convolution, or a Linear that reads the
@@ -145,23 +177,33 @@ def _validated_keep(layer_name, keep, width, groups):
     return chosen
 
 
-def _ranked_keep(model, target, norm_name, n_keep, selection, groups, linear):
+def inference_weight(model, layer, norm_name):
+    """`layer`'s weight as it acts at inference: scaled by the BatchNorm2d after a Conv2d."""
+    norm = get_layer(model, norm_name) if norm_name else None
+    if isinstance(layer, nn.Conv2d) and isinstance(norm, nn.BatchNorm2d):
+        layer = fold_bn_into_conv(copy.deepcopy(layer), copy.deepcopy(norm).eval())
+    return layer.weight.data.clone()
+
+
+def _ranked_keep(model, target, norm_name, n_keep, selection, groups, linear, coupled):
     """Keep the `n_keep` best-ranked output channels of `target`.
 
     A Conv2d followed by a BatchNorm2d is ranked on a folded copy, so the score
-    sees the weight that runs at inference; the live layers are not touched.
+    sees the weight that runs at inference; the live layers are not touched. The
+    scores of the `coupled` layers whose filters write the same channels are added.
     """
     if linear and selection != 'l2':
         raise ValueError(
             f"a Linear producer can only be ranked by 'l2', not {selection!r}: WVR "
             "needs a spatial kernel. Give an explicit `keep` for any other "
             "selector.")
-    weight = target.weight.data
-    norm = get_layer(model, norm_name) if norm_name else None
-    if not linear and isinstance(norm, nn.BatchNorm2d):
-        folded = fold_bn_into_conv(copy.deepcopy(target), copy.deepcopy(norm).eval())
-        weight = folded.weight.data
-    scores = scoring.score_filters(weight.clone(), selection)
+    writers = [(target, norm_name)]
+    for entry in coupled:
+        layer = get_layer(model, entry['name'])
+        if isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer):
+            writers.append((layer, entry.get('norm')))
+    scores = sum(scoring.score_filters(inference_weight(model, layer, norm), selection)
+                 for layer, norm in writers)
     chosen, _ = scoring.select_indices_to_prune(scores, keep_count=n_keep, groups=groups)
     return chosen
 
@@ -173,7 +215,7 @@ def _ranked_keep(model, target, norm_name, n_keep, selection, groups, linear):
 def prune_producer_layer(
     model, layer_name, next_layer_names, ratio=None, *,
     keep=None, keep_count=None, post_bn_name=None, post_norm_name=None,
-    selection='l2', device='cpu', consumer_states=None, groups=1,
+    selection='l2', device='cpu', consumer_states=None, groups=1, coupled=(),
 ):
     """
     Remove output channels from a Conv2d or Linear producer, in place.
@@ -221,6 +263,12 @@ def prune_producer_layer(
                           lose the same number of channels (attention value
                           heads, Linear producers only). An explicit `keep`
                           that is uneven across groups is refused.
+        coupled:          the other layers that carry the same channels and must
+                          lose the same ones, as ``{'name'[, 'norm']}`` entries:
+                          a depthwise convolution after the producer, a layer
+                          whose output is added to the producer's, or a norm on
+                          their sum. Without `keep`, the scores of the layers
+                          that are added are summed.
 
     Returns:
         ``(keep, None, stats)``: the sorted kept indices; ``None`` where a
@@ -250,6 +298,8 @@ def prune_producer_layer(
     specs = [wiring.normalise_consumer_spec(entry, width)
              for entry in (next_layer_names or [])]
     _refuse_repeated_consumers(layer_name, specs)
+    coupled = list(coupled or ())
+    _check_coupled(model, layer_name, width, coupled)
 
     if keep is not None:
         keep = _validated_keep(layer_name, keep, width, groups)
@@ -261,12 +311,13 @@ def prune_producer_layer(
         n_keep = scoring.resolve_keep_count(width, keep_count=keep_count,
                                             ratio=ratio, groups=groups)
         keep = _ranked_keep(model, producer, norm_name, n_keep, selection,
-                            groups, linear)
+                            groups, linear, coupled)
 
     cut = (slice_linear_output if linear else slice_conv_output)(producer, keep)
     replace_layer(model, layer_name, cut.to(device))
     stats = {'keep_indices': keep}
     stats['sibling_norm'] = _slice_sibling_norm(model, norm_name, keep, device)
+    _slice_coupled(model, coupled, keep, device)
 
     # Offsets refer to the producer's original output axis; `consumer_states`
     # says what is left of each consumer's input. A consumer it does not list
@@ -284,7 +335,7 @@ def prune_producer_layer(
         if consumer_states is not None:
             consumer_states[name] = remaining
         kept_inputs[name] = positions
-        rebuilt = _slice_consumer_input(consumer, positions, patch)
+        rebuilt = slice_consumer_input(consumer, positions, patch)
         replace_layer(model, name, rebuilt.to(device))
 
     for path, mod in model.named_modules():
@@ -336,7 +387,7 @@ def apply_plan_surgery(model, plan, *, device: str = "cpu",
 
     This is the cutting half of `engine.decomposition.repair_plan_sequential`
     without the repair, for callers that need only the pruned shapes: the
-    unrepaired network (`engine.pipeline`) and costing or profiling a plan.
+    unrepaired network, and costing or profiling a plan.
     No calibration data is read.
 
     Consumer offsets are positions on the producer's original output axis.
@@ -379,6 +430,7 @@ def apply_plan_surgery(model, plan, *, device: str = "cpu",
             device=device,
             consumer_states=consumer_states,
             groups=item.get("groups", 1),
+            coupled=item.get("coupled", ()),
         )
         kept[producer] = list(chosen)
     return {"consumer_states": consumer_states, "keep": kept, "n_items": len(plan)}

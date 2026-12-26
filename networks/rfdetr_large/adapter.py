@@ -1,6 +1,6 @@
 """
 ===============================================================================
-File:               rfdetr.py
+File:               adapter.py
 Project:            suture
 Author:             Tommaso Vezzoli
 Description:        RF-DETR-Large (the 2026 checkpoint, 704 px) on COCO box AP,
@@ -27,7 +27,7 @@ Description:        RF-DETR-Large (the 2026 checkpoint, 704 px) on COCO box AP,
 
                     Nothing is built here. Each adapter calls
                     `adapters.rfdetr_boxes` (build, preprocess, decode) and
-                    `engine.bbox_dumps` (COCO scoring). No baseline is stored.
+                    `networks.coco_boxes` (COCO scoring). No baseline is stored.
 ===============================================================================
 """
 
@@ -47,7 +47,7 @@ _REPO = Path(__file__).resolve().parents[2]
 
 #: Where COCO lives, and the calibration source (`docs/PROTOCOL.md` §2.5):
 #: `train2017`, not `val2017`. The evaluation split is named inside
-#: `bbox_dumps`, and nothing on the calibration path may point at it.
+#: `coco_boxes`, and nothing on the calibration path may point at it.
 DEFAULT_COCO_DIR = os.path.expanduser("~/data/coco")
 CALIB_SPLIT = "train2017"
 
@@ -74,7 +74,7 @@ CHECKPOINT_MD5 = "5cb72153541cbcb9aa6efa26222acc75"
 
 #: The decode protocol, and the only one a figure for this network is produced
 #: at: `conf = 0.0` with 300 stored detections. COCOeval's own caps stay pinned
-#: to `[1, 10, 100]` inside `bbox_dumps`, and a cap sweep runs through `max_det`,
+#: to `[1, 10, 100]` inside `coco_boxes`, and a cap sweep runs through `max_det`,
 #: never through `maxDets`.
 EVAL_CONF = 0.0
 EVAL_MAX_DET = 300
@@ -168,7 +168,7 @@ def calibration_stream(*, first_batch: int = 0, n_batches: int, batch_size: int,
     The repair reads no annotation. `coco_image_list` does parse
     `instances_train2017.json` to enumerate and order the split, so annotations
     decide which images are drawn and never fit anything. The draw is the
-    prefix of the sorted COCO image ids that `bbox_dumps.coco_image_list`
+    prefix of the sorted COCO image ids that `coco_boxes.coco_image_list`
     defines, in a fixed order and without augmentation, taken through the same
     `rfdetr_boxes.preprocess_image` the evaluation uses: two definitions of "the
     first N images" would let a calibration set drift off the evaluated
@@ -249,7 +249,7 @@ def evaluate(model: nn.Module, *, device: str = "cpu",
                       are refused (`SystemExit`) on this role: the slice is
                       frozen protocol.
 
-    The scoring path is `bbox_dumps.score_boxes_live` with
+    The scoring path is `coco_boxes.score_boxes_live` with
     `rfdetr_boxes.adapters()`, the one route to this network's AP.
     `score_boxes_live` shares `iter_predictions` and `_coco_records` with the
     dump path, which is what the parity gate tests.
@@ -320,7 +320,8 @@ def evaluate(model: nn.Module, *, device: str = "cpu",
 # The prunable set: convolutions and `nn.Linear`, both prune-then-forward
 # ---------------------------------------------------------------------------
 def prunable_set(model: nn.Module, *, device: str = "cpu",
-                 probe_ratio: float = 0.5, with_rejects: bool = False):
+                 probe_ratio: float = 0.5, with_rejects: bool = False,
+                 depthwise: bool = False, streams: bool = False):
     """Trace, prefilter, then physically cut and forward, over convolutions and `nn.Linear`.
 
     Most of this model's parameters sit in `nn.Linear`, so `linear_prunable_set`
@@ -333,9 +334,11 @@ def prunable_set(model: nn.Module, *, device: str = "cpu",
     only after a wiring change.
     """
     convs = conv_prunable_set(model, INPUT_SIZE, probe_ratio=probe_ratio,
-                              device=device, with_rejects=with_rejects)
+                              device=device, with_rejects=with_rejects,
+                              depthwise=depthwise, streams=streams)
     lins = linear_prunable_set(model, INPUT_SIZE, probe_ratio=probe_ratio,
-                               device=device, with_rejects=with_rejects)
+                               device=device, with_rejects=with_rejects,
+                               streams=streams)
     if with_rejects:
         return convs[0] + lins[0], convs[1] + lins[1]
     return convs + lins

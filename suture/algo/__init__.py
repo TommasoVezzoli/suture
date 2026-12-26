@@ -8,8 +8,9 @@ Description:        The algorithms, independent of any particular network:
                     prune-then-forward admission of prunable layers
                     (`discovery`), physical surgery on convolutions, linear
                     layers and their normalisation (`pruning`, `surgery`), the
-                    SPDY budget allocator (`allocation`), and multi-head
+                    SPDY budget allocator (`allocation`), multi-head
                     attention made cuttable at its value channels
-                    (`attention`).
+                    (`attention`), and layers that compute their weight at every
+                    call made ordinary (`plain`).
 ===============================================================================
 """

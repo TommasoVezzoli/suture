@@ -49,7 +49,9 @@ b*   = ȳ − W_S* x̄_S
 ```
 
 The input Gram `X_S X_Sᵀ` and the cross-moment `Y X_Sᵀ` hold everything the solve needs. Their size
-depends on `|S|K` and not on `N`, so both accumulate in fixed memory, in float64.
+depends on `|S|K` and not on `N`, so both accumulate in fixed memory, in float64. A consumer with more
+than 4,096 inputs and fewer samples than inputs, such as the first linear layer of VGG, keeps its samples
+instead: the same solution is then computed from an `N × N` matrix.
 
 **The ridge is relative.** `λ = α·s` with `α = 1e-3`, where `s` is the mean variance of the
 consumer's whole input over all its input rows, before the cut. It is added to the centred
@@ -157,6 +159,23 @@ no reported result uses it. On the first cut of a plan the two targets coincide.
 correlation split of §5 does not apply to it, and the variants `mean_shift` and `mean_var` are refused
 under it.
 
+### 6.2 Layers cut together
+
+Some layers carry the same channels and must lose the same ones. A plan item lists them under
+`coupled`, and one elimination order (§7) serves the whole group.
+
+- **A depthwise convolution** computes output channel `c` from input channel `c` alone. It loses the
+  channels of the layer before it, its surviving outputs do not change, and the consumers are the
+  layers after it. The repair is the one of §3, on exact statistics.
+- **A residual stream** is written by every layer whose output is added to it. The elimination order
+  minimises the error summed over all the layers that read the stream, and each of them is repaired.
+  The statistics are captured before the stream is cut. They are exact for the first consumer and
+  approximate for the later ones, whose inputs pass through consumers already repaired.
+
+The groups are found by `algo.discovery.trace_candidates`, options `depthwise` and `streams`.
+`suture.compress` always uses the first and takes the second as an argument; the scripts have a flag
+for each. No result of the thesis uses either.
+
 ## 7. Selecting the filters
 
 Every reported result selects with greedy structured OBC, `obc_greedy`: channels are removed one at a
@@ -187,15 +206,23 @@ The surgery functions default to the L2 norm of the filters when no selection is
 - **The repair is limited by what the survivors predict.** `R²_y*` is the fraction of the removed
   channels' contribution to the consumer's output that the survivors predict linearly, computed from the
   repair's own moments (`thesis/scripts/conditional_covariance.py`).
-- **Residual sums are refused.** Producers whose outputs are added must keep the same channels, which
-  would need one score for the whole group. Producers that share a consumer's entire input, such as a
-  head run once per pyramid level, are refused for the same reason.
+- **Residual sums are cut only on request.** Producers whose outputs are added must keep the same
+  channels, so they are refused unless `streams` cuts them as one group (§6.2). The same holds for
+  producers that share a consumer's entire input, such as a head run once per pyramid level.
+- **Products of channels are refused.** In a squeeze-and-excitation block one branch computes a factor
+  for each channel of another. The trace does not follow the product, so a layer on either side of it
+  is refused.
 - **Reshapes of the channel axis are refused, with two exceptions.** A channel-major flatten before a
   linear layer gives each channel a block of `H·W` consecutive inputs and is handled exactly. A
   self-attention converted by `algo.attention.convert_attention` exposes its value channels as ordinary
   channels, cut equally in every head. Query and key channels pass through the softmax and have no
   closed-form repair.
 - **Normalisation across channels** between producer and consumer is refused (§3).
+- **Layers that compute their weight at every call** (weight or spectral normalisation, weight
+  standardisation) are first rewritten as ordinary layers holding the weight that runs, and only if the
+  output is the same (`algo.plain.make_plain`). Any other subclass that replaces the forward of a
+  convolution or linear layer is refused, as a producer and as a consumer.
+- **The network's outputs keep their shape.** A producer whose channels the network returns is refused.
 
 ## 9. Implementation map and defaults
 
@@ -208,6 +235,7 @@ The surgery functions default to the L2 norm of the filters when no selection is
 | wiring discovery by tracing | `suture/utils/topology.py` |
 | admission by cutting and comparing | `suture/algo/discovery.py` |
 | attention conversion | `suture/algo/attention.py` |
+| layers with a computed weight, made ordinary | `suture/algo/plain.py` |
 | allocation | `suture/algo/allocation.py` |
 | selector panel | `suture/engine/selection.py` |
 | parameter and operation counts | `suture/utils/accounting.py`, `suture/utils/flops.py` |

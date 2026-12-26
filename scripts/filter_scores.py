@@ -77,7 +77,8 @@ def _verify_native(model_name: str, seed, items, layers, ratios, *,
                 native, _, _ = prune_producer_layer(
                     probe, name, [], float(r),
                     post_bn_name=it.get("post_bn_name"), selection=metric,
-                    device=device, groups=it.get("groups", 1))
+                    device=device, groups=it.get("groups", 1),
+                    coupled=it.get("coupled", ()))
                 panel = keep_from_panel(layers, name, metric, c_out=c_out,
                                         ratio=float(r), groups=it.get("groups", 1))
                 if sorted(int(i) for i in native) != panel:
@@ -305,7 +306,7 @@ def main() -> int:
     digest = panel_digest(out_path)
     P(f"\n  wrote {out_path}  sha256[:12] = {digest}")
 
-    # --- the gate -------------------------------------------------------------
+    # --- check the panel against the surgery's own ranking --------------------
     if args.verify_native:
         P(f"\n  verifying panel l2/wvr against the surgery's own keep-sets at "
           f"{len(args.verify_ratios)} ratio(s) ...")

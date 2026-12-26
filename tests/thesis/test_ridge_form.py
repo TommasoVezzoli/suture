@@ -3,7 +3,7 @@
 File:               test_ridge_form.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        Gates for the two ridge forms (`compensation.RIDGE_FORMS`).
+Description:        Tests for the two ridge forms (`compensation.RIDGE_FORMS`).
                     The relative ridge is scaled by the consumer's WHOLE input,
                     never by its survivors, so that one λ serves every support:
                     the greedy's downdate stays exact and a capture restricted

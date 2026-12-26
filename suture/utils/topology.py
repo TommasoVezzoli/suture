@@ -28,7 +28,7 @@ from suture.utils.modules import get_layer
 # A record is the tag attached to a traced tensor. Its 'kind' is one of
 #   'conv' / 'linear'  a producer's own output: name, axis, length, maybe fold;
 #   'cat'              a channel concatenation: contributions with offsets;
-#   'residual'         a sum: the records of its traced operands (members).
+#   'residual'         a sum: the records of its traced operands (members), maybe fold.
 
 _PRODUCER_KINDS = ('conv', 'linear')
 
@@ -103,7 +103,7 @@ def _flatten_producer(record: dict) -> list[dict]:
                 tag = (entry['producer'], entry['offset'])
                 if tag not in taken:
                     taken.add(tag)
-                    merged.append(dict(entry))
+                    merged.append({**entry, 'fold': record.get('fold') or entry.get('fold')})
         return merged
     return []
 
@@ -120,7 +120,8 @@ def _channel_consumer_entries(src: dict, x, consumer_name: str, kind: str,
     * the producer's axis must be the consumer's input axis (on a 2-D tensor the
       two coincide, and the second check carries the load);
     * a producer reached directly, not through a concatenation or a sum, must
-      span the consumer's whole input axis.
+      span the consumer's whole input axis, and so must each term of a sum that
+      was flattened.
 
     The second check would also drop a ``conv -> flatten -> Linear`` link. With
     ``fold_linear`` that link is kept when the flatten was channel-major and
@@ -135,7 +136,8 @@ def _channel_consumer_entries(src: dict, x, consumer_name: str, kind: str,
     if x.ndim < 2:
         return []
     width = int(x.shape[axis])
-    direct = src.get('kind') in _PRODUCER_KINDS
+    fold = src.get('fold')
+    direct = src.get('kind') in _PRODUCER_KINDS or fold is not None
     links: list[dict] = []
     for entry in _flatten_producer(src):
         if entry['producer'] == consumer_name:
@@ -144,9 +146,8 @@ def _channel_consumer_entries(src: dict, x, consumer_name: str, kind: str,
             continue
         length, offset = int(entry['length']), int(entry['offset'])
         if direct and length != width:
-            fold = entry.get('fold')
-            folds_exactly = (fold_linear and kind == 'linear'
-                             and src.get('kind') == 'conv' and fold is not None
+            folds_exactly = (fold_linear and kind == 'linear' and fold is not None
+                             and entry['axis'] == 1
                              and length * int(fold[0]) * int(fold[1]) == width)
             if folds_exactly:
                 h, w = int(fold[0]), int(fold[1])
@@ -172,6 +173,7 @@ class _Trace:
         self.held: list[torch.Tensor] = []
         self.links: dict[str, list[dict]] = {n: [] for n in consumer_names}
         self.norm_after: dict[str, str] = {}
+        self.norm_reads: dict[str, set[str]] = {}
         self.sums: list[frozenset[str]] = []
         self.fold_linear = fold_linear
 
@@ -223,12 +225,19 @@ class _Trace:
         return hook
 
     def norm_input(self, name: str):
-        """Forward pre-hook on a norm: the first producer to reach it owns it."""
+        """Forward pre-hook on a norm: note every producer behind its input.
+
+        The first norm to read a producer's own output is also its `norm_after`.
+        """
         def hook(_module, inputs):
             if not inputs or not torch.is_tensor(inputs[0]):
                 return
             record = self.tag.get(id(inputs[0]))
-            if record is not None and record.get('kind') in _PRODUCER_KINDS:
+            if record is None:
+                return
+            self.norm_reads.setdefault(name, set()).update(
+                entry['producer'] for entry in _flatten_producer(record))
+            if record.get('kind') in _PRODUCER_KINDS:
                 self.norm_after.setdefault(record['name'], name)
         return hook
 
@@ -334,7 +343,8 @@ class _OpTracer(torch.overrides.TorchFunctionMode):
             self.trace.sums.append(frozenset(group))
 
     def _maybe_fold(self, record: dict, operands, result) -> dict:
-        """Add ``fold=(H, W)`` to a conv record flattened channel-major to 2-D.
+        """Add ``fold=(H, W)`` to a record flattened channel-major to 2-D: that of a
+        convolution, or of a sum whose every term spans the channels.
 
         Deliberately strict (4-D contiguous, never reordered, to 2-D with batch
         and element count kept), so a head-split view or a spatial-major flatten
@@ -342,10 +352,13 @@ class _OpTracer(torch.overrides.TorchFunctionMode):
         """
         source = next((t for t in operands if id(t) in self.trace.tag), None)
         if (source is None or source.ndim != 4 or result.ndim != 2
-                or record.get('kind') != 'conv' or record.get('reordered')
-                or not source.is_contiguous()):
+                or record.get('kind') not in ('conv', 'residual')
+                or record.get('reordered') or not source.is_contiguous()):
             return record
         n, c, h, w = (int(s) for s in source.shape)
+        if any(entry['axis'] != 1 or entry['offset'] or entry['length'] != c
+               for entry in _flatten_producer(record)):
+            return record
         if int(result.shape[0]) != n or int(result.shape[1]) != c * h * w:
             return record
         return {**record, 'fold': (h, w)}
@@ -392,6 +405,7 @@ def discover_consumers(
     *,
     device: str | None = None,
     with_norms: bool = False,
+    with_norm_reads: bool = False,
     fold_linear: bool = False,
 ):
     """Trace one forward pass; return ``(consumer_map, residual_groups)``.
@@ -411,7 +425,9 @@ def discover_consumers(
     mismatched axes are dropped.
 
     With ``with_norms=True`` a third value maps each producer to the first
-    normalisation the trace saw read its output, of any norm type.
+    normalisation the trace saw read its output, of any norm type. With
+    ``with_norm_reads=True`` a last value maps each normalisation to the set of
+    producers behind its input, through sums and concatenations too.
 
     Only a concatenation along the channel axis joins channels. Reshapes and
     permutations of the channel axis are not followed (apart from the opt-in
@@ -459,6 +475,9 @@ def discover_consumers(
         producer: _unique(links, lambda link: (link['name'], link['offset'], link['length']))
         for producer, links in trace.links.items()}
     residual_groups = _unique(trace.sums, lambda group: group)
+    found = [consumer_map, residual_groups]
     if with_norms:
-        return consumer_map, residual_groups, trace.norm_after
-    return consumer_map, residual_groups
+        found.append(trace.norm_after)
+    if with_norm_reads:
+        found.append(trace.norm_reads)
+    return tuple(found)

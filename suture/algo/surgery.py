@@ -29,14 +29,16 @@ BATCHNORM_TYPES = (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d)
 # Construction helpers
 # -----------------------------------------------------------------------------
 
-def _conv_like(conv: nn.Conv2d, c_in: int, c_out: int) -> nn.Conv2d:
-    """Fresh Conv2d with `conv`'s kernel, stride, padding, dilation, groups,
-    bias flag, device and dtype, but `c_in` inputs and `c_out` outputs."""
+def _conv_like(conv: nn.Conv2d, c_in: int, c_out: int, groups: int | None = None) -> nn.Conv2d:
+    """Fresh Conv2d with `conv`'s kernel, stride, padding and its mode, dilation,
+    bias flag, device, dtype and (unless given) groups, but `c_in` inputs and
+    `c_out` outputs."""
     has_bias = conv.bias is not None
     fresh = nn.Conv2d(in_channels=c_in, out_channels=c_out,
                       kernel_size=conv.kernel_size, stride=conv.stride,
                       padding=conv.padding, dilation=conv.dilation,
-                      groups=conv.groups, bias=has_bias)
+                      groups=groups or conv.groups, bias=has_bias,
+                      padding_mode=conv.padding_mode)
     return fresh.to(device=conv.weight.device, dtype=conv.weight.dtype)
 
 
@@ -102,7 +104,7 @@ def fold_bn_into_conv(conv: nn.Conv2d, bn: nn.BatchNorm2d) -> nn.Conv2d:
 
     fused = nn.Conv2d(conv.in_channels, conv.out_channels, conv.kernel_size,
                       conv.stride, conv.padding, conv.dilation, conv.groups,
-                      bias=True)
+                      bias=True, padding_mode=conv.padding_mode)
     fused = fused.to(device=w.device, dtype=w.dtype)
     fused.weight.data = new_weight
     fused.bias.data = new_bias
@@ -122,6 +124,31 @@ def slice_conv_output(conv: nn.Conv2d, keep_indices: list[int]) -> nn.Conv2d:
         spatial settings; weight rows and bias entries are the kept ones.
     """
     fresh = _conv_like(conv, conv.in_channels, len(keep_indices))
+    return _carry_over(fresh, conv, rows=keep_indices)
+
+
+def is_depthwise(layer: nn.Module) -> bool:
+    """Whether ``layer`` is a Conv2d with one filter per channel, reading only it."""
+    return (isinstance(layer, nn.Conv2d) and layer.groups > 1
+            and layer.groups == layer.in_channels == layer.out_channels)
+
+
+def slice_depthwise(conv: nn.Conv2d, keep_indices: list[int]) -> nn.Conv2d:
+    """
+    Copy of a depthwise `conv` restricted to the channels in `keep_indices`.
+
+    Filter ``c`` reads channel ``c`` and nothing else, so the kept channels come
+    out exactly as before and there is nothing to repair.
+
+    Args:
+        conv:         a convolution for which `is_depthwise` holds.
+        keep_indices: ascending channel indices to keep.
+
+    Returns:
+        A new depthwise Conv2d with `len(keep_indices)` channels.
+    """
+    width = len(keep_indices)
+    fresh = _conv_like(conv, width, width, groups=width)
     return _carry_over(fresh, conv, rows=keep_indices)
 
 

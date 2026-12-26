@@ -45,11 +45,11 @@ from typing import Callable, Iterable, Sequence
 
 import torch
 import torch.nn as nn
-import torch.nn.functional as F
 
 from suture.engine._wiring import (
     channel_patch_rows,
     consumer_geometry,
+    input_patches,
     new_consumer_like,
     normalise_consumer_spec as _normalise_consumer_spec,
     producer_out_width,
@@ -206,10 +206,7 @@ def accumulate_paired_grams(
                     f"the source consumer ran {len(calls['x'])} times and the target "
                     f"{len(calls['y'])}; the calls cannot be paired")
             for x, y in zip(calls["x"], calls["y"]):
-                patches = F.unfold(
-                    x, kernel_size=(kh, kw), dilation=source_consumer.dilation,
-                    padding=source_consumer.padding, stride=source_consumer.stride,
-                )                                               # [B, d, L]
+                patches = input_patches(source_consumer, x)      # [B, d, L]
                 d, M = patches.shape[1], patches.shape[0] * patches.shape[2]
                 Yk = y.permute(1, 0, 2, 3).reshape(c_out, -1)
                 if Yk.shape[1] != M:
@@ -242,20 +239,8 @@ def restrict_accumulator(accumulator: ConsumerGramAccumulator,
     travel with the rows, so the restricted solve takes the same relative ridge
     as the capture it came from.
     """
-    idx = torch.tensor([int(r) for r in rows], dtype=torch.long,
-                       device=accumulator.XtX.device)
-    out = ConsumerGramAccumulator(d_in=len(idx), c_out=accumulator.c_out,
-                                  device=accumulator.XtX.device)
-    out.XtX = accumulator.XtX.index_select(0, idx).index_select(1, idx).clone()
-    out.YtX = accumulator.YtX.index_select(1, idx).clone()
-    out.x_sum = accumulator.x_sum.index_select(0, idx).clone()
-    out.y_sum = accumulator.y_sum.clone()
-    out.y_sq = accumulator.y_sq.clone()
-    out.count = accumulator.count
-    whole = accumulator.whole_sq is not None
-    out.whole_sq = (accumulator.whole_sq if whole else accumulator.XtX.diagonal()).clone()
-    out.whole_sum = (accumulator.whole_sum if whole else accumulator.x_sum).clone()
-    return out
+    return accumulator.restricted(torch.tensor([int(r) for r in rows], dtype=torch.long,
+                                               device=accumulator.device))
 
 
 @torch.no_grad()
@@ -303,8 +288,13 @@ def residual_energy_per_channel(accumulator: ConsumerGramAccumulator,
     """
     idx = (rows if torch.is_tensor(rows)
            else torch.tensor([int(r) for r in rows], dtype=torch.long,
-                             device=accumulator.XtX.device))
+                             device=accumulator.device))
     n = float(accumulator.count)
+    if accumulator.batches is not None:
+        X, Y = accumulator.samples()
+        left = Y - W.to(torch.float64) @ X.index_select(0, idx)
+        return (left if b is None else left - b.to(torch.float64).unsqueeze(1)
+                ).square().sum(dim=1) / n
     XtX_r = accumulator.XtX.index_select(0, idx).index_select(1, idx)
     YtX_r = accumulator.YtX.index_select(1, idx)
     x_r = accumulator.x_sum.index_select(0, idx)
@@ -404,7 +394,7 @@ def mean_var_parameters(accumulator: ConsumerGramAccumulator,
     geom = consumer_geometry(orig_consumer, patch)
     kh, kw = geom["kh"], geom["kw"]
     c_out = geom["c_out"]
-    dev = accumulator.XtX.device
+    dev = accumulator.device
     n = float(accumulator.count)
     W_full = orig_consumer.weight.detach().reshape(c_out, -1).to(torch.float64).to(dev)
     if W_full.shape[1] != accumulator.d_in:
@@ -415,12 +405,10 @@ def mean_var_parameters(accumulator: ConsumerGramAccumulator,
     rows_s = channel_patch_rows(sorted(int(c) for c in keep_in), kh, kw)
     idx_s = torch.tensor(rows_s, dtype=torch.long, device=dev)
     x_bar_s = accumulator.x_sum.index_select(0, idx_s) / n
-    sig_ss = (accumulator.XtX.index_select(0, idx_s).index_select(1, idx_s) / n
-              - torch.outer(x_bar_s, x_bar_s))
     W_s = W_full.index_select(1, idx_s)
     y_bar, var_y = accumulator.output_moments()
     target2 = var_y if dense_sigma2 is None else dense_sigma2.to(torch.float64).to(dev)
-    star2 = ((W_s @ sig_ss) * W_s).sum(dim=1).clamp(min=0.0)
+    star2 = accumulator.fitted_variance(W_s, idx_s).clamp(min=0.0)
     # A dead output channel (no surviving variance) has nothing to rescale; leaving
     # s = 1 there keeps the arm equal to mean-shift on it rather than dividing by ~0.
     floor = 1e-30 * max(float(star2.max()), 1.0)
@@ -864,7 +852,7 @@ def repair_plan_sequential(
     Args:
         model:       compressed in place.
         plan:        items with ``conv_name``, ``next_layer_names``, optional
-                     ``post_bn_name`` and ``groups``, and one of ``keep`` /
+                     ``post_bn_name``, ``groups`` and ``coupled``, and one of ``keep`` /
                      ``keep_count`` / ``ratio``; an item with none of them (or
                      ``ratio <= 0``) is skipped.
         input_iter:  re-iterable calibration inputs (a list of tensors).
@@ -904,12 +892,14 @@ def repair_plan_sequential(
     Returns:
         One dict per pruned layer: ``{'conv_name', 'n_keep', 'ratio', 'arm',
         'target', 'keep', 'consumers': {name: {'keep_abs', 'decomposition':
-        ConsumerDecomposition | None, 'residual': dict | None}}}``. ``residual``
+        ConsumerDecomposition | None, 'residual': dict | None}}}``, with the
+        ``samples`` and ``inputs`` of each fit unless no statistics were needed. ``residual``
         holds ``rel`` / ``J`` / ``energy_centred`` measured at the parameters
         actually written back, against whichever target was captured.
     """
     import copy
-    from suture.algo.pruning import prune_producer_layer
+    from suture.algo.pruning import (
+        prune_producer_layer, slice_consumer_input, slice_output)
     from suture.utils.bn_stats import (
         assert_all_eval, normalisation_scale, running_moments)
     from suture.utils.modules import get_layer, replace_layer
@@ -983,8 +973,10 @@ def repair_plan_sequential(
                 model, conv_name, consumer_specs, ratio, keep=keep_set,
                 keep_count=keep_count, post_bn_name=item.get("post_bn_name"),
                 selection=selection, device=dev,
-                consumer_states=consumer_states, groups=item.get("groups", 1))
+                consumer_states=consumer_states, groups=item.get("groups", 1),
+                coupled=item.get("coupled", ()))
         keep_abs_map = stats.get("consumer_keep_abs") or {}
+        coupled = {entry["name"] for entry in item.get("coupled", ())}
 
         consumer_report: dict[str, dict] = {}
         for entry in consumer_specs:
@@ -1053,6 +1045,12 @@ def repair_plan_sequential(
                                              exact_pinv=exact_pinv,
                                              patch=spec.get("patch"))
 
+            # A layer inside a residual block can read a stream and write to it. It
+            # is repaired at its full output width, that of the captured target,
+            # and loses its output channels afterwards.
+            if cname in coupled:
+                replace_layer(model, cname, slice_consumer_input(
+                    orig_consumer, keep_abs, spec.get("patch")))
             pruned_consumer = get_layer(model, cname)
             # The write-back and nothing else; empty by construction on 'none'.
             with _phase(timings, "solve"):
@@ -1087,16 +1085,19 @@ def repair_plan_sequential(
                 b_w = (None if written.bias is None
                        else written.bias.detach().to(torch.float64))
                 per_ch = residual_energy_per_channel(
-                    acc, W_w.to(acc.XtX.device),
-                    None if b_w is None else b_w.to(acc.XtX.device), rows_s)
+                    acc, W_w.to(acc.device),
+                    None if b_w is None else b_w.to(acc.device), rows_s)
                 _, sigma2 = acc.output_moments()
                 energy = float(sigma2.sum())
                 J = float(per_ch.sum())
                 residual = {"J": J, "energy_centred": energy,
                             "rel": (J / energy) ** 0.5 if energy > 0 else float("nan")}
+            if cname in coupled:
+                replace_layer(model, cname, slice_output(get_layer(model, cname), keep))
 
             consumer_report[cname] = {"keep_abs": keep_abs, "decomposition": dec,
-                                      "residual": residual}
+                                      "residual": residual,
+                                      "samples": acc.count, "inputs": len(rows_s)}
             if progress:
                 print(f"      rel residual vs {target} target: {residual['rel']:.4f}",
                       flush=True)
