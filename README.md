@@ -150,7 +150,7 @@ refused rather than cut wrongly.
 | [`suture/`](suture/) | the package: `api.py`, then the algorithms, the repair engine and the counters |
 | [`scripts/`](scripts/) | the five steps of the measured pipeline |
 | [`networks/`](networks/) | the four networks of the thesis |
-| [`docs/`](docs/) | [the method](docs/METHOD.md), [the pipeline](docs/PIPELINE.md), [the measurement protocol](docs/PROTOCOL.md), [reproducibility](docs/REPRODUCIBILITY.md) |
+| [`docs/`](docs/) | [the method](docs/METHOD.md), [the pipeline](docs/PIPELINE.md), [the measurement protocol](docs/PROTOCOL.md), [reproducibility](docs/REPRODUCIBILITY.md), [the roadmap](docs/ROADMAP.md) |
 | [`thesis/`](thesis/) | the thesis, every measured result, and the scripts behind each table and figure |
 | [`tests/`](tests/) | `pytest tests/unit` needs only the package; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
 | [`examples/`](examples/) | two complete compressions of ResNet-20 |
