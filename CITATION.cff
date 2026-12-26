@@ -3,7 +3,7 @@ message: "If you use this code or the results, please cite the thesis."
 title: "suture: structured pruning with a closed-form, training-free repair"
 type: software
 license: MIT
-version: 0.1.0
+version: 0.2.0
 authors:
   - family-names: Vezzoli
     given-names: Tommaso

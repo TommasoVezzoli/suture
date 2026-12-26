@@ -18,27 +18,35 @@ say clearly when it cannot help.
 The library was tried on 25 networks it was not built for, and on real images with pretrained
 torchvision weights.
 
+The findings marked *fixed* are tested in [`tests/unit/test_robustness.py`](../tests/unit/test_robustness.py).
+
 | | finding | status |
 |---|---|---|
-| 1 | A layer also read by something that mixes channels but keeps its shape, such as a norm or a similarity matrix, was accepted and cut wrongly | open |
-| 2 | A layer whose inputs never vary stopped the whole repair, as in the pretrained MobileNetV3-Small | open |
-| 3 | A network with nothing to cut came back unchanged without a warning | open |
+| 1 | A layer also read by something that mixes channels but keeps its shape, such as a norm or a similarity matrix, was accepted and cut wrongly | fixed |
+| 2 | A layer whose inputs never vary stopped the whole repair, as in the pretrained MobileNetV3-Small | fixed |
+| 3 | A network with nothing to cut came back unchanged without a warning | fixed |
 | 4 | `convert_attention` recognises neither timm nor recent Hugging Face attention, and does not say so | open |
 | 5 | Every repaired layer runs the whole network over all the images | open |
-| 6 | A half-precision network failed in the last check | open |
-| 7 | Some refusals gave the wrong reason | open |
-| 8 | The error left in each repaired layer was computed and not returned | open |
+| 6 | A half-precision network failed in the last check | fixed |
+| 7 | Some refusals gave the wrong reason | fixed |
+| 8 | The error left in each repaired layer was computed and not returned | fixed |
 | 9 | No release on PyPI, and one Python version tested | open |
+| 10 | A norm with a built-in activation, as in most convolutional networks of timm, lost the activation when cut, so its layer was refused | fixed |
+| 11 | A layer scaled by squeeze-and-excitation is refused, which leaves out most of an EfficientNet | open |
 
 ## Short term
 
-### 0.2: reliable
+### 0.2: reliable (done)
 
 A network is cut correctly, or refused with a true reason.
 
-- Fix findings 1 to 3 and 6 to 8, each with a test that fails before the fix.
-- *Done when* every network of a fixed list of torchvision and timm models either compresses and runs, or
-  explains why not, and this is checked by a test.
+- Findings 1 to 3, 6 to 8 and 10 are fixed, each with a test that fails without the fix.
+- [`tests/networks`](../tests/networks/test_known_networks.py) holds a fixed list of 24 torchvision and timm
+  models. Each one compresses and runs, or explains why not.
+- The results of the thesis are unchanged: the same layers are admitted on its four networks, and the
+  repaired weights of one ResNet-20 plan are identical bit for bit.
+- The stricter test makes listing the prunable layers slower, 38 seconds against 28 on DenseNet-121 on a
+  laptop CPU. That belongs to 0.4.
 
 ### 0.3: repair any pruned network
 
