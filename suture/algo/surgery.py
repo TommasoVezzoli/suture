@@ -19,9 +19,6 @@ from copy import deepcopy
 import torch
 from torch import nn
 
-# Normalisations that keep running statistics. `algo.pruning._slice_bn` rebuilds
-# these (it has to carry the buffers and the train/eval flag); any other
-# per-channel norm is handled by `slice_channel_affine_norm` below.
 BATCHNORM_TYPES = (nn.BatchNorm1d, nn.BatchNorm2d, nn.BatchNorm3d)
 
 
@@ -172,80 +169,83 @@ def slice_conv_input(conv: nn.Conv2d, keep_indices: list[int]) -> nn.Conv2d:
 
 
 # -----------------------------------------------------------------------------
-# Per-channel normalisations other than BatchNorm
+# Per-channel normalisations
 # -----------------------------------------------------------------------------
 
-def slice_channel_affine_norm(norm: nn.Module, keep_indices: list[int]) -> nn.Module | None:
-    """Copy of a per-channel affine norm restricted to `keep_indices`.
+def norm_channels(norm: nn.Module) -> int | None:
+    """How many channels a per-channel layer holds a value for, or None.
 
-    Handles the norms without running statistics: `LayerNorm` (including a
-    LayerNorm applied over the channels of an NCHW map), `GroupNorm` and
-    `RMSNorm`. If such a norm is not resized with its producer, the model
-    still builds and only fails, on a shape error, at a later layer.
+    Read from the tensors, not from the class or the attribute name: models call a
+    LayerNorm ``bn``, and libraries subclass the norms of PyTorch or write their own.
+    """
+    for name in ('weight', 'running_mean'):
+        values = getattr(norm, name, None)
+        if torch.is_tensor(values):
+            return int(values.shape[0]) if values.dim() == 1 else None
+    if isinstance(norm, nn.modules.batchnorm._NormBase):
+        return int(norm.num_features)
+    return None
 
-    The decision rests on the parameters, not on the attribute name: any
-    module whose `weight` is one-dimensional is treated as a per-channel affine
-    map, whatever it is called (models do name a LayerNorm `bn`).
+
+def slice_channel_norm(norm: nn.Module, keep_indices: list[int]) -> nn.Module | None:
+    """Copy of a per-channel layer restricted to `keep_indices`.
+
+    Works on any layer that stores one value per channel: the BatchNorms and their
+    frozen forms, `LayerNorm` (including one applied over the channels of an NCHW
+    map), `GroupNorm`, `RMSNorm`, `PReLU`. The copy keeps the class, the train/eval
+    flag and whatever else the layer does, such as the activation that `timm`
+    builds into its norms.
 
     A GroupNorm with as many groups as channels is per-channel, and its group
     count follows the kept channels. A GroupNorm with fewer groups keeps its
     group count, which must then divide the number of kept channels.
 
     Args:
-        norm:         the normalisation next to the producer. A BatchNorm is
-                      not handled here (see `algo.pruning._slice_bn`), and
-                      neither is any module with running statistics.
+        norm:         the layer next to the producer.
         keep_indices: channel indices to keep.
 
     Returns:
-        A new module of the same class with `weight`, `bias` and whichever of
-        `normalized_shape`, `num_channels`, `num_groups`, `num_features` it has
-        resized; or ``None`` when `norm` is not something this function slices.
+        A new module of the same class whose per-channel parameters, buffers and
+        recorded sizes are cut, or ``None`` when `norm` stores nothing per channel.
 
     Raises:
         ValueError: the group count of a coarser GroupNorm does not divide the
             number of kept channels.
     """
-    if isinstance(norm, BATCHNORM_TYPES):
+    channels = norm_channels(norm)
+    if channels is None:
         return None
-    gamma = getattr(norm, 'weight', None)
-    if gamma is None or gamma.dim() != 1:
-        return None
-    carries_stats = (getattr(norm, 'running_mean', None) is not None
-                     or getattr(norm, 'running_var', None) is not None)
-    if carries_stats:
-        return None
-
     n_groups = getattr(norm, 'num_groups', None)
     one_per_group = n_groups is not None and int(n_groups) == int(norm.num_channels)
-    if n_groups is not None and not one_per_group:
-        if len(keep_indices) % int(n_groups) != 0:
-            # Picking a group-compatible keep-set is up to the caller.
-            raise ValueError(
-                f"slice_channel_affine_norm: {len(keep_indices)} kept channels are "
-                f"not a multiple of num_groups={int(n_groups)}; choose a keep-count "
-                "the GroupNorm's groups divide.")
+    if n_groups is not None and not one_per_group and len(keep_indices) % int(n_groups):
+        # Picking a group-compatible keep-set is up to the caller.
+        raise ValueError(
+            f"slice_channel_norm: {len(keep_indices)} kept channels are "
+            f"not a multiple of num_groups={int(n_groups)}; choose a keep-count "
+            "the GroupNorm's groups divide.")
 
     sliced = deepcopy(norm)
-    index = torch.as_tensor(list(keep_indices), dtype=torch.long, device=gamma.device)
-    width = len(index)
-    with torch.no_grad():
-        sliced.weight = nn.Parameter(gamma.detach()[index].clone(),
-                                     requires_grad=gamma.requires_grad)
-        beta = getattr(norm, 'bias', None)
-        if beta is not None:
-            sliced.bias = nn.Parameter(beta.detach()[index].clone(),
-                                       requires_grad=beta.requires_grad)
+    index = torch.as_tensor(list(keep_indices), dtype=torch.long)
+
+    def per_channel(tensors):
+        return [(name, t) for name, t in tensors.items()
+                if t is not None and t.dim() == 1 and len(t) == channels]
+
+    for name, t in per_channel(sliced._parameters):
+        sliced._parameters[name] = nn.Parameter(t.detach()[index.to(t.device)],
+                                                requires_grad=t.requires_grad)
+    for name, t in per_channel(sliced._buffers):
+        sliced._buffers[name] = t[index.to(t.device)]
     # `F.layer_norm` checks the input against `normalized_shape`, so the
     # recorded sizes must follow the parameters.
+    width = len(index)
     if hasattr(sliced, 'normalized_shape'):
         sliced.normalized_shape = (width,)
-    if hasattr(sliced, 'num_channels'):
-        sliced.num_channels = width
     if one_per_group:
         sliced.num_groups = width
-    if hasattr(sliced, 'num_features'):
-        sliced.num_features = width
+    for size in ('num_channels', 'num_features', 'num_parameters'):
+        if hasattr(sliced, size):
+            setattr(sliced, size, width)
     return sliced
 
 

@@ -61,6 +61,7 @@ from suture.engine.compensation import (
     build_compensated_consumer,
     in_execution_order,
 )
+from suture.utils.batches import run
 
 #: The repair arms, weakest first. ``'full_var'`` is ``'full'`` plus the variance
 #: correction of `compensation.variance_correct` applied to the solved weights,
@@ -158,7 +159,6 @@ def accumulate_paired_grams(
     """
     dev = (torch.device(device) if device is not None
            else next(source_model.parameters()).device)
-    model_dtype = next(source_model.parameters()).dtype
     # Conv2d only: the dense-target protocol is not implemented for a Linear
     # consumer, and a guessed fold would be a silent mis-capture.
     if not (isinstance(source_consumer, nn.Conv2d)
@@ -198,9 +198,8 @@ def accumulate_paired_grams(
                 forward_fn(source_model, item)
                 forward_fn(target_model, item)
             else:
-                tensor = item.to(dev, model_dtype) if torch.is_tensor(item) else item
-                source_model(tensor)
-                target_model(tensor)
+                run(source_model, item)
+                run(target_model, item)
             if not calls["x"] or len(calls["x"]) != len(calls["y"]):
                 raise RuntimeError(
                     f"the source consumer ran {len(calls['x'])} times and the target "
@@ -1054,7 +1053,8 @@ def repair_plan_sequential(
             pruned_consumer = get_layer(model, cname)
             # The write-back and nothing else; empty by construction on 'none'.
             with _phase(timings, "solve"):
-                if arm == "mean_shift":
+                constant = arm in ("full", "full_var") and acc.input_is_constant()
+                if arm == "mean_shift" or constant:
                     replace_layer(model, cname, build_mean_shift_consumer(
                         pruned_consumer, acc, orig_consumer=orig_consumer,
                         keep_in=keep_abs, patch=spec.get("patch")))

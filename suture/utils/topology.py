@@ -23,6 +23,7 @@ from __future__ import annotations
 import torch
 import torch.nn as nn
 
+from suture.utils.batches import run
 from suture.utils.modules import get_layer
 
 # A record is the tag attached to a traced tensor. Its 'kind' is one of
@@ -175,7 +176,15 @@ class _Trace:
         self.norm_after: dict[str, str] = {}
         self.norm_reads: dict[str, set[str]] = {}
         self.sums: list[frozenset[str]] = []
+        #: Producers whose channels reach an operation the trace does not follow.
+        self.lost: dict[str, str] = {}
         self.fold_linear = fold_linear
+        #: The norm that is running. What it does inside is not traced.
+        self.inside: nn.Module | None = None
+
+    def lose(self, record: dict, where: str) -> None:
+        for entry in _flatten_producer(record):
+            self.lost.setdefault(entry['producer'], where)
 
     def stamp(self, tensor, record: dict) -> None:
         self.held.append(tensor)
@@ -219,9 +228,12 @@ class _Trace:
             record = self.tag.get(id(inputs[0]))
             if record is None:              # the network input, or an untagged tensor
                 return
-            for link in _channel_consumer_entries(record, inputs[0], name, kind,
-                                                  fold_linear=self.fold_linear):
+            links = _channel_consumer_entries(record, inputs[0], name, kind,
+                                              fold_linear=self.fold_linear)
+            for link in links:
                 self.links.setdefault(link.pop('producer'), []).append(link)
+            if not links:
+                self.lose(record, 'reshape')
         return hook
 
     def norm_input(self, name: str):
@@ -229,7 +241,8 @@ class _Trace:
 
         The first norm to read a producer's own output is also its `norm_after`.
         """
-        def hook(_module, inputs):
+        def hook(module, inputs):
+            self.inside = module
             if not inputs or not torch.is_tensor(inputs[0]):
                 return
             record = self.tag.get(id(inputs[0]))
@@ -240,6 +253,11 @@ class _Trace:
             if record.get('kind') in _PRODUCER_KINDS:
                 self.norm_after.setdefault(record['name'], name)
         return hook
+
+    def norm_output(self, module, inputs, output):
+        """Forward hook on a norm: channel ``c`` in is channel ``c`` out."""
+        self.inside = None
+        self.passthrough_output(module, inputs, output)
 
     def value_context(self, value_name: str):
         """Forward hook on a converted attention's ``context``, whose channels are
@@ -302,7 +320,7 @@ class _OpTracer(torch.overrides.TorchFunctionMode):
 
     def __torch_function__(self, func, types, args=(), kwargs=None):
         result = func(*args, **(kwargs or {}))
-        if not torch.is_tensor(result):
+        if not torch.is_tensor(result) or self.trace.inside is not None:
             return result
         tag = self.trace.tag
         operands = [a for a in args if torch.is_tensor(a)]
@@ -317,6 +335,9 @@ class _OpTracer(torch.overrides.TorchFunctionMode):
             self.trace.stamp(result, {'kind': 'residual', 'members': list(records)})
         elif len(records) == 1 and fresh:
             self.trace.stamp(result, self._maybe_fold(records[0], operands, result))
+        elif len(records) > 1 and fresh:
+            for record in records:
+                self.trace.lose(record, op.strip('_'))
         return result
 
     @staticmethod
@@ -364,28 +385,24 @@ class _OpTracer(torch.overrides.TorchFunctionMode):
         return {**record, 'fold': (h, w)}
 
 
-def is_channel_affine_norm(module: nn.Module) -> bool:
-    """Whether ``module`` is a leaf normalisation with one parameter per channel.
+def is_channel_norm(module: nn.Module) -> bool:
+    """Whether ``module`` is a normalisation, or a PReLU, with one value per channel.
 
-    Judged on the parameters, not the name: a channel LayerNorm may be called
-    ``bn`` and a norm's path need not mention normalisation at all.
-    `algo.surgery.slice_channel_affine_norm` applies the same test before
-    slicing. BatchNorm and InstanceNorm always qualify, affine or not, because
-    their running statistics are per channel (`algo.pruning._slice_bn` slices
-    them). LayerNorm and GroupNorm qualify when they have a weight. Anything
-    else qualifies when it has a 1-D weight and a class name ending in a norm
-    suffix (for instance ``RMSNorm``).
+    `algo.surgery.norm_channels` finds the values. The BatchNorm family always
+    qualifies, affine or not, because its running statistics are per channel. Any
+    other class qualifies by its name, for instance ``RMSNorm``. A norm may hold other
+    modules, such as an activation, as long as they have no parameters.
     """
-    if any(True for _ in module.children()):
+    from suture.algo.surgery import norm_channels
+
+    if any(True for child in module.children() for _ in child.parameters()):
         return False
-    if isinstance(module, nn.modules.batchnorm._NormBase):
-        return True
-    if isinstance(module, (nn.LayerNorm, nn.GroupNorm)):
-        return getattr(module, 'weight', None) is not None
-    weight = getattr(module, 'weight', None)
-    if weight is None or weight.dim() != 1:
-        return False
-    return type(module).__name__.lower().endswith(('norm', 'norm1d', 'norm2d', 'norm3d'))
+    channels = norm_channels(module)
+    if isinstance(module, nn.PReLU):
+        return channels is not None and channels > 1
+    return channels is not None and (
+        isinstance(module, (nn.modules.batchnorm._NormBase, nn.LayerNorm, nn.GroupNorm))
+        or 'norm' in type(module).__name__.lower())
 
 
 def _unique(items, key):
@@ -406,6 +423,7 @@ def discover_consumers(
     device: str | None = None,
     with_norms: bool = False,
     with_norm_reads: bool = False,
+    with_lost: bool = False,
     fold_linear: bool = False,
 ):
     """Trace one forward pass; return ``(consumer_map, residual_groups)``.
@@ -427,7 +445,11 @@ def discover_consumers(
     With ``with_norms=True`` a third value maps each producer to the first
     normalisation the trace saw read its output, of any norm type. With
     ``with_norm_reads=True`` a last value maps each normalisation to the set of
-    producers behind its input, through sums and concatenations too.
+    producers behind its input, through sums and concatenations too. With
+    ``with_lost=True`` one more maps a producer to the operation, such as a product
+    or a reshape, past which the trace could not follow its channels.
+
+    ``input_size`` is a shape, or a batch to run (`utils.batches`).
 
     Only a concatenation along the channel axis joins channels. Reshapes and
     permutations of the channel axis are not followed (apart from the opt-in
@@ -440,10 +462,14 @@ def discover_consumers(
     hooks: list = []
 
     for name, module in model.named_modules():
-        if module is model or any(True for _ in module.children()):
+        if module is model:
             continue
-        if is_channel_affine_norm(module):
+        if is_channel_norm(module):
             hooks.append(module.register_forward_pre_hook(trace.norm_input(name)))
+            hooks.append(module.register_forward_hook(trace.norm_output))
+            continue
+        if any(True for _ in module.children()):
+            continue
         if isinstance(module, (nn.Conv2d, nn.ConvTranspose2d, nn.Linear)):
             axis = -1 if isinstance(module, nn.Linear) else 1
             hooks.append(module.register_forward_hook(trace.producer_output(name, axis)))
@@ -463,7 +489,9 @@ def discover_consumers(
     torch.cat = trace.wrap_cat(real_cat)
     try:
         with _OpTracer(trace), torch.inference_mode():
-            model(torch.zeros(input_size, device=device or first.device, dtype=first.dtype))
+            if isinstance(input_size, (tuple, list, torch.Size)):
+                input_size = torch.zeros(tuple(input_size), device=device or first.device)
+            run(model, input_size)
     finally:
         torch.cat = real_cat
         for handle in hooks:
@@ -480,4 +508,6 @@ def discover_consumers(
         found.append(trace.norm_after)
     if with_norm_reads:
         found.append(trace.norm_reads)
+    if with_lost:
+        found.append(trace.lost)
     return tuple(found)

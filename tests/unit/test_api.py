@@ -66,7 +66,7 @@ def test_find_prunable_reports_both_kinds_and_the_refusals(net):
     assert [i["conv_name"] for i in items] == ["conv1", "conv2"]
     items, refused = suture.find_prunable(net, (1, 3, 8, 8), linear=True)
     assert [i["conv_name"] for i in items] == ["conv1", "conv2", "fc1"]
-    assert refused == {"fc2": "terminal"}
+    assert list(refused) == ["fc2"] and refused["fc2"].startswith("terminal: ")
 
 
 @pytest.mark.parametrize("selection", ["obc_greedy", "l2"])
@@ -237,7 +237,7 @@ def test_a_reader_that_is_not_a_convolution_is_refused(images):
     net = _pair_with_twins(Squashed(16, 6, 3)).eval()
     net(images[0])
     out = suture.compress(net, images, ratio=0.5)
-    assert out.refused["0"] == "custom_forward" and out.plan == []
+    assert out.refused["0"].startswith("custom_forward: ") and out.plan == []
 
 
 def test_a_layer_the_network_returns_is_refused(net, images):

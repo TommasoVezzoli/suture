@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import copy
 
-import torch
 from torch import nn
 
 from suture.algo import scoring
@@ -30,7 +29,7 @@ from suture.algo.surgery import (
     BATCHNORM_TYPES,
     fold_bn_into_conv,
     is_depthwise,
-    slice_channel_affine_norm,
+    slice_channel_norm,
     slice_conv_input,
     slice_conv_output,
     slice_depthwise,
@@ -45,55 +44,20 @@ from suture.utils.modules import get_layer, replace_layer
 # Neighbours of the producer
 # -----------------------------------------------------------------------------
 
-def _slice_bn(bn: nn.Module, keep_indices) -> nn.Module:
-    """Rebuild a BatchNorm1d/2d/3d with only the channels in `keep_indices`.
-
-    Unlike `surgery.slice_channel_affine_norm`, this carries the running
-    statistics, the batch counter and the train/eval flag. The flag matters: a
-    new module starts in train mode, and an evaluated model holding one would
-    switch to batch statistics and overwrite the running ones on the next
-    forward.
-    """
-    bn_cls = None
-    for candidate in BATCHNORM_TYPES:
-        if isinstance(bn, candidate):
-            bn_cls = candidate
-            break
-    target_device = bn.weight.device if bn.affine else 'cpu'
-    rebuilt = bn_cls(num_features=len(keep_indices), eps=bn.eps,
-                     momentum=bn.momentum, affine=bn.affine,
-                     track_running_stats=bn.track_running_stats).to(target_device)
-    index = torch.tensor(keep_indices, dtype=torch.long, device=target_device)
-    with torch.no_grad():
-        if bn.affine:
-            rebuilt.weight.copy_(bn.weight[index])
-            rebuilt.bias.copy_(bn.bias[index])
-        if bn.track_running_stats:
-            for buf in ('running_mean', 'running_var'):
-                getattr(rebuilt, buf).copy_(getattr(bn, buf)[index])
-            rebuilt.num_batches_tracked.copy_(bn.num_batches_tracked)
-    rebuilt.train(bn.training)
-    return rebuilt
-
-
 def _slice_sibling_norm(model, norm_name, keep, device):
     """Resize the normalisation registered at `norm_name`, if there is one.
 
-    BatchNorms go through `_slice_bn`; any other norm with one-dimensional
-    affine parameters through `surgery.slice_channel_affine_norm`. Returns
-    ``'batchnorm'``, ``'affine'`` or ``None`` (nothing was resized).
+    Returns ``'batchnorm'``, ``'affine'`` for any other per-channel layer, or
+    ``None`` when nothing was resized.
     """
     if not norm_name:
         return None
     norm = get_layer(model, norm_name)
-    if isinstance(norm, BATCHNORM_TYPES):
-        kind, rebuilt = 'batchnorm', _slice_bn(norm, keep)
-    else:
-        kind, rebuilt = 'affine', slice_channel_affine_norm(norm, keep)
-        if rebuilt is None:
-            return None
+    rebuilt = slice_channel_norm(norm, keep)
+    if rebuilt is None:
+        return None
     replace_layer(model, norm_name, rebuilt.to(device))
-    return kind
+    return 'batchnorm' if isinstance(norm, BATCHNORM_TYPES) else 'affine'
 
 
 def slice_output(layer, keep):

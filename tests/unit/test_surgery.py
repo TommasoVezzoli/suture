@@ -237,9 +237,9 @@ def test_a_batchnorm1d_after_a_linear_is_resized_with_its_statistics():
 
 def test_groupnorm_slicing_per_channel_and_coarse():
     # One channel per group: any keep-set works and the group count shrinks.
-    sliced = surgery.slice_channel_affine_norm(nn.GroupNorm(6, 6), [0, 2, 3])
+    sliced = surgery.slice_channel_norm(nn.GroupNorm(6, 6), [0, 2, 3])
     assert (sliced.num_groups, sliced.num_channels) == (3, 3)
     assert sliced(torch.randn(2, 3, 4, 4)).shape == (2, 3, 4, 4)
     # Coarser groups stay fixed, so 3 survivors cannot fill 2 groups.
     with pytest.raises(ValueError):
-        surgery.slice_channel_affine_norm(nn.GroupNorm(2, 6), [0, 2, 3])
+        surgery.slice_channel_norm(nn.GroupNorm(2, 6), [0, 2, 3])
