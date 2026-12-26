@@ -215,6 +215,17 @@ def input_patches(conv: nn.Conv2d, x: torch.Tensor) -> torch.Tensor:
                     padding=padding, dilation=conv.dilation)
 
 
+def patches_at(conv: nn.Conv2d, x: torch.Tensor, at: torch.Tensor) -> torch.Tensor:
+    """`input_patches` at the output positions ``at`` only, without unfolding the rest."""
+    x = F.pad(x, conv._reversed_padding_repeated_twice,
+              mode="constant" if conv.padding_mode == "zeros" else conv.padding_mode)
+    (kh, kw), (sh, sw), (dh, dw) = conv.kernel_size, conv.stride, conv.dilation
+    across = (x.shape[-1] - dw * (kw - 1) - 1) // sw + 1
+    rows = (at // across * sh)[:, None, None] + dh * torch.arange(kh, device=at.device)[:, None]
+    cols = (at % across * sw)[:, None, None] + dw * torch.arange(kw, device=at.device)
+    return x[:, :, rows, cols].permute(0, 1, 3, 4, 2).flatten(1, 3)
+
+
 def producer_out_width(producer) -> int:
     """Number of output channels of a Conv2d or Linear producer.
 

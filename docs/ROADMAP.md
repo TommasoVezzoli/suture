@@ -48,12 +48,15 @@ A network is cut correctly, or refused with a true reason.
 - The stricter test makes listing the prunable layers slower, 38 seconds against 28 on DenseNet-121 on a
   laptop CPU. That belongs to 0.4.
 
-### 0.3: repair any pruned network
+### 0.3: repair any pruned network (in progress)
 
-- `suture.repair(original, pruned, images, kept=...)` re-fits every narrowed layer so that it reproduces the
-  original network's outputs. It needs to know which outputs each layer kept, not how the network is wired,
-  so squeeze-and-excitation, grouped and re-parameterised networks are within reach.
-- A helper that reads the kept outputs from a Torch-Pruning run. Torch-Pruning stays optional.
+- `suture.repair(original, pruned, images)` re-fits every layer after the first cut so that it reproduces the
+  original network's outputs. It needs to know which filters each layer kept, not how the network is wired,
+  so squeeze-and-excitation and re-parameterised networks are within reach.
+- The kept filters are read from the weights, because pruning tools copy the filters they keep. No tool needs
+  a helper of its own, and `kept={layer: [indices]}` serves the networks where this fails.
+- The fit is written in [`dense_target.py`](../suture/engine/dense_target.py). The public function, its tests
+  and its documentation are still to come.
 - *Done when* a network pruned by Torch-Pruning is repaired in three lines, on convolutional networks and
   vision transformers.
 
