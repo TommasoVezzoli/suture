@@ -135,7 +135,7 @@ def _calibration_stream(key: str, *, first_batch: int = 0, n_batches: int,
         idx = frozen_order(key, len(ds))[:n_images]
     else:
         # At the frozen seed both CIFAR rows take the branch above, and the two
-        # spellings give identical indices (`tests/test_splits.py`). This branch
+        # spellings give identical indices (`tests/integration/test_splits.py`). This branch
         # serves an off-protocol `seed`, such as the selection panel's replicate
         # streams, whose draw the frozen slice does not describe.
         g = torch.Generator().manual_seed(seed)
@@ -309,7 +309,7 @@ def _make_spec(key: str, build, *, seeds, notes: str,
     `calib_batches * calib_batch` must equal this model's frozen `n_calib` in
     `networks.splits`. A driver that passes no `--calib-batches` falls back to
     these defaults, so a disagreement would make the split row declare one draw
-    while every cell takes another (`tests/test_registry.py`).
+    while every cell takes another (`tests/integration/test_registry.py`).
     """
     return ModelSpec(
         name=key,

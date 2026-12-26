@@ -3,7 +3,7 @@
 File:               test_module_costs.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        Gates for `suture/utils/module_costs.py`.
+Description:        Tests for `suture/utils/module_costs.py`.
 
                     Every test here is PROVEN TO FAIL on the fault it exists
                     to catch, by injecting that fault, because the two bugs this

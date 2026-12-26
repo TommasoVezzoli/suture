@@ -14,7 +14,7 @@ convention change at the COCO boundary, the category filter that keeps
 different caps (`max_det` on the store, `maxDets` on the metric), and the
 protocol guards that make an unanswerable re-score raise instead of lying.
 
-Run with: python -m pytest tests/test_bbox_dumps.py -v
+Run with: python -m pytest tests/integration/test_bbox_dumps.py -v
 """
 
 import json

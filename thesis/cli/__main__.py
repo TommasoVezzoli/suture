@@ -12,7 +12,8 @@ Description:        Makes `python -m thesis.cli` work: without this file, `-m`
                     find no arguments and exit the interpreter. Under
                     `python -m thesis.cli` the guard passes and the CLI runs;
                     imported as `thesis.cli.__main__` the module is inert
-                    (`tests/test_cli_workflow.py` checks this).
+                    (`tests/thesis/test_cli_workflow.py` checks
+                    this).
 ===============================================================================
 """
 from thesis.cli.main import main

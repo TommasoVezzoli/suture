@@ -1,6 +1,6 @@
 """
 ===============================================================================
-File:               bbox_dumps.py
+File:               coco_boxes.py
 Project:            suture
 Author:             Tommaso Vezzoli
 Description:        COCO box scoring: pycocotools `COCOeval` on boxes, plus a
@@ -8,7 +8,7 @@ Description:        COCO box scoring: pycocotools `COCOeval` on boxes, plus a
                     re-scores stored predictions rather than re-running the
                     network. Architecture-independent: the per-model half is
                     two callables, `preprocess` and `decode`, supplied by the
-                    caller (`adapters/rfdetr_boxes.py`).
+                    caller (`networks/rfdetr_large/boxes.py`).
 
                     Boxes are stored in original image pixels, the frame of
                     `instances_val2017.json`, so the decode undoes the resize
@@ -242,7 +242,7 @@ def dump_boxes_from_coco(model, path: str, *, preprocess, decode,
         'conf':         np.float64(conf),
         # Protocol, not bookkeeping: on a GPU the batch shape selects the
         # GEMM/cuDNN kernel, so two batchings of the same model differ in the
-        # last bits. Stored so the gate can reproduce the pass exactly.
+        # last bits. Stored so the live check can reproduce the pass exactly.
         'batch_size':   np.int64(batch_size),
         'imgsz':        np.int64(-1 if imgsz is None else imgsz),
         'ann_file':     np.asarray(ann),

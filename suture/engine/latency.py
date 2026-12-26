@@ -9,8 +9,8 @@ Description:        The PyTorch half of the latency readout, one network per
 
                     It rebuilds the network a cell measured: dense, or cut and
                     repaired under the solve with the cell's own settings, so the
-                    exported file is the compressed model whose score the ledger
-                    prints. Then, with nothing evaluated:
+                    exported file is the compressed model whose score the thesis
+                    reports. Then, with nothing evaluated:
                       * the forward pass of the deployed form (`ModelSpec.deploy`)
                         is timed on the device, warm, synchronised, batch 1;
                       * the evaluation's decoding (`ModelSpec.postprocess`) is

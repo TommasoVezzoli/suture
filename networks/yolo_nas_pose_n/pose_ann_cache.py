@@ -287,7 +287,7 @@ def install() -> bool:
         raise RuntimeError(
             "super_gradients no longer exposes "
             "`parse_coco_into_keypoints_annotations` at the dataset module's "
-            "lookup site; suture/utils/pose_ann_cache.py must be re-pointed "
+            "lookup site; networks/yolo_nas_pose_n/pose_ann_cache.py must be re-pointed "
             "rather than skipped.")
     expected = {"ann", "image_path_prefix", "crowd_annotations_action",
                 "remove_duplicate_annotations"}

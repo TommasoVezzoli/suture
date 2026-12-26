@@ -1,6 +1,6 @@
 """
 ===============================================================================
-File:               yolo_nas.py
+File:               adapter.py
 Project:            suture
 Author:             Tommaso Vezzoli
 Description:        YOLO-NAS-Pose-N on COCO-pose, behind the registry's

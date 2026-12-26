@@ -206,7 +206,7 @@ def main() -> int:
     _say()
     _say(f"  {ok} reproduced, {bad} differ, {skipped} not rebuildable")
     _say("  ALLOCATION only. No accuracy was re-measured; every AP in the "
-         "ledger still rests on its GPU run.")
+         "thesis still rests on its GPU run.")
     return 1 if bad else 0
 
 

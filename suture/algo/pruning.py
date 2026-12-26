@@ -387,7 +387,7 @@ def apply_plan_surgery(model, plan, *, device: str = "cpu",
 
     This is the cutting half of `engine.decomposition.repair_plan_sequential`
     without the repair, for callers that need only the pruned shapes: the
-    unrepaired network (`engine.pipeline`) and costing or profiling a plan.
+    unrepaired network, and costing or profiling a plan.
     No calibration data is read.
 
     Consumer offsets are positions on the producer's original output axis.

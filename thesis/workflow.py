@@ -104,7 +104,7 @@ def load_config(model: str) -> Config:
         ratios=() if cell.get("keep_points") is not None else tuple(cell.get("ratios") or ()),
         source={"cell": str(cell_path.relative_to(ROOT)) if cell_path.is_file()
                 else None,
-                "layout": "suture/utils/results_layout.py"},
+                "layout": "thesis/results_layout.py"},
     )
 
 

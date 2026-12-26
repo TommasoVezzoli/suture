@@ -83,7 +83,7 @@ def _refuse(token: str) -> float:
 def strict_load(path: str | Path) -> Any:
     """Parse a file, refusing the three non-finite tokens with a `ValueError`.
 
-    This is the parser the gate uses. `json.load` accepts `NaN` by default, so a
+    `json.load` accepts `NaN` by default, so a
     file that only a reader outside Python would reject passes it unnoticed.
     """
     return json.loads(

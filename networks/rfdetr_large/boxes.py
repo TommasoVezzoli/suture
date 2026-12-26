@@ -5,7 +5,7 @@ Project:            suture
 Author:             Tommaso Vezzoli
 Description:        The transformer detector's model-specific half of the COCO
                     box path: build, preprocess, decode. The COCO-generic half
-                    is `engine/bbox_dumps.py`.
+                    is `networks/coco_boxes.py`.
 
                     Nothing is reimplemented. Preprocessing is `RFDETR.predict`'s
                     (RGB, scaled to [0, 1], a square resize at the config's
@@ -207,7 +207,7 @@ def decode_boxes(preds, input_hw, orig_shapes, *, conf: float = 0.0,
                  max_det: int = DEFAULT_MAX_DET):
     """Raw model output -> per-image `(boxes_xyxy, scores, labels)` in original image coordinates.
 
-    `input_hw` is accepted for the `bbox_dumps` decode contract and unused:
+    `input_hw` is accepted for the `coco_boxes` decode contract and unused:
     `PostProcess` maps normalised `cxcywh` straight onto `target_sizes`, so the
     network's input size never enters the box scaling. The resolution is fixed
     at build time, not at decode time, so there is nothing to check it against.
@@ -242,7 +242,7 @@ def decode_boxes(preds, input_hw, orig_shapes, *, conf: float = 0.0,
 # The two callables as one pair
 # ---------------------------------------------------------------------------
 def adapters(resolution: int) -> dict:
-    """`{'preprocess': ..., 'decode': ...}`, ready to splat into `bbox_dumps`.
+    """`{'preprocess': ..., 'decode': ...}`, ready to splat into `coco_boxes`.
 
         dump_boxes_from_coco(model, path, **adapters(704))
     """

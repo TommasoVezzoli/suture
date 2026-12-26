@@ -3,7 +3,7 @@
 File:               test_attention.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        Gates for `suture/algo/attention.py`: attention made cuttable
+Description:        Tests for `suture/algo/attention.py`: attention made cuttable
                     at its value channels. Each test carries the fault it exists
                     to catch, injected, so it is proven able to fail.
 ===============================================================================

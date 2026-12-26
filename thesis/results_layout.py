@@ -93,7 +93,7 @@ CLASSIFIERS = ["simplecnn", "resnet20"]
 FLOOR = {"simplecnn": 0.10, "resnet20": 0.10,
          "yolo_nas_pose_n": 0.0, "rfdetr_large": 0.0}
 
-# Every repair variant, in the order the ledger reports them.
+# Every repair variant, in the order the tables report them.
 VARIANTS = ["none", "mean_shift", "mean_var", "full", "full_var"]
 
 def key_of(name: str) -> str:

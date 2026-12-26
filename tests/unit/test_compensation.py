@@ -10,7 +10,6 @@ import torch.nn as nn
 
 from suture.algo.scoring import score_filters
 from suture.algo.surgery import slice_conv_input
-from suture.engine import pipeline
 from suture.engine.compensation import SELECTIONS, _resolve_selection
 from suture.engine.compensation import (ConsumerGramAccumulator, accumulate_consumer_grams,
                                         build_compensated_consumer, compensate_plan_sequential,
@@ -270,10 +269,7 @@ def test_metric_is_not_an_accepted_keyword(fn, first_arg):
         fn(first_arg(), metric="wvr")
 
 
-@pytest.mark.parametrize("fn", [compensate_plan_sequential, score_filters,
-                                pipeline.prune, pipeline.compensate],
-                         ids=["compensate_plan_sequential", "score_filters",
-                              "prune", "compensate"])
+@pytest.mark.parametrize("fn", [compensate_plan_sequential, score_filters])
 def test_selection_has_no_default(fn):
     """A default would let a plan allocated under one selection be cut under
     another without any error."""

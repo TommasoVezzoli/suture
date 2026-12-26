@@ -50,7 +50,7 @@ Description:        Which images each model may see, and for what: the one
                     position, a flattened one a single row per image. Each
                     row's `n_calib` must equal its adapter's
                     `default_calib_batches * default_calib_batch`, which
-                    `tests/test_registry.py` pins.
+                    `tests/integration/test_registry.py` pins.
 ===============================================================================
 """
 
@@ -108,7 +108,7 @@ class DataSplits:
 #: altered in response to an accuracy result.
 SPLITS: dict[str, DataSplits] = {
     # SimpleCNN. `frozen_order` under this row is the adapter's own shuffle, pinned by
-    # `tests/test_splits.py`. `n_plan` is ResNet-20's, since the pool, task and
+    # `tests/integration/test_splits.py`. `n_plan` is ResNet-20's, since the pool, task and
     # evaluation split are the same. The two CIFAR networks still draw different
     # planning slices, each from its own calibration complement; what they share
     # is the calibration ordering, so ResNet-20's draw is a prefix of this one.
