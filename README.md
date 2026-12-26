@@ -38,6 +38,7 @@ running time is in [`thesis/results_final/RESULTS.md`](thesis/results_final/RESU
 ```bash
 git clone https://github.com/TommasoVezzoli/suture.git && cd suture
 pip install -e .
+pip install torchvision          # only for the example below
 ```
 
 The package needs only `torch` and `numpy`. The four networks above need more:
@@ -50,7 +51,7 @@ import torch, torchvision
 import suture
 
 model = torchvision.models.resnet18(weights="DEFAULT").eval()
-images = [...]          # batches of inputs, preprocessed as for inference; no labels
+images = [torch.randn(8, 3, 224, 224) for _ in range(2)]    # replace the noise with your images
 
 result = suture.compress(model, images, ratio=0.3)
 
@@ -59,6 +60,9 @@ result.params_removed   # fraction of the parameters removed
 result.refused          # {layer: reason} for every layer that cannot be cut
 torch.save(result.model, "compressed.pt")
 ```
+
+`images` is a list of input batches, preprocessed as for inference, without labels. The noise above only
+shows that the code runs: the repair fits the images it is given, so use real ones.
 
 `compress` traces the network, finds the layers that can be cut, ranks their filters, cuts them and
 repairs each reader in turn. Your model is not modified.
@@ -120,9 +124,13 @@ minimise operations instead of parameters. All the results above come from them.
 | supported | refused, with a reason |
 |---|---|
 | convolutions and linear layers, with their BatchNorm or per-channel norm | layers whose output is added to another's (residual sums) |
-| readers fed through concatenation, pooling, upsampling or a flatten | grouped and depthwise convolutions, and layers feeding them |
-| the value channels of self-attention, after `suture.algo.attention.convert_attention` | layers read through a normalisation across channels |
-| | layers that feed only a prediction |
+| any stride, dilation and padding, including `"same"`, `reflect` and `circular` | grouped and depthwise convolutions, and layers feeding them |
+| readers fed through concatenation, pooling, upsampling or a flatten | layers read through a normalisation across channels |
+| weight normalisation, spectral normalisation and weight standardisation | layers whose channels the network returns, and layers that feed only a prediction |
+| the value channels of self-attention, after `suture.algo.attention.convert_attention` | custom layers that compute something other than a convolution or a linear map |
+
+A layer that computes its weight at every call, as under weight normalisation, comes back as an ordinary
+layer holding that weight.
 
 Each layer is tested by cutting it on a copy and running the network, so an unsupported pattern is
 refused rather than cut wrongly.
