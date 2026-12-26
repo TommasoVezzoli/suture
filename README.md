@@ -62,7 +62,8 @@ torch.save(result.model, "compressed.pt")
 ```
 
 `images` is a list of input batches, preprocessed as for inference, without labels. The noise above only
-shows that the code runs: the repair fits the images it is given, so use real ones.
+shows that the code runs, and `compress` warns that 16 images are too few. The repair fits the images it
+is given, so use real ones, and more of them.
 
 `compress` traces the network, finds the layers that can be cut, ranks their filters, cuts them and
 repairs each reader in turn. Your model is not modified.
@@ -75,6 +76,7 @@ repairs each reader in turn. Your model is not modified.
   CPU, against 9 with `selection="l2"`, which reads only the weights.
 - **How many images.** The CIFAR and COCO results above use from 256 to 16,384 images, depending on the
   network ([docs/PROTOCOL.md](docs/PROTOCOL.md)). Layers that follow a flatten need the most.
+  The warning appears when a layer has fewer samples than inputs, because the repair can then do harm.
 - **Skip connections.** `streams=True` also cuts the skip paths of residual networks. All the layers
   added into a path lose the same channels, and every layer that reads the path is repaired. It is off
   by default: at equal size, cutting only the paths cost ResNet-20 more accuracy than cutting inside its

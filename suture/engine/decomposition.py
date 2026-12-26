@@ -892,7 +892,8 @@ def repair_plan_sequential(
     Returns:
         One dict per pruned layer: ``{'conv_name', 'n_keep', 'ratio', 'arm',
         'target', 'keep', 'consumers': {name: {'keep_abs', 'decomposition':
-        ConsumerDecomposition | None, 'residual': dict | None}}}``. ``residual``
+        ConsumerDecomposition | None, 'residual': dict | None}}}``, with the
+        ``samples`` and ``inputs`` of each fit unless no statistics were needed. ``residual``
         holds ``rel`` / ``J`` / ``energy_centred`` measured at the parameters
         actually written back, against whichever target was captured.
     """
@@ -1095,7 +1096,8 @@ def repair_plan_sequential(
                 replace_layer(model, cname, slice_output(get_layer(model, cname), keep))
 
             consumer_report[cname] = {"keep_abs": keep_abs, "decomposition": dec,
-                                      "residual": residual}
+                                      "residual": residual,
+                                      "samples": acc.count, "inputs": len(rows_s)}
             if progress:
                 print(f"      rel residual vs {target} target: {residual['rel']:.4f}",
                       flush=True)

@@ -49,7 +49,9 @@ b*   = ȳ − W_S* x̄_S
 ```
 
 The input Gram `X_S X_Sᵀ` and the cross-moment `Y X_Sᵀ` hold everything the solve needs. Their size
-depends on `|S|K` and not on `N`, so both accumulate in fixed memory, in float64.
+depends on `|S|K` and not on `N`, so both accumulate in fixed memory, in float64. A consumer with more
+than 4,096 inputs and fewer samples than inputs, such as the first linear layer of VGG, keeps its samples
+instead: the same solution is then computed from an `N × N` matrix.
 
 **The ridge is relative.** `λ = α·s` with `α = 1e-3`, where `s` is the mean variance of the
 consumer's whole input over all its input rows, before the cut. It is added to the centred

@@ -10,6 +10,7 @@ Description:        The one-call interface: what it cuts, what it leaves alone,
 from __future__ import annotations
 
 import copy
+import warnings
 
 import pytest
 import torch
@@ -264,6 +265,75 @@ def test_a_compressed_network_is_saved_and_read_back(net, images, tmp_path):
 def test_no_images_is_refused(net):
     with pytest.raises(ValueError, match="at least one batch"):
         suture.compress(net, [], ratio=0.5)
+
+
+@pytest.mark.parametrize("wrap, message", [
+    (lambda xs: xs[0], r"\[x\]"),
+    (lambda xs: [(x, torch.zeros(len(x))) for x in xs], "inputs alone"),
+])
+def test_images_of_the_wrong_kind_are_refused(net, images, wrap, message):
+    with pytest.raises(TypeError, match=message):
+        suture.compress(net, wrap(images), ratio=0.5)
+
+
+def test_a_layer_both_given_a_ratio_and_skipped_is_refused(net, images):
+    with pytest.raises(ValueError, match="in skip"):
+        suture.compress(net, images, ratio={"conv2": 0.5}, skip=iter(["conv2"]))
+
+
+def test_frozen_weights_stay_frozen(net, images):
+    for layer in (net.conv1, net.conv2):
+        layer.requires_grad_(False)
+    out = suture.compress(net, images, ratio=0.5).model
+    assert {n: p.requires_grad for n, p in out.named_parameters()} == {
+        n: p.requires_grad for n, p in net.named_parameters()}
+
+
+def test_a_fit_on_fewer_samples_than_inputs_warns(net, images):
+    with pytest.warns(UserWarning, match=r"fc1 \(64 samples for 96 inputs\)"):
+        suture.compress(net, images[:1], ratio={"conv2": 0.5})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        suture.compress(net, images, ratio={"conv2": 0.5})
+        suture.compress(net, images[:1], ratio={"conv2": 0.5}, repair="mean_shift")
+
+
+class Auxiliary(Net):
+    """A second head, used in training only, that reads ``conv1``."""
+
+    def __init__(self):
+        super().__init__()
+        self.aux = nn.Conv2d(16, 5, 1)
+
+    def forward(self, x):
+        out = super().forward(x)
+        return (out, self.aux(self.conv1(x))) if self.training else out
+
+
+def test_a_branch_used_only_in_training_warns_when_the_cut_breaks_it(images):
+    net = Auxiliary().eval()
+    with pytest.warns(UserWarning, match="training mode: aux"):
+        suture.compress(net, images, ratio={"conv1": 0.5})
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        suture.compress(net, images, ratio={"conv2": 0.5})
+
+
+class Concatenated(nn.Module):
+    """One normalisation over two layers' channels, as in DenseNet."""
+
+    def __init__(self):
+        super().__init__()
+        self.a, self.b = nn.Conv2d(3, 8, 1), nn.Conv2d(3, 8, 1)
+        self.bn, self.head = nn.BatchNorm2d(16), nn.Conv2d(16, 4, 1)
+
+    def forward(self, x):
+        return self.head(self.bn(torch.cat([self.a(x), self.b(x)], 1)))
+
+
+def test_no_refusal_is_a_bare_exception():
+    _, refused = suture.find_prunable(Concatenated().eval(), (1, 3, 8, 8))
+    assert refused and not any("Error" in r.split(":")[0] for r in refused.values())
 
 
 # --- compress_to_target -------------------------------------------------------

@@ -251,7 +251,7 @@ class Odd(Residual):
      "survivors_change: output"),
     (lambda m, x, path: m.read(F.normalize(path, dim=1)), "survivors_change"),
     (lambda m, x, path: m.read(path + x.mean(1, keepdim=True).expand(-1, C, -1, -1)),
-     "RuntimeError"),
+     "does_not_run"),
 ], ids=["returned", "averaged", "normalised", "fixed-width"])
 def test_a_path_with_a_use_the_cut_would_change_is_refused(use, reason):
     torch.manual_seed(0)
