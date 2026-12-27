@@ -183,6 +183,32 @@ The groups are found by `algo.discovery.trace_candidates`, options `depthwise` a
 `suture.compress` always uses the first and takes the second as an argument; the scripts have a flag
 for each. No result of the thesis uses either.
 
+### 6.3 A network that is already pruned
+
+`suture.repair` starts from two networks, before and after a cut made by any tool. It does not know the
+plan, and does not need the wiring. The convolutions and linear layers are taken in the order they run,
+from the first one that was cut. Each is fitted to the output of the same layer in the original network
+(the dense target of §6.1), restricted to the filters it kept, from the inputs it now receives.
+
+- **Kept filters.** Pruning copies the filters it keeps, so each one is found again in the original layer
+  by its weight values. A layer trained further cannot be matched, and its filters must then be given.
+- **Any operation may lie between two layers**, including products and normalisations across channels. The
+  inputs are measured on the pruned network and not derived from the original's, so the condition of §3 is
+  not needed. The repair is then approximate where such an operation changes the surviving channels.
+- **The ridge pulls towards the weights the layer has**: with `W₀` those weights, the penalty is
+  `λ‖W − W₀‖²`. With few samples the layer stays close to what it was.
+- **The ridge is chosen for each layer.** Every fifth image is held out, five strengths from `1e-3` to `10`
+  are tried, and so is leaving `W₀` alone. The best on the held-out images is fitted again on all of them.
+- **A sample of the outputs is enough.** Neighbouring pixels say nearly the same thing, so each layer reads
+  a few positions of each image, drawn once with a fixed seed.
+- **Attention is repaired only in part.** Queries and keys meet in a product and a softmax, and what their
+  removed dimensions contributed is not given back by fitting each of them. A cut of the feed-forward layers
+  is repaired like that of any linear layer.
+- **One pass.** Each batch stops before a layer, waits while it is fitted, and goes on through the fitted
+  layer. Every batch is then in memory at once; `low_memory` holds one, and runs the network once per layer.
+
+No result of the thesis uses this path.
+
 ## 7. Selecting the filters
 
 Every reported result selects with greedy structured OBC, `obc_greedy`: channels are removed one at a
@@ -236,6 +262,7 @@ The surgery functions default to the L2 norm of the filters when no selection is
 | piece | location |
 |---|---|
 | moment accumulation, the solve, the greedy selector, execution order | `suture/engine/compensation.py` |
+| the repair of a network that is already pruned | `suture/engine/dense_target.py` |
 | the repair variants, the mean and correlation split, the plan driver | `suture/engine/decomposition.py` |
 | producer and consumer geometry, concatenation offsets, patch rows | `suture/engine/_wiring.py` |
 | slicing of layers and their norms | `suture/algo/surgery.py`, `suture/algo/pruning.py` |

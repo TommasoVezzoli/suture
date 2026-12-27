@@ -7,6 +7,7 @@ Description:        Compress a PyTorch network of 2-D convolutions and linear
                     layers from Python:
 
                       result = compress(model, images, ratio=0.3)
+                      result = repair(original, pruned, images)
                       result = compress_to_target(model, images, evaluate,
                                                   max_loss=0.02)
 
@@ -35,11 +36,14 @@ import torch.nn as nn
 
 from suture.utils.batches import cast, first, like_noise, run, tensors
 
-__all__ = ["Compressed", "Searched", "find_prunable", "compress", "compress_to_target"]
+__all__ = ["Compressed", "Repaired", "Searched", "compress", "compress_to_target",
+           "find_prunable", "repair"]
 
 #: The ridge of the thesis: relative to the mean variance of a consumer's input.
 RIDGE = 1e-3
 _RIDGE_FORM = "relative"
+#: The ridges `repair` chooses from, one per layer, in the same units.
+_RIDGES = (1e-3, 1e-2, 1e-1, 1.0, 10.0)
 
 #: Penalty budgets `compress_to_target` allocates at, as multiples of the target:
 #: the thesis's grid of 0.02 to 15 points, read against its target of 5.
@@ -99,6 +103,25 @@ class Compressed:
     def params_removed(self) -> float:
         """Fraction of the parameters removed."""
         return 1.0 - self.params_after / self.params_before
+
+
+@dataclass(frozen=True)
+class Repaired:
+    """What `repair` returns.
+
+    Attributes:
+        model:   the repaired network, in eval mode.
+        repairs: one record per fitted layer, in the order they run: ``layer``;
+                 ``error``, the part of the original output that the layer does not
+                 give, from 0 (exact) to about 1 (nothing left), on images held out of
+                 the fit; and the ``samples`` and ``inputs`` of the fit.
+        skipped: ``{layer: reason}`` for the layers after the first cut that could not
+                 be fitted and stay as they were.
+    """
+
+    model: nn.Module
+    repairs: list[dict]
+    skipped: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -207,6 +230,24 @@ def _layers(item: dict) -> set[str]:
     return {item["conv_name"], *(entry["name"] for entry in item.get("coupled", ()))}
 
 
+def _checked(images, net) -> list:
+    """``images`` as a list of valid batches, on the device and in the dtype of ``net``."""
+    if torch.is_tensor(images):
+        raise TypeError("images must be a list of batches; put a single batch in a list: [x].")
+    images = list(images)
+    for k, batch in enumerate(images):
+        if not (torch.is_tensor(batch) or isinstance(batch, Mapping)):
+            raise TypeError(f"images[{k}] is a {type(batch).__name__}, not a tensor or a "
+                            "dictionary of keyword arguments; give the inputs alone, as in "
+                            "[x for x, _ in loader].")
+        if not all(torch.isfinite(t).all() for t in tensors(batch) if t.is_floating_point()):
+            raise ValueError(f"images[{k}] has values that are not finite.")
+    if not images:
+        raise ValueError("at least one batch of images is needed.")
+    weight = next(net.parameters())
+    return [cast(batch, weight.device, weight.dtype) for batch in images]
+
+
 def _prepare(model, images, selection, linear, skip, streams):
     """A copy of the network, the images on its device and the layers to consider.
 
@@ -219,20 +260,7 @@ def _prepare(model, images, selection, linear, skip, streams):
     if selection not in SELECTIONS:
         raise ValueError(f"selection must be one of {SELECTIONS}, got {selection!r}.")
     net = copy.deepcopy(model).eval()
-    weight = next(net.parameters())
-    if torch.is_tensor(images):
-        raise TypeError("images must be a list of batches; put a single batch in a list: [x].")
-    images = list(images)
-    for k, batch in enumerate(images):
-        if not (torch.is_tensor(batch) or isinstance(batch, Mapping)):
-            raise TypeError(f"images[{k}] is a {type(batch).__name__}, not a tensor or a "
-                            "dictionary of keyword arguments; give the inputs alone, as in "
-                            "[x for x, _ in loader].")
-        if not all(torch.isfinite(t).all() for t in tensors(batch) if t.is_floating_point()):
-            raise ValueError(f"images[{k}] has values that are not finite.")
-    images = [cast(batch, weight.device, weight.dtype) for batch in images]
-    if not images:
-        raise ValueError("at least one batch of images is needed.")
+    images = _checked(images, net)
     skip = set(skip)
     unknown = skip - {name for name, _ in net.named_modules()}
     if unknown:
@@ -418,6 +446,57 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
     if plan:
         _warn_if_untrainable(model, net, images[0])
     return Compressed(net, plan, refused, before, _params(net), _repairs(reports))
+
+
+def repair(original: nn.Module, pruned: nn.Module, images: Iterable[torch.Tensor], *,
+           kept: Mapping[str, Sequence[int]] | None = None, positions: int = 64,
+           low_memory: bool = False) -> Repaired:
+    """Repair a network that any tool has pruned, against the one it was pruned from.
+
+    Every convolution and linear layer from the first cut onwards is fitted again, in
+    the order they run, to give the output of the original layer. The two networks must
+    have the same layers, under the same names, and differ only in the filters removed.
+    Repair before any fine-tuning.
+
+    Args:
+        original:   the network before pruning. It is not modified.
+        pruned:     the network after pruning. It is not modified.
+        images:     batches of unlabelled inputs, preprocessed as for inference. A
+                    batch is a tensor, or a dictionary of keyword arguments.
+        kept:       ``{layer: indices of the filters it kept}``, only for the layers
+                    where they cannot be read from the weights.
+        positions:  outputs that the fit reads from each image and layer: pixels of a
+                    feature map, or tokens. More is slower and more accurate.
+        low_memory: hold one batch in memory at a time, not all. The result is the
+                    same, and the network runs once per layer instead of once.
+
+    Returns:
+        A `Repaired`.
+
+    Raises:
+        TypeError:  ``images`` is a single tensor, or a batch is neither a tensor nor a
+                    dictionary.
+        ValueError: no images, or images that are not finite; networks with different
+                    layers or with nothing cut; or filters that cannot be told from the
+                    weights and are not in ``kept``.
+    """
+    from suture.algo.plain import make_plain
+    from suture.engine.dense_target import find_kept, repair_to_original
+
+    if positions < 1:
+        raise ValueError(f"positions must be at least 1, got {positions!r}.")
+    net = copy.deepcopy(pruned).eval()
+    dense = copy.deepcopy(original).eval().to(next(net.parameters()).device)
+    images = _checked(images, net)
+    example = first(images[0], 1)
+    make_plain(net, example)
+    make_plain(dense, example)
+    repairs, skipped = repair_to_original(
+        dense, net, images, find_kept(dense, net, kept), positions=positions,
+        ridges=_RIDGES, low_memory=low_memory)
+    if not repairs and not skipped:
+        raise ValueError("no layer lost filters or inputs, so there is nothing to repair.")
+    return Repaired(net, repairs, skipped)
 
 
 def _measured(evaluate, net: nn.Module) -> float:

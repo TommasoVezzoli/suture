@@ -93,6 +93,47 @@ repairs each reader in turn. Your model is not modified.
 works too.
 [`examples/compress_resnet20.py`](examples/compress_resnet20.py) is a complete example with scores.
 
+### Repair a network that another tool pruned
+
+Cut the network with the tool you like, then give `repair` both versions:
+
+```python
+import copy
+import torch_pruning as tp
+
+pruned = copy.deepcopy(model)
+tp.pruner.BasePruner(pruned, images[0], importance=tp.importance.MagnitudeImportance(),
+                     pruning_ratio=0.15, ignored_layers=[pruned.fc]).step()
+
+result = suture.repair(model, pruned, images)
+result.model            # the repaired network
+result.repairs          # what each layer still misses, on images held out of the fit
+```
+
+It works for any tool that removes filters and keeps the names of the layers. `suture` does not need to
+understand how the network is wired, so this also covers networks that `compress` refuses, such as those with
+squeeze-and-excitation. Repair before fine-tuning: the kept filters are recognised by their weights.
+
+Top-1 accuracy on 8,000 images of ImageNetV2, after Torch-Pruning removed the filters of smallest norm from
+every layer. There is no fine-tuning. The two last columns use the same 1,024 other images, without labels:
+
+| network | parameters removed | original | cut | BatchNorm re-estimated | repaired |
+|---|---|---|---|---|---|
+| ResNet-18 | 27.4 % | 0.570 | 0.073 | 0.348 | **0.481** |
+| ResNet-50 | 26.9 % | 0.629 | 0.163 | 0.492 | **0.576** |
+| MobileNetV2 | 15.6 % | 0.589 | 0.005 | 0.300 | **0.486** |
+| MobileNetV3-Small | 15.3 % | 0.544 | 0.006 | 0.188 | **0.448** |
+| EfficientNet-B0 | 16.7 % | 0.654 | 0.002 | 0.287 | **0.538** |
+| RegNetY-400MF | 20.2 % | 0.608 | 0.002 | 0.280 | **0.493** |
+| MobileNetV4-Small | 15.9 % | 0.603 | 0.002 | 0.236 | **0.469** |
+| DeiT-Small, feed-forward layers only | 19.3 % | 0.679 | 0.521 | no BatchNorm | **0.611** |
+
+Each repair took under 10 seconds on a GPU. The last two columns are means over three draws of the images,
+and the repaired scores of one network differ by less than 0.01 between draws. Compare within a row only.
+[`benchmarks/repair_imagenetv2.py`](benchmarks/repair_imagenetv2.py) produces the table, and
+[the results file](benchmarks/results/repair_imagenetv2.json) also has the scores with 256 images.
+In a transformer, cuts of the attention or of the embedding are repaired only in part.
+
 ### Let it choose the cuts
 
 Layers differ in how much they can lose. Given a score, `compress_to_target` finds how much to cut from
@@ -156,6 +197,7 @@ how many layers of each can be cut.
 | [`scripts/`](scripts/) | the five steps of the measured pipeline |
 | [`networks/`](networks/) | the four networks of the thesis |
 | [`docs/`](docs/) | [the method](docs/METHOD.md), [the pipeline](docs/PIPELINE.md), [the measurement protocol](docs/PROTOCOL.md), [reproducibility](docs/REPRODUCIBILITY.md), [the roadmap](docs/ROADMAP.md) |
+| [`benchmarks/`](benchmarks/) | the repair of networks cut by Torch-Pruning, with its results |
 | [`thesis/`](thesis/) | the thesis, every measured result, and the scripts behind each table and figure |
 | [`tests/`](tests/) | `pytest tests/unit` needs only the package, `tests/networks` also torchvision and timm; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
 | [`examples/`](examples/) | two complete compressions of ResNet-20 |

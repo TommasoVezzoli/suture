@@ -21,5 +21,5 @@ jobs:
         with:
           python-version: "3.10"
       - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
-      - run: pip install -e ".[dev]" timm
+      - run: pip install -e ".[dev]" timm torch-pruning
       - run: pytest tests/networks -q
