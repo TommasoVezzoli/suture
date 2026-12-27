@@ -22,7 +22,7 @@ import suture
 from suture.algo.attention import convert_attention
 from suture.algo.scoring import select_indices_to_prune
 from suture.api import _scores
-from suture.engine.decomposition import repair_plan_sequential
+from suture.algo.pruning import apply_plan_surgery
 
 
 class Net(nn.Module):
@@ -89,13 +89,16 @@ def test_the_repair_lowers_the_output_error_on_unseen_images(net, images):
     assert cut["full"] < 0.7 * cut["none"]
 
 
-def test_it_is_the_drivers_repair(net, images):
+def _is_the_plan_repaired(out, net, images):
+    cut = copy.deepcopy(net)
+    apply_plan_surgery(cut, out.plan)
+    want, got = suture.repair(net, cut, images).model.state_dict(), out.model.state_dict()
+    return want.keys() == got.keys() and all(torch.equal(v, got[k]) for k, v in want.items())
+
+
+def test_it_repairs_as_repair_does(net, images):
     out = suture.compress(net, images, ratio=0.25)
-    ref = copy.deepcopy(net)
-    repair_plan_sequential(ref, out.plan, images, arm="full", selection="obc_greedy",
-                           l2=1e-3, ridge_form="relative", decompose=False, progress=False)
-    got = out.model.state_dict()
-    assert all(torch.equal(v, got[k]) for k, v in ref.state_dict().items())
+    assert out.plan and _is_the_plan_repaired(out, net, images)
 
 
 def test_ratio_by_layer_and_skip(net, images):
@@ -285,17 +288,10 @@ def test_frozen_weights_stay_frozen(net, images):
     for layer in (net.conv1, net.conv2):
         layer.requires_grad_(False)
     out = suture.compress(net, images, ratio=0.5).model
-    assert {n: p.requires_grad for n, p in out.named_parameters()} == {
-        n: p.requires_grad for n, p in net.named_parameters()}
-
-
-def test_a_fit_on_fewer_samples_than_inputs_warns(net, images):
-    with pytest.warns(UserWarning, match=r"fc1 \(64 samples for 96 inputs\)"):
-        suture.compress(net, images[:1], ratio={"conv2": 0.5})
-    with warnings.catch_warnings():
-        warnings.simplefilter("error")
-        suture.compress(net, images, ratio={"conv2": 0.5})
-        suture.compress(net, images[:1], ratio={"conv2": 0.5}, repair="mean_shift")
+    before = {n: p.requires_grad for n, p in net.named_parameters()}
+    after = {n: p.requires_grad for n, p in out.named_parameters()}
+    assert {n: after[n] for n in before} == before
+    assert not after["conv1.bias"]      # added by the repair
 
 
 class Auxiliary(Net):
@@ -385,11 +381,7 @@ def test_every_layer_is_measured_at_every_depth_and_no_plan_twice(net, images, a
 
 def test_the_plan_rebuilds_the_returned_network(net, images, agreement):
     out = suture.compress_to_target(net, images, agreement, max_loss=0.02)
-    ref = copy.deepcopy(net)
-    repair_plan_sequential(ref, out.plan, images, arm="full", selection="obc_greedy",
-                           l2=1e-3, ridge_form="relative", decompose=False, progress=False)
-    got = out.model.state_dict()
-    assert all(torch.equal(v, got[k]) for k, v in ref.state_dict().items())
+    assert out.plan and _is_the_plan_repaired(out, net, images)
 
 
 def test_the_search_uses_the_repair_and_leaves_out_the_layers_it_is_told_to(

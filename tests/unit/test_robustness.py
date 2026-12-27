@@ -103,8 +103,9 @@ def test_the_error_left_in_every_repaired_layer_is_returned(images):
     net = nn.Sequential(nn.Conv2d(3, 16, 3), nn.ReLU(), nn.Conv2d(16, 8, 3), nn.ReLU(),
                         nn.Conv2d(8, 4, 3)).eval()
     out = suture.compress(net, images, ratio=0.5)
-    assert [(r["cut"], r["layer"]) for r in out.repairs] == [("0", "2"), ("2", "4")]
-    assert all(0.0 < r["error"] < 1.0 and r["samples"] > r["inputs"] for r in out.repairs)
+    assert [r["layer"] for r in out.repairs] == ["0", "2", "4"] and not out.skipped
+    assert out.repairs[0]["error"] < 1e-9        # it lost filters and no inputs
+    assert all(0.0 < r["error"] < 1.0 and r["samples"] > r["inputs"] for r in out.repairs[1:])
     assert suture.compress(net, images, ratio=0.5, repair="none").repairs == []
 
 
