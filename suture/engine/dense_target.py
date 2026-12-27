@@ -4,11 +4,12 @@ File:               dense_target.py
 Project:            suture
 Author:             Tommaso Vezzoli
 Description:        Repair of a network that is already pruned, by any tool.
-                    Given the original network, each layer after the first cut is
-                    fitted again so that it gives the original layer's output
-                    from the inputs it now receives. The layers are taken in the
-                    order they run, so each one also makes up for what the
-                    earlier ones could not restore.
+                    Given the original network, each layer that lost inputs is
+                    fitted again to give the original layer's output, both from
+                    the inputs the original receives and from those it now
+                    receives. The other layers after the first cut keep their
+                    weights, and only the mean and spread of their outputs are
+                    corrected. The layers are taken in the order they run.
 
                     Only the filters that each layer kept must be known, not how
                     the network is wired. `find_kept` reads them from the
@@ -22,6 +23,7 @@ from typing import Mapping, Sequence
 
 import torch
 import torch.nn as nn
+from torch.overrides import TorchFunctionMode
 
 from suture.algo.plain import has_own_forward
 from suture.engine._wiring import patches_at
@@ -110,6 +112,43 @@ def find_kept(original: nn.Module, pruned: nn.Module,
     return kept
 
 
+def _kept_inputs(small: nn.Module, large: nn.Module, rows, kept) -> torch.Tensor | None:
+    """The input channels of ``large`` that ``small`` still reads, or None if unsure.
+
+    ``rows`` are the outputs it kept. ``kept`` holds pairs of filters kept by some layer
+    and its original width: the channels a layer reads are usually the filters that one
+    layer before it kept, also when a flatten gave each of them a block of inputs. Else
+    they are found by comparing weights, which fails when two channels have equal ones.
+    """
+    ours, theirs = (w.detach().reshape(*w.shape[:2], -1) for w in (small.weight, large.weight))
+    theirs = theirs.to(ours)
+    groups, before = getattr(small, "groups", 1), getattr(large, "groups", 1)
+    width, members = theirs.shape[1], ours.shape[0] // groups
+    rows = torch.tensor(rows, device=ours.device)
+    start = rows[::members] // (theirs.shape[0] // before) * width      # of each group
+    ours, theirs = ours.unflatten(0, (groups, -1)), theirs[rows].unflatten(0, (groups, -1))
+
+    def fits(inputs):
+        local = inputs.view(groups, -1) - start[:, None]
+        if local.min() < 0 or local.max() >= width:
+            return False
+        return torch.equal(ours, torch.stack([w[:, at] for w, at in zip(theirs, local)]))
+
+    for filters, full in kept:
+        block, rest = divmod(width * before, full)
+        if rest or len(filters) * block != groups * ours.shape[2]:
+            continue
+        inputs = torch.tensor(filters, device=ours.device)[:, None] * block
+        inputs = (inputs + torch.arange(block, device=ours.device)).flatten()
+        if fits(inputs):
+            return inputs
+    a, b = (w.transpose(1, 2).flatten(2).double() for w in (ours, theirs))
+    probe = torch.randn(a.shape[2], dtype=a.dtype, generator=torch.Generator().manual_seed(0))
+    inputs = ((a @ probe.to(a))[..., None] - (b @ probe.to(b))[:, None]).abs().argmin(2)
+    inputs = (inputs + start[:, None]).flatten()
+    return inputs if len(inputs.unique()) == len(inputs) and fits(inputs) else None
+
+
 # The layers' inputs and outputs, at a few positions of each image.
 
 class _Stop(Exception):
@@ -136,43 +175,81 @@ def _inputs(layer, x, at) -> torch.Tensor:
     return _outputs(layer, x, at)
 
 
-@torch.no_grad()
-def _targets(original, names, kept, images, positions):
-    """``{layer: [(positions, output there), ...]}``, one entry per call of the layer.
+class _Choices(TorchFunctionMode):
+    """Makes the pruned network pick what the original picked, wherever it calls ``topk``.
 
-    One pass over the images serves every layer. The positions are drawn at random with
-    a fixed seed.
+    A two-stage detector keeps its best candidates and works on them in that order. After
+    a cut the order changes, and the outputs of the two networks would be compared for
+    different objects. One of these per batch: the first run records, the others repeat.
+    """
+
+    def __init__(self, picked=None):
+        super().__init__()
+        self.repeat, self.picked = picked is not None, [] if picked is None else picked
+        self.calls = 0
+
+    def __torch_function__(self, func, types, args=(), kwargs=None):
+        kwargs = kwargs or {}
+        out = func(*args, **kwargs)
+        if func not in (torch.topk, torch.Tensor.topk):
+            return out
+        x = args[0] if args else kwargs["input"]
+        dim = kwargs.get("dim", args[2] if len(args) > 2 else -1)
+        if not self.repeat:
+            self.picked.append((x.shape, out.indices))
+        elif self.calls < len(self.picked):
+            shape, indices = self.picked[self.calls]
+            self.calls += 1
+            if shape == x.shape:
+                return torch.return_types.topk((x.gather(dim, indices), indices))
+        return out
+
+
+@torch.no_grad()
+def _targets(original, names, kept, read, images, positions, store):
+    """``({layer: [(positions, output, input), ...]}, choices)`` of the original network.
+
+    There is one entry per batch, a list over the calls of the layer. ``read`` gives, for
+    the layers that lost inputs, the ones they still have; the input is None for the
+    others. One pass over the images serves every layer. The positions are drawn at
+    random with a fixed seed. The samples are kept on the device ``store``.
     """
     draw = torch.Generator().manual_seed(0)
     found = {name: [[] for _ in images] for name in names}
-    batch = 0
+    choices, batch = [], 0
 
     def recorder(name):
-        def hook(layer, _inputs, out):
+        def hook(layer, args, out):
             at = torch.randperm(_positions(layer, out), generator=draw)[:positions].to(out.device)
-            y = _outputs(layer, out, at)
-            found[name][batch].append((at, y[kept[name]] if name in kept else y.clone()))
+            y, x = _outputs(layer, out, at), None
+            if name in read:
+                size = layer.weight[0, 0].numel()
+                rows = read[name][:, None] * size + torch.arange(size, device=out.device)
+                x = _inputs(layer, args[0], at)[rows.flatten()].to(store)
+            y = y[kept[name]] if name in kept else y.clone()
+            found[name][batch].append((at, y.to(store), x))
         return hook
 
     layers = dict(original.named_modules())
     handles = [layers[name].register_forward_hook(recorder(name)) for name in names]
     try:
         for batch, x in enumerate(images):
-            run(original, x)
+            with _Choices() as made:
+                run(original, x)
+            choices.append(made.picked)
     finally:
         for handle in handles:
             handle.remove()
-    return found
+    return found, choices
 
 
 @torch.no_grad()
-def _received(net, layer, images, targets):
-    """The samples to fit ``layer`` on, one entry per call: what it now receives where its
-    targets were read, those targets, and how many of them each image gives.
+def _received(net, layer, images, choices, targets):
+    """What ``layer`` now receives where its targets were read, one entry per call.
 
     Each batch runs up to the last call of the layer.
     """
-    for x, calls in zip(images, targets):
+    for x, picked, calls in zip(images, choices, targets):
         seen = []
 
         def hook(_layer, args, _out):
@@ -182,12 +259,13 @@ def _received(net, layer, images, targets):
 
         handle = layer.register_forward_hook(hook)
         try:
-            run(net, x)
+            with _Choices(picked):
+                run(net, x)
         except _Stop:
             pass
         finally:
             handle.remove()
-        yield from ((x_at, y, len(at)) for x_at, (at, y) in zip(seen, calls))
+        yield from seen
 
 
 class _PausedPass(threading.Thread):
@@ -197,9 +275,9 @@ class _PausedPass(threading.Thread):
     hands over to it and waits, so one thing runs at a time.
     """
 
-    def __init__(self, net, x, layers: Mapping[str, nn.Module]):
+    def __init__(self, net, x, picked, layers: Mapping[str, nn.Module]):
         super().__init__(daemon=True)
-        self.net, self.x, self.layers = net, x, layers
+        self.net, self.x, self.picked, self.layers = net, x, picked, layers
         self.go, self.paused = threading.Semaphore(0), threading.Semaphore(0)
         self.at: str | None = None          # the layer it waits before; None at the end
         self.input: torch.Tensor | None = None
@@ -227,7 +305,7 @@ class _PausedPass(threading.Thread):
         handles = [m.register_forward_pre_hook(before(n)) for n, m in self.layers.items()]
         try:
             if not self.stopped:
-                with torch.no_grad():
+                with torch.no_grad(), _Choices(self.picked):
                     run(self.net, self.x)
         except _Stop:
             pass
@@ -252,23 +330,26 @@ class _PausedPass(threading.Thread):
         self.join()
 
 
-def _fit_all(net, names, images, targets, fit, low_memory: bool) -> None:
-    """Call ``fit(name, samples)`` for each layer in turn, on what it then receives."""
+def _fit_all(net, names, images, choices, targets, fit, low_memory: bool) -> None:
+    """Call ``fit(name, received, targets)`` for each layer in turn, with one input it now
+    receives per target."""
     layers = dict(net.named_modules())
     once = {n for n in names if all(len(calls) == 1 for calls in targets[n])}
     if low_memory:
         once = set()
-    passes = [_PausedPass(net, x, {n: layers[n] for n in names}) for x in images] if once else []
+    passes = [_PausedPass(net, x, picked, {n: layers[n] for n in names})
+              for x, picked in zip(images, choices)] if once else []
     try:
         for p in passes:
             p.advance()
         for name in names:
             wanted = targets.pop(name)
             if name in once and all(p.at == name for p in passes):
-                fit(name, [(_inputs(layers[name], p.input, at), y, len(at))
-                           for p, [(at, y)] in zip(passes, wanted)])
+                received = [_inputs(layers[name], p.input, calls[0][0])
+                            for p, calls in zip(passes, wanted)]
             else:           # it runs several times: its later inputs are still to come
-                fit(name, list(_received(net, layers[name], images, wanted)))
+                received = list(_received(net, layers[name], images, choices, wanted))
+            fit(name, received, [call for calls in wanted for call in calls])
             for p in passes:
                 if p.at == name:
                     p.advance()
@@ -357,31 +438,48 @@ def _match_moments(weight, samples) -> tuple[torch.Tensor, torch.Tensor]:
 
 
 @torch.no_grad()
-def _refit(layer, samples, ridges) -> dict:
-    """Fit ``layer`` in place on ``samples``, each group of a grouped one by itself.
+def _refit(layer, received, targets, ridges) -> dict:
+    """Correct ``layer`` in place, each group of a grouped one by itself.
+
+    With ``ridges``, it is fitted to its targets from two sets of inputs together: those
+    of the original network, where ``targets`` has them, and those it now receives. The
+    first alone would not correct the errors of the layers before it. The second alone
+    would weaken rare responses, since a fit on inputs with errors shrinks.
 
     The ridge pulls towards the weights the layer has, not towards zero. Its strength is
     the one of ``ridges`` that does best on images held out of the fit, and the weights
-    stay as they are, with a new bias, when none does better than that. The fit is then
-    repeated on all the images, and its outputs are given the mean and spread of the
-    original ones. The error returned is the part of the held-out outputs, about their
-    mean, that the first fit does not give.
-    """
-    groups = getattr(layer, "groups", 1)
-    weight = layer.weight.flatten(1).double().unflatten(0, (groups, -1))
-    fitted, held_out = ([(X.unflatten(0, (groups, -1)), Y.unflatten(0, (groups, -1)))
-                         for X, Y in part] for part in _split(samples))
+    stay as they are when none does better than that. The fit is then repeated on all the
+    images. In every case the outputs are given the mean and spread of the original ones.
 
-    def error(fit):
+    The error returned is the part of the held-out outputs, about their mean, that the
+    layer does not give from what it now receives, before that last step.
+    """
+    groups, device = getattr(layer, "groups", 1), layer.weight.device
+    weight = layer.weight.flatten(1).double().unflatten(0, (groups, -1))
+
+    def grouped(samples):
+        return [[(X.unflatten(0, (groups, -1)), Y.unflatten(0, (groups, -1))) for X, Y in part]
+                for part in _split(samples)]
+
+    now = [(X, Y.to(device), len(at)) for X, (at, Y, _) in zip(received, targets)]
+    fitted, held_out = grouped(now)
+    everything = fitted + held_out
+    clean = [(X.to(device), Y.to(device), len(at)) for at, Y, X in targets if X is not None]
+    clean_fitted, clean_held_out = grouped(clean) if ridges and clean else ([], [])
+
+    def error(fit, samples):
         return sum((Y - fit[0] @ X.double() - fit[1][..., None]).square().sum((1, 2))
-                   for X, Y in held_out)
+                   for X, Y in samples)
 
     strengths = weight.new_tensor([torch.inf, *ridges])
-    solve = _ridge_solver(weight, fitted)
-    errors, best = torch.stack([error(solve(r.expand(groups))) for r in strengths]).min(0)
-    new_weight, _ = _ridge_solver(weight, fitted + held_out)(strengths[best])
-    new_weight, bias = _match_moments(new_weight, fitted + held_out)
-    layer.weight.copy_(new_weight.reshape(layer.weight.shape))
+    solve = _ridge_solver(weight, fitted + clean_fitted)
+    fits = [solve(r.expand(groups)) for r in strengths]
+    best = torch.stack([error(f, held_out + clean_held_out) for f in fits]).argmin(0)
+    errors = torch.stack([error(f, held_out) for f in fits]).gather(0, best[None])
+    if ridges:
+        weight, _ = _ridge_solver(weight, everything + clean_fitted + clean_held_out)(strengths[best])
+    weight, bias = _match_moments(weight, everything)
+    layer.weight.copy_(weight.reshape(layer.weight.shape))
     if layer.bias is None:
         layer.bias = nn.Parameter(layer.weight.new_empty(bias.numel()),
                                   requires_grad=layer.weight.requires_grad)
@@ -389,7 +487,7 @@ def _refit(layer, samples, ridges) -> dict:
     wanted = torch.cat([Y for _, Y in held_out], dim=-1).double()
     spread = float((wanted - wanted.mean(-1, keepdim=True)).square().sum())
     return {"error": float(errors.sum()) / max(spread, 1e-30),
-            "samples": sum(X.shape[1] for X, _, _ in samples), "inputs": weight.shape[-1]}
+            "samples": sum(X.shape[1] for X, _, _ in now), "inputs": weight.shape[-1]}
 
 
 def _run_order(net, example) -> list[str]:
@@ -419,7 +517,7 @@ def _not_fitted(layer, shared) -> str | None:
 def repair_to_original(original, pruned, images, kept, *, positions: int,
                        ridges: Sequence[float], low_memory: bool = False,
                        ) -> tuple[list[dict], dict[str, str]]:
-    """Fit the layers of ``pruned`` in place, from the first one cut to the last.
+    """Repair the layers of ``pruned`` in place, from the first one cut to the last.
 
     Args:
         original, pruned: the two networks, in eval mode.
@@ -429,10 +527,11 @@ def repair_to_original(original, pruned, images, kept, *, positions: int,
         ridges:           strengths to choose from, relative to the mean variance of a
                           layer's inputs.
         low_memory:       run the network once per layer, one batch at a time, instead
-                          of once in all with every batch in memory. Same result.
+                          of once in all with every batch in memory, and keep the
+                          samples of the original network on the CPU. Same result.
 
     Returns:
-        ``(repairs, skipped)``: a record per fitted layer, and ``{layer: reason}`` for
+        ``(repairs, skipped)``: a record per corrected layer, and ``{layer: reason}`` for
         those that were cut, or run after a cut, and cannot be fitted.
     """
     layers, uncut = dict(pruned.named_modules()), dict(original.named_modules())
@@ -449,11 +548,19 @@ def repair_to_original(original, pruned, images, kept, *, positions: int,
     skipped = {n: why for n in order if (why := _not_fitted(layers[n], shared))}
     names = [n for n in order if n not in skipped]
 
-    targets = _targets(original, names, kept, images, positions)
+    lost = [n for n in names if layers[n].weight.shape[1] != uncut[n].weight.shape[1]]
+    known = [(rows, _filters(uncut[n]).shape[0]) for n, rows in kept.items()]
+    read = {n: _kept_inputs(layers[n], uncut[n], kept.get(n, range(len(uncut[n].weight))), known)
+            for n in lost}
+    device = next(pruned.parameters()).device
+    targets, choices = _targets(
+        original, names, kept, {n: at for n, at in read.items() if at is not None}, images,
+        positions, "cpu" if low_memory else device)
     repairs = []
 
-    def fit(name, samples):
-        repairs.append({"layer": name, **_refit(layers[name], samples, ridges)})
+    def fit(name, received, wanted):
+        repairs.append({"layer": name, **_refit(layers[name], received, wanted,
+                                                ridges if name in lost else ())})
 
-    _fit_all(pruned, names, images, targets, fit, low_memory)
+    _fit_all(pruned, names, images, choices, targets, fit, low_memory)
     return repairs, skipped

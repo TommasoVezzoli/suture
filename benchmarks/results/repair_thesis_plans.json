@@ -1,0 +1,50 @@
+[
+ {
+  "network": "resnet20",
+  "plan": "plan_tau5.json",
+  "metric": "accuracy",
+  "images": 512,
+  "params_removed": 0.2794174857050581,
+  "cut": 0.3673,
+  "repaired": 0.8792,
+  "seconds": 9.7,
+  "low_memory": false,
+  "skipped": {},
+  "device": "cpu",
+  "torch": "2.11.0+cu130",
+  "suture": "0.4.0"
+ },
+ {
+  "network": "yolo_nas_pose_n",
+  "plan": "plan_tau7.5.json",
+  "metric": "AP",
+  "images": 256,
+  "params_removed": 0.3026625751319225,
+  "cut": 0.2388532138429582,
+  "repaired": 0.5613868623971939,
+  "seconds": 6.5,
+  "low_memory": false,
+  "skipped": {
+   "neck.neck1.upsample": "a ConvTranspose2d",
+   "neck.neck2.upsample": "a ConvTranspose2d"
+  },
+  "device": "cuda",
+  "torch": "2.11.0+cu130",
+  "suture": "0.4.0"
+ },
+ {
+  "network": "rfdetr_large",
+  "plan": "plan_tau5.json",
+  "metric": "AP",
+  "images": 512,
+  "params_removed": 0.15957366613446444,
+  "cut": 0.38201150228004865,
+  "repaired": 0.508369020861147,
+  "seconds": 456.3,
+  "low_memory": true,
+  "skipped": {},
+  "device": "cuda",
+  "torch": "2.11.0+cu130",
+  "suture": "0.4.0"
+ }
+]

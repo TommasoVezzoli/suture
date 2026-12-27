@@ -109,7 +109,7 @@ class Repaired:
 
     Attributes:
         model:   the repaired network, in eval mode.
-        repairs: one record per fitted layer, in the order they run: ``layer``;
+        repairs: one record per corrected layer, in the order they run: ``layer``;
                  ``error``, the part of the original output that the layer does not
                  give, from 0 (exact) to about 1 (nothing left), on images held out of
                  the fit; and the ``samples`` and ``inputs`` of the fit.
@@ -433,9 +433,10 @@ def repair(original: nn.Module, pruned: nn.Module, images: Iterable[torch.Tensor
            low_memory: bool = False) -> Repaired:
     """Repair a network that any tool has pruned, against the one it was pruned from.
 
-    Every convolution and linear layer from the first cut onwards is fitted again, in
-    the order they run, to give the output of the original layer. The two networks must
-    have the same layers, under the same names, and differ only in the filters removed.
+    Every convolution and linear layer that lost inputs is fitted again, in the order they
+    run, to give the output of the original layer. The other layers after the first cut
+    keep their weights, up to one factor per output. The two networks must have the same
+    layers, under the same names, and differ only in the filters removed.
     Repair before any fine-tuning.
 
     Args:

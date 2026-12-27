@@ -18,7 +18,7 @@ import torch.nn as nn
 
 import suture
 from suture.engine._wiring import input_patches, patches_at
-from suture.engine.dense_target import find_kept
+from suture.engine.dense_target import _kept_inputs, find_kept
 
 
 class Gated(nn.Module):
@@ -179,3 +179,64 @@ def test_patches_at_some_positions_are_those_of_the_whole_map(geometry):
     conv, x = nn.Conv2d(3, 4, **geometry), torch.randn(2, 3, 17, 13)
     at = torch.randperm(conv(x)[0, 0].numel())[:20]
     assert torch.equal(patches_at(conv, x, at), input_patches(conv, x)[:, :, at])
+
+
+@pytest.mark.parametrize("groups, dead", [(1, False), (1, True), (2, False), (2, True)])
+def test_the_inputs_a_layer_still_reads_are_found(groups, dead):
+    torch.manual_seed(0)
+    large = nn.Conv2d(12, 8, 3, groups=groups)
+    keep, rows = [0, 2, 5, 7, 8, 11], [1, 3, 4, 6]      # half of each in each group
+    if dead:                        # two channels that the weights cannot tell apart
+        with torch.no_grad():
+            large.weight[:, [1, 2]] = 0
+    small = nn.Conv2d(6, 4, 3, groups=groups)
+    per = 12 // groups
+    with torch.no_grad():
+        small.weight.copy_(torch.stack([
+            large.weight[r][[k % per for k in keep if k // per == r * groups // 8]] for r in rows]))
+    assert _kept_inputs(small, large, rows, [(keep, 12)]).tolist() == keep
+    alone = _kept_inputs(small, large, rows, [])
+    assert alone is None or alone.tolist() == keep or dead
+    assert dead or alone is not None
+
+
+def test_the_inputs_behind_a_flatten_are_found_by_block():
+    large, keep = nn.Linear(12, 5), [0, 2]
+    small = nn.Linear(8, 5)
+    with torch.no_grad():
+        large.weight[:, 4:8] = large.weight[:, :4]      # equal weights: only the block tells
+        small.weight.copy_(large.weight[:, [0, 1, 2, 3, 8, 9, 10, 11]])
+    assert _kept_inputs(small, large, range(5), [(keep, 3)]).tolist() == [0, 1, 2, 3, 8, 9, 10, 11]
+
+
+def test_layers_that_lost_no_input_are_only_rescaled(net, images):
+    small = _cut(net, [0, 1, 2, 6, 7, 8])
+    fixed = suture.repair(net, small, images).model
+    ratio = fixed.head.weight / small.head.weight
+    torch.testing.assert_close(ratio, ratio[:, :1].expand_as(ratio))
+    ratio = fixed.grouped.weight / small.grouped.weight
+    assert (ratio.flatten(1).std(1) > 1e-2).all()
+
+
+class TwoStage(nn.Module):
+    """Keeps the best 6 of 64 places and works on them in that order, as a detector does."""
+
+    def __init__(self):
+        super().__init__()
+        self.stem, self.body = nn.Conv2d(3, 16, 3, padding=1), nn.Conv2d(16, 16, 3, padding=1)
+        self.score, self.out = nn.Linear(16, 1), nn.Linear(16, 4)
+
+    def forward(self, x):
+        x = torch.relu(self.body(torch.relu(self.stem(x)))).flatten(2).mT
+        best = torch.topk(input=self.score(x)[..., 0], k=6, dim=1)[1]
+        return self.out(x.gather(1, best[..., None].expand(-1, -1, x.shape[2])))
+
+
+@pytest.mark.parametrize("low_memory", [False, True])
+def test_layers_after_a_choice_are_compared_for_the_same_places(images, low_memory):
+    torch.manual_seed(0)
+    net = TwoStage().eval()
+    small = suture.compress(net, images, ratio={"stem": 0.5}, repair="none").model
+    records = {r["layer"]: r for r in suture.repair(net, small, images, low_memory=low_memory).repairs}
+    # With other places its error would be near one or above.
+    assert records["out"]["error"] < 3 * records["score"]["error"] + 0.3
