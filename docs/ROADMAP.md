@@ -69,7 +69,12 @@ Tried, and left out:
 - *Leaving the final layer out of the fit.* Better on some networks and worse on others, with no rule to tell
   them apart beforehand.
 
-### 0.4: fast
+### 0.4: fast (in progress)
+
+First measurement, on cuts made by `compress` with the filters of smallest norm, 256 images, 8,000 ImageNetV2
+images for the score: neither repair is better everywhere. The one of `compress` gives 0.28 against 0.16 on
+ResNet-50 (33 % of the parameters removed), and 0.28 against 0.41 on MobileNetV2 (23 %). They are within 0.005
+of each other on ResNet-18 (28 %). The cause has to be found before `compress` changes.
 
 - Bring `compress` and `compress_to_target` to the speed of `repair`: they still run the whole network once
   per repaired layer. Sampled positions, ridges chosen on held-out images and the single pass would all
@@ -77,20 +82,36 @@ Tried, and left out:
 - *Done when* `compress` handles ResNet-50 with 256 images in under a minute on one GPU, at an accuracy that
   does not differ from the present repair beyond the noise between calibration draws.
 
+- First release on PyPI.
+
 ## Medium term
 
-### 0.5: evidence people can compare
+### 0.5: choose the cuts, whichever tool makes them
+
+The benchmark of 0.3 removes the same fraction of every layer. Layers differ in how much they can lose, and
+the thesis shows how to use that: measure each layer's sensitivity, then allocate the cuts.
+`compress_to_target` does it, but only for the layers `compress` can cut, and it scores the network about
+seven times per layer.
+
+- Search over the groups of layers that Torch-Pruning finds, so that squeeze-and-excitation and residual
+  paths are included. Torch-Pruning cuts, `suture` decides how much and which filters, and `repair` follows.
+- A cheaper sensitivity. The error that the repair leaves is known in closed form for every width, without
+  labels. To test: how well it predicts the measured loss, and how few scored networks are then enough.
+- Budgets in parameters or in operations.
+- *Done when* the searched plan is compared, at equal size and with the same repair, with the uniform cut and
+  with the global ranking of Torch-Pruning, on the networks of the benchmark, with the time each one takes.
+
+### 0.6: evidence people can compare
 
 - Full ImageNet validation on common networks: uncut, cut, BatchNorm statistics re-estimated, repaired. The
   present benchmark uses ImageNetV2, which is public but smaller.
-- A uniform cut against the searched one, to show when `compress_to_target` is worth its cost.
 - A short fine-tune from the repaired and from the unrepaired network, which the thesis left open.
 - Running time on a CPU and a GPU beside every accuracy, including where there is no gain.
 - Closest published methods under one protocol, when their code allows it.
 
-### 0.6: easy to adopt
+### 0.7: easy to adopt
 
-- Release on PyPI, and tests on the oldest and newest supported Python and PyTorch.
+- Tests on the oldest and newest supported Python and PyTorch.
 - Attention from timm and from current Hugging Face models.
 - Thesis-only modules out of the package; the longest functions split.
 - Short guides: repair a network cut by Torch-Pruning, compress a detector, export to ONNX.
