@@ -5,7 +5,7 @@ Project:            suture
 Author:             Tommaso Vezzoli
 Description:        Structured pruning with a closed-form, training-free repair.
 
-                      api        `compress`, `compress_to_target` and
+                      api        `compress`, `compress_to_target`, `repair` and
                                  `find_prunable`, for any network
                       algo/      filter scores, the prunable layers, surgery,
                                  budget allocation, attention made cuttable
@@ -18,8 +18,8 @@ Description:        Structured pruning with a closed-form, training-free repair.
 ===============================================================================
 """
 __version__ = "0.2.0"
-__all__ = ["Compressed", "Searched", "compress", "compress_to_target", "find_prunable",
-           "__version__"]
+__all__ = ["Compressed", "Repaired", "Searched", "compress", "compress_to_target",
+           "find_prunable", "repair", "__version__"]
 
 
 def __getattr__(name):

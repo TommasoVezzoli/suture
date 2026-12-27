@@ -47,7 +47,8 @@ def _match_filters(small: nn.Module, large: nn.Module) -> list[int] | None:
 
     The inputs that were removed are not known, so filters cannot be compared whole.
     Single values can: nearly every weight of a trained layer is unique in it. A filter
-    is matched when all its unique values come from one filter of ``large``.
+    is matched when all its unique values come from one filter of ``large``. Filters
+    that are all zero give the same output, so they are matched in order.
     """
     ours, theirs = _filters(small), _filters(large).to(small.weight.device)
     values, where = theirs.flatten().sort()
@@ -60,10 +61,11 @@ def _match_filters(small: nn.Module, large: nn.Module) -> list[int] | None:
     source = where[at] // theirs.shape[1]
     lowest = torch.where(found, source, theirs.shape[0]).amin(1)
     highest = torch.where(found, source, -1).amax(1)
-    if not bool((found.any(1) & (lowest == highest)).all()):
-        return None
-    kept = lowest.tolist()
-    return kept if len(set(kept)) == len(kept) else None
+    dead = ~ours.any(1)
+    spare = iter((~theirs.any(1)).nonzero().flatten().tolist())
+    kept = [next(spare, None) if empty else source if sure else None for source, sure, empty in
+            zip(lowest.tolist(), (found.any(1) & (lowest == highest)).tolist(), dead.tolist())]
+    return kept if None not in kept and len(set(kept)) == len(kept) else None
 
 
 def find_kept(original: nn.Module, pruned: nn.Module,
@@ -101,8 +103,9 @@ def find_kept(original: nn.Module, pruned: nn.Module,
     if unknown:
         raise ValueError(
             f"cannot tell which filters these layers kept: {unknown[:5]}. Their weights are "
-            "not copies of the original ones, as after fine-tuning. Repair the network "
-            "before fine-tuning it, or name the filters: kept={layer: [indices]}.")
+            "not copies of the original ones, as after fine-tuning, or are too coarse to "
+            "tell apart, as in half precision. Repair the network before either, or name "
+            "the filters: kept={layer: [indices]}.")
     return kept
 
 
@@ -161,13 +164,10 @@ def _targets(original, names, kept, images, positions):
     return found
 
 
-def _wanted(calls) -> torch.Tensor:
-    return torch.cat([y for _, y in calls], dim=1)
-
-
 @torch.no_grad()
 def _received(net, layer, images, targets):
-    """What ``layer`` now receives where its targets were read, and those targets, by batch.
+    """The samples to fit ``layer`` on, one entry per call: what it now receives where its
+    targets were read, those targets, and how many of them each image gives.
 
     Each batch runs up to the last call of the layer.
     """
@@ -186,7 +186,7 @@ def _received(net, layer, images, targets):
             pass
         finally:
             handle.remove()
-        yield torch.cat(seen, dim=1), _wanted(calls)
+        yield from ((x_at, y, len(at)) for x_at, (at, y) in zip(seen, calls))
 
 
 class _PausedPass(threading.Thread):
@@ -264,8 +264,8 @@ def _fit_all(net, names, images, targets, fit, low_memory: bool) -> None:
         for name in names:
             wanted = targets.pop(name)
             if name in once and all(p.at == name for p in passes):
-                fit(name, [(_inputs(layers[name], p.input, calls[0][0]), _wanted(calls))
-                           for p, calls in zip(passes, wanted)])
+                fit(name, [(_inputs(layers[name], p.input, at), y, len(at))
+                           for p, [(at, y)] in zip(passes, wanted)])
             else:           # it runs several times: its later inputs are still to come
                 fit(name, list(_received(net, layers[name], images, wanted)))
             for p in passes:
@@ -278,57 +278,79 @@ def _fit_all(net, names, images, targets, fit, low_memory: bool) -> None:
 
 # The fit.
 
-def _split(samples, share: float = 0.2):
-    """Hold out the last images of every batch: ``(fitted, held out)``."""
-    parts = [(X, Y, max(1, round(X.shape[1] * share))) for X, Y in samples]
-    return ([(X[:, :-n], Y[:, :-n]) for X, Y, n in parts],
-            [(X[:, -n:], Y[:, -n:]) for X, Y, n in parts])
+def _split(samples):
+    """Hold out every fifth image: ``(fitted, held out)``, pairs of inputs and outputs."""
+    fitted, held_out, images = [], [], 0
+    few = sum(X.shape[1] // n for X, _, n in samples) < 5
+    for X, Y, n in samples:
+        n = 1 if few else n         # too few images: hold out positions instead
+        image = images + torch.arange(X.shape[1], device=X.device) // n
+        images += X.shape[1] // n
+        out = image % 5 == 4
+        fitted.append((X[:, ~out], Y[:, ~out]))
+        held_out.append((X[:, out], Y[:, out]))
+    return fitted, held_out
 
 
-@torch.no_grad()
-def _refit(layer, samples, ridges) -> dict:
-    """Fit ``layer`` on ``samples``, pairs of inputs and wanted outputs.
+def _fit(weight, fitted, held_out, ridges):
+    """``(weight, bias, ridge, error)`` of the best fit of outputs to inputs.
 
-    The ridge pulls towards the weights the layer has, not towards zero. Its strength is
-    the one of ``ridges`` that does best on images held out of the fit, and the weights
-    stay as they are, with a new bias, when none does better than that. The fit is then
-    repeated on all the images. The error returned is the part of the held-out outputs,
-    about their mean, that the fit does not give.
+    The ridge pulls towards ``weight``, not towards zero. Its strength is the one of
+    ``ridges`` that does best on ``held_out``, and ``weight`` stays as it is, with a new
+    bias, when none does better than that. The fit is then repeated on all the samples.
+    ``error`` is the squared error on ``held_out``.
     """
-    weight = layer.weight.flatten(1).double()
-    inputs, width = weight.shape[1], len(weight)
-    moments = ConsumerGramAccumulator(inputs, width, device=weight.device)
+    moments = ConsumerGramAccumulator(weight.shape[1], len(weight), device=weight.device)
 
-    def add(pairs):
-        for X, Y in pairs:
+    def add(samples):
+        for X, Y in samples:
             moments.update(X, Y.double() - weight @ X.double())
 
     def fit(ridge):
         if ridge is None:
-            return torch.zeros_like(weight), moments.y_sum / moments.count
-        return moments.solve(ridge, ridge_form="relative")
+            return weight, moments.y_sum / moments.count
+        step, bias = moments.solve(ridge, ridge_form="relative")
+        return weight + step, bias
 
-    def error(step, bias):
-        return sum(float((Y - (weight + step) @ X.double() - bias[:, None]).square().sum())
+    def error(ridge):
+        fitted_weight, bias = fit(ridge)
+        return sum(float((Y - fitted_weight @ X.double() - bias[:, None]).square().sum())
                    for X, Y in held_out)
 
-    fitted, held_out = _split(samples)
     add(fitted)
-    options = [None] if moments.input_is_constant() else [None, *ridges]
-    errors = {ridge: error(*fit(ridge)) for ridge in options}
-    best = min(options, key=errors.get)
+    errors = {None: error(None)}
+    if not moments.input_is_constant():
+        errors.update((ridge, error(ridge)) for ridge in ridges)
+    best = min(errors, key=errors.get)
+    add(held_out)
+    return *fit(best), best, errors[best]
+
+
+@torch.no_grad()
+def _refit(layer, samples, ridges) -> dict:
+    """Fit ``layer`` in place on ``samples``, each group of a grouped one by itself.
+
+    The error returned is the part of the held-out outputs, about their mean, that the
+    fitted layer does not give.
+    """
+    weight = layer.weight.flatten(1).double()
+    groups = getattr(layer, "groups", 1)
+    fitted, held_out = _split(samples)
+    # an input channel gives one row per position of the kernel
+    outs = torch.arange(len(weight)).chunk(groups)
+    ins = torch.arange(len(fitted[0][0])).chunk(groups)
+    fits = [_fit(weight[o], *([(X[i[0]:i[-1] + 1], Y[o[0]:o[-1] + 1]) for X, Y in part]
+                              for part in (fitted, held_out)), ridges)
+            for o, i in zip(outs, ins)]
+    layer.weight.copy_(torch.cat([f[0] for f in fits]).view_as(layer.weight))
+    if layer.bias is None:
+        layer.bias = nn.Parameter(layer.weight.new_empty(len(weight)),
+                                  requires_grad=layer.weight.requires_grad)
+    layer.bias.copy_(torch.cat([f[1] for f in fits]))
     wanted = torch.cat([Y for _, Y in held_out], dim=1).double()
     spread = float((wanted - wanted.mean(1, keepdim=True)).square().sum())
-
-    add(held_out)
-    step, bias = fit(best)
-    layer.weight.copy_((weight + step).view_as(layer.weight))
-    if layer.bias is None:
-        layer.bias = nn.Parameter(layer.weight.new_empty(width),
-                                  requires_grad=layer.weight.requires_grad)
-    layer.bias.copy_(bias)
-    return {"error": errors[best] / max(spread, 1e-30), "ridge": best,
-            "samples": moments.count, "inputs": inputs}
+    return {"error": sum(f[3] for f in fits) / max(spread, 1e-30),
+            "samples": sum(X.shape[1] for X, _, _ in samples), "inputs": weight.shape[1]}
 
 
 def _run_order(net, example) -> list[str]:
@@ -348,8 +370,6 @@ def _run_order(net, example) -> list[str]:
 def _not_fitted(layer, shared) -> str | None:
     if not isinstance(layer, _FITTED):
         return f"a {type(layer).__name__}"
-    if getattr(layer, "groups", 1) != 1:
-        return "a grouped convolution"
     if has_own_forward(layer):
         return "computes more than a convolution or a linear map"
     if id(layer.weight) in shared:
@@ -358,7 +378,8 @@ def _not_fitted(layer, shared) -> str | None:
 
 
 def repair_to_original(original, pruned, images, kept, *, positions: int,
-                       ridges: Sequence[float], low_memory: bool = False) -> tuple[list[dict], dict[str, str]]:
+                       ridges: Sequence[float], low_memory: bool = False,
+                       ) -> tuple[list[dict], dict[str, str]]:
     """Fit the layers of ``pruned`` in place, from the first one cut to the last.
 
     Args:
