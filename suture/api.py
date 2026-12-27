@@ -449,7 +449,7 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
 
 
 def repair(original: nn.Module, pruned: nn.Module, images: Iterable[torch.Tensor], *,
-           kept: Mapping[str, Sequence[int]] | None = None, positions: int = 32,
+           kept: Mapping[str, Sequence[int]] | None = None, positions: int = 64,
            low_memory: bool = False) -> Repaired:
     """Repair a network that any tool has pruned, against the one it was pruned from.
 

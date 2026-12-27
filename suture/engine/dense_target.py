@@ -299,20 +299,27 @@ def _ridge_solver(weight, samples):
     per group. It is relative to the mean variance of the group's inputs. A group keeps
     its weight, with a new bias, when its ridge is infinite or its inputs never vary.
     """
-    pairs = [(X.double(), Y.double() - weight @ X.double()) for X, Y in samples]
-    n = sum(X.shape[-1] for X, _ in pairs)
-    x_mean, y_mean = (sum(pair[k].sum(-1, keepdim=True) for pair in pairs) / n for k in (0, 1))
-    raw = sum(X.square().sum((1, 2)) for X, _ in pairs)
-    pairs = [(X - x_mean, Y - y_mean) for X, Y in pairs]
-    energy = sum(X.square().sum((1, 2)) for X, _ in pairs)
-    constant = energy <= 1e-12 * raw
+    n = sum(X.shape[-1] for X, _ in samples)
+
+    def pairs(x_mean=0.0, y_mean=0.0):      # in double precision, a batch at a time
+        for X, Y in samples:
+            X = X.double()
+            yield X - x_mean, Y.double() - weight @ X - y_mean
+
+    sums = [(X.sum(-1, keepdim=True), Y.sum(-1, keepdim=True), X.square().sum((1, 2)))
+            for X, Y in pairs()]
+    x_mean, y_mean, raw = (sum(part) for part in zip(*sums))
+    means = x_mean, y_mean = x_mean / n, y_mean / n
     few = n < weight.shape[-1]
     if few:         # the same minimiser from the samples, a smaller system
-        X, Y = (torch.cat(side, dim=-1) for side in zip(*pairs))
+        X, Y = (torch.cat(side, dim=-1) for side in zip(*pairs(*means)))
         gram, right = X.mT @ X, Y.mT
     else:
-        gram = sum(X @ X.mT for X, _ in pairs)
-        right = sum(X @ Y.mT for X, Y in pairs)
+        gram, right = 0.0, 0.0
+        for X, Y in pairs(*means):
+            gram, right = gram + X @ X.mT, right + X @ Y.mT
+    energy = gram.diagonal(dim1=1, dim2=2).sum(1)
+    constant = energy <= 1e-12 * raw
 
     def solve(ridge):
         still = constant | ridge.isinf()
