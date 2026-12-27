@@ -8,7 +8,7 @@ repair brings it back to 0.57.
 
 Structured pruning deletes whole filters, which gives a smaller network that runs on standard
 hardware. It also breaks the network: the layers that read the deleted filters were trained with them
-present. `suture` re-solves those layers by least squares, so that each one reproduces its original
+present. `suture` re-solves the layers by least squares, so that each one reproduces its original
 output on a small set of unlabelled images.
 
 ![Two filters are removed from one layer; the weights of the layer that reads them are re-fitted so that its output stays close to the original](docs/images/repair.png)
@@ -28,7 +28,8 @@ are the same cut, without and with the repair.
 | YOLO-NAS-Pose-N, COCO | keypoint AP | 0.6008 | 0.2388 | **0.5664** | 30.3 % | 13.3 % |
 | RF-DETR-Large, COCO | box AP | 0.5652 | 0.3820 | **0.5265** | 16.0 % | 11.6 % |
 
-How much to cut from each layer was planned on separate labelled images. Each row is the most compressed
+These are the results of the thesis, with its own form of the repair; the package now uses a faster and
+more accurate one ([docs/METHOD.md](docs/METHOD.md) §6). How much to cut from each layer was planned on separate labelled images. Each row is the most compressed
 plan whose repaired score is within 0.05 of the original, picked once the scores were known. The networks
 differ in task and metric, so compare within a row only. Every plan, repair variant and
 running time is in [`thesis/results_final/RESULTS.md`](thesis/results_final/RESULTS.md).
@@ -58,27 +59,26 @@ result = suture.compress(model, images, ratio=0.3)
 result.model            # the compressed network, an ordinary nn.Module
 result.params_removed   # fraction of the parameters removed
 result.refused          # {layer: reason} for every layer that cannot be cut on its own
-result.repairs          # what the repair could not restore in each layer, from 0 (exact) to about 1
+result.repairs          # what each layer still misses, from 0 (exact) to about 1, on images held out of the fit
 torch.save(result.model, "compressed.pt")
 ```
 
 `images` is a list of input batches, preprocessed as for inference, without labels. A batch is a tensor, or
 a dictionary of keyword arguments for networks that take several inputs. The noise above only
-shows that the code runs, and `compress` warns that 16 images are too few. The repair fits the images it
-is given, so use real ones, and more of them.
+shows that the code runs. The repair fits the images it is given, so use real ones, and more of them.
 
 `compress` traces the network, finds the layers that can be cut, ranks their filters, cuts them and
-repairs each reader in turn. Your model is not modified.
+repairs what follows. Your model is not modified.
 
 - **How much to cut.** `ratio=0.3` takes 30 % of the filters of every prunable layer.
   `ratio={"layer1.0.conv1": 0.5}` cuts only the layers you name, and `skip=[...]` protects some.
   A uniform ratio is a starting point; the next section finds one per layer.
 - **Which filters go.** The default, `selection="obc_greedy"`, removes the filters the repair can best
-  make up for. It is slow on wide layers: cutting ResNet-18 with 16 images took 100 seconds on a laptop
-  CPU, against 9 with `selection="l2"`, which reads only the weights.
-- **How many images.** The CIFAR and COCO results above use from 256 to 16,384 images, depending on the
-  network ([docs/PROTOCOL.md](docs/PROTOCOL.md)). Layers that follow a flatten need the most.
-  The warning appears when a layer has fewer samples than inputs, because the repair can then do harm.
+  make up for. Compressing ResNet-18 with 16 images took 23 seconds on a laptop CPU, against 7 with
+  `selection="l2"`, which reads only the weights.
+- **How many images.** 256 already give most of the gain on the networks of the next section, and 1,024 do
+  better. With few images the repair changes the weights less. All the batches are in memory at once;
+  `low_memory=True` holds one, takes longer, and gives the same network.
 - **Skip connections.** `streams=True` also cuts the skip paths of residual networks. All the layers
   added into a path lose the same channels, and every layer that reads the path is repaired. It is off
   by default: at equal size, cutting only the paths cost ResNet-20 more accuracy than cutting inside its

@@ -360,7 +360,8 @@ def agreement(net):
 
 def test_the_target_is_met_and_the_input_is_left_alone(net, images, agreement):
     before = copy.deepcopy(net.state_dict())
-    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, linear=True)
+    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, depths=4,
+                                    linear=True)
     assert out.plan and out.params_after == sum(p.numel() for p in out.model.parameters())
     assert out.score_before - out.score_after <= 0.02
     assert agreement(out.model) == pytest.approx(out.score_after, abs=1e-6)
@@ -368,11 +369,13 @@ def test_the_target_is_met_and_the_input_is_left_alone(net, images, agreement):
 
 
 def test_the_most_compressed_plan_within_the_target_is_returned(net, images, agreement):
-    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, linear=True)
+    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, depths=4,
+                                    linear=True)
     within = [t for t in out.trials if t["loss"] <= 0.02]
     assert len(within) < len(out.trials), "every plan met the target: nothing was tested"
     assert out.params_removed == pytest.approx(max(t["params_removed"] for t in within))
-    looser = suture.compress_to_target(net, images, agreement, max_loss=0.1, linear=True)
+    looser = suture.compress_to_target(net, images, agreement, max_loss=0.1, depths=4,
+                                    linear=True)
     assert looser.params_removed > out.params_removed
 
 
@@ -387,7 +390,7 @@ def test_every_layer_is_measured_at_every_depth_and_no_plan_twice(net, images, a
 
 
 def test_the_plan_rebuilds_the_returned_network(net, images, agreement):
-    out = suture.compress_to_target(net, images, agreement, max_loss=0.02)
+    out = suture.compress_to_target(net, images, agreement, max_loss=0.02, depths=4)
     assert out.plan and _is_the_plan_repaired(out, net, images)
 
 
@@ -406,7 +409,7 @@ def test_an_unreachable_target_returns_an_uncut_copy(net, images):
     params = sum(p.numel() for p in net.parameters())
     out = suture.compress_to_target(
         net, images, lambda m: float(sum(p.numel() for p in m.parameters()) == params),
-        max_loss=0.5)
+        max_loss=0.5, depths=3)
     assert out.plan == [] and out.params_removed == 0.0
     assert out.score_after == out.score_before == 1.0
     assert out.model is not net

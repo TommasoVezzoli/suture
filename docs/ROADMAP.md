@@ -26,7 +26,7 @@ The findings marked *fixed* are tested in [`tests/unit/test_robustness.py`](../t
 | 2 | A layer whose inputs never vary stopped the whole repair, as in the pretrained MobileNetV3-Small | fixed |
 | 3 | A network with nothing to cut came back unchanged without a warning | fixed |
 | 4 | `convert_attention` recognises neither timm nor recent Hugging Face attention, and does not say so | open |
-| 5 | Every repaired layer runs the whole network over all the images | fixed in `repair`, open in `compress` |
+| 5 | Every repaired layer runs the whole network over all the images | fixed |
 | 6 | A half-precision network failed in the last check | fixed |
 | 7 | Some refusals gave the wrong reason | fixed |
 | 8 | The error left in each repaired layer was computed and not returned | fixed |
@@ -69,18 +69,24 @@ Tried, and left out:
 - *Leaving the final layer out of the fit.* Better on some networks and worse on others, with no rule to tell
   them apart beforehand.
 
-### 0.4: fast (in progress)
+### 0.4: one repair, fast (this version)
 
-First measurement, on cuts made by `compress` with the filters of smallest norm, 256 images, 8,000 ImageNetV2
-images for the score: neither repair is better everywhere. The one of `compress` gives 0.28 against 0.16 on
-ResNet-50 (33 % of the parameters removed), and 0.28 against 0.41 on MobileNetV2 (23 %). They are within 0.005
-of each other on ResNet-18 (28 %). The cause has to be found before `compress` changes.
+- `compress` and `compress_to_target` use the single pass of `repair`. The pipeline of the thesis keeps its
+  own repair, and its results are unchanged.
+- The repair gives each output its original mean and spread back ([METHOD.md](METHOD.md) §6.3). Without it,
+  the single pass was worse than the repair of the thesis on ResNet-50: a least-squares fit is a little
+  weaker than its target, and over fifty layers the network fades out.
+- The filters of every layer are ranked from one pass over the images. ResNet-50 with 256 images takes 10
+  seconds in all on a GPU; the ranking alone took two minutes.
 
-- Bring `compress` and `compress_to_target` to the speed of `repair`: they still run the whole network once
-  per repaired layer. Sampled positions, ridges chosen on held-out images and the single pass would all
-  serve them. This changes their results, so the pipeline of the thesis keeps its own path.
-- *Done when* `compress` handles ResNet-50 with 256 images in under a minute on one GPU, at an accuracy that
-  does not differ from the present repair beyond the noise between calibration draws.
+Top-1 accuracy on 8,000 images of ImageNetV2 for the same cut, made by `compress` with the filters of
+smallest norm, repaired in both ways with 256 images, mean of two draws:
+
+| network | parameters removed | original | repair of the thesis | repair of 0.4 |
+|---|---|---|---|---|
+| ResNet-18 | 28.0 % | 0.570 | 0.406 | **0.457** |
+| ResNet-50 | 33.4 % | 0.629 | 0.278 | **0.439** |
+| MobileNetV2 | 23.2 % | 0.589 | 0.281 | **0.448** |
 
 - First release on PyPI.
 
