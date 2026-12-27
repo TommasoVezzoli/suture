@@ -25,7 +25,6 @@ import torch.nn as nn
 
 from suture.algo.plain import has_own_forward
 from suture.engine._wiring import patches_at
-from suture.engine.compensation import ConsumerGramAccumulator
 from suture.utils.batches import first, run
 
 _FITTED = (nn.Conv2d, nn.Linear)
@@ -292,65 +291,73 @@ def _split(samples):
     return fitted, held_out
 
 
-def _fit(weight, fitted, held_out, ridges):
-    """``(weight, bias, ridge, error)`` of the best fit of outputs to inputs.
+def _ridge_solver(weight, samples):
+    """``solve(ridge) -> (weight, bias)``, the ridge fit of ``samples`` around ``weight``.
 
-    The ridge pulls towards ``weight``, not towards zero. Its strength is the one of
-    ``ridges`` that does best on ``held_out``, and ``weight`` stays as it is, with a new
-    bias, when none does better than that. The fit is then repeated on all the samples.
-    ``error`` is the squared error on ``held_out``.
+    Works on all the groups of a layer at once: ``weight`` is ``[groups, outputs,
+    inputs]``, a sample's inputs are ``[groups, inputs, n]`` and ``ridge`` has one value
+    per group. It is relative to the mean variance of the group's inputs. A group keeps
+    its weight, with a new bias, when its ridge is infinite or its inputs never vary.
     """
-    moments = ConsumerGramAccumulator(weight.shape[1], len(weight), device=weight.device)
+    pairs = [(X.double(), Y.double() - weight @ X.double()) for X, Y in samples]
+    n = sum(X.shape[-1] for X, _ in pairs)
+    x_mean, y_mean = (sum(pair[k].sum(-1, keepdim=True) for pair in pairs) / n for k in (0, 1))
+    raw = sum(X.square().sum((1, 2)) for X, _ in pairs)
+    pairs = [(X - x_mean, Y - y_mean) for X, Y in pairs]
+    energy = sum(X.square().sum((1, 2)) for X, _ in pairs)
+    constant = energy <= 1e-12 * raw
+    few = n < weight.shape[-1]
+    if few:         # the same minimiser from the samples, a smaller system
+        X, Y = (torch.cat(side, dim=-1) for side in zip(*pairs))
+        gram, right = X.mT @ X, Y.mT
+    else:
+        gram = sum(X @ X.mT for X, _ in pairs)
+        right = sum(X @ Y.mT for X, Y in pairs)
 
-    def add(samples):
-        for X, Y in samples:
-            moments.update(X, Y.double() - weight @ X.double())
+    def solve(ridge):
+        still = constant | ridge.isinf()
+        damping = torch.where(still, 1.0, ridge * energy / weight.shape[-1])
+        system = gram * ~still[:, None, None]
+        system.diagonal(dim1=1, dim2=2).add_(damping[:, None])
+        step = torch.cholesky_solve(right, torch.linalg.cholesky(system))
+        step = (X @ step if few else step).mT * ~still[:, None, None]
+        return weight + step, (y_mean - step @ x_mean)[..., 0]
 
-    def fit(ridge):
-        if ridge is None:
-            return weight, moments.y_sum / moments.count
-        step, bias = moments.solve(ridge, ridge_form="relative")
-        return weight + step, bias
-
-    def error(ridge):
-        fitted_weight, bias = fit(ridge)
-        return sum(float((Y - fitted_weight @ X.double() - bias[:, None]).square().sum())
-                   for X, Y in held_out)
-
-    add(fitted)
-    errors = {None: error(None)}
-    if not moments.input_is_constant():
-        errors.update((ridge, error(ridge)) for ridge in ridges)
-    best = min(errors, key=errors.get)
-    add(held_out)
-    return *fit(best), best, errors[best]
+    return solve
 
 
 @torch.no_grad()
 def _refit(layer, samples, ridges) -> dict:
     """Fit ``layer`` in place on ``samples``, each group of a grouped one by itself.
 
-    The error returned is the part of the held-out outputs, about their mean, that the
-    fitted layer does not give.
+    The ridge pulls towards the weights the layer has, not towards zero. Its strength is
+    the one of ``ridges`` that does best on images held out of the fit, and the weights
+    stay as they are, with a new bias, when none does better than that. The fit is then
+    repeated on all the images. The error returned is the part of the held-out outputs,
+    about their mean, that the first fit does not give.
     """
-    weight = layer.weight.flatten(1).double()
     groups = getattr(layer, "groups", 1)
-    fitted, held_out = _split(samples)
-    # an input channel gives one row per position of the kernel
-    outs = torch.arange(len(weight)).chunk(groups)
-    ins = torch.arange(len(fitted[0][0])).chunk(groups)
-    fits = [_fit(weight[o], *([(X[i[0]:i[-1] + 1], Y[o[0]:o[-1] + 1]) for X, Y in part]
-                              for part in (fitted, held_out)), ridges)
-            for o, i in zip(outs, ins)]
-    layer.weight.copy_(torch.cat([f[0] for f in fits]).view_as(layer.weight))
+    weight = layer.weight.flatten(1).double().unflatten(0, (groups, -1))
+    fitted, held_out = ([(X.unflatten(0, (groups, -1)), Y.unflatten(0, (groups, -1)))
+                         for X, Y in part] for part in _split(samples))
+
+    def error(fit):
+        return sum((Y - fit[0] @ X.double() - fit[1][..., None]).square().sum((1, 2))
+                   for X, Y in held_out)
+
+    strengths = weight.new_tensor([torch.inf, *ridges])
+    solve = _ridge_solver(weight, fitted)
+    errors, best = torch.stack([error(solve(r.expand(groups))) for r in strengths]).min(0)
+    new_weight, bias = _ridge_solver(weight, fitted + held_out)(strengths[best])
+    layer.weight.copy_(new_weight.reshape(layer.weight.shape))
     if layer.bias is None:
-        layer.bias = nn.Parameter(layer.weight.new_empty(len(weight)),
+        layer.bias = nn.Parameter(layer.weight.new_empty(bias.numel()),
                                   requires_grad=layer.weight.requires_grad)
-    layer.bias.copy_(torch.cat([f[1] for f in fits]))
-    wanted = torch.cat([Y for _, Y in held_out], dim=1).double()
-    spread = float((wanted - wanted.mean(1, keepdim=True)).square().sum())
-    return {"error": sum(f[3] for f in fits) / max(spread, 1e-30),
-            "samples": sum(X.shape[1] for X, _, _ in samples), "inputs": weight.shape[1]}
+    layer.bias.copy_(bias.flatten())
+    wanted = torch.cat([Y for _, Y in held_out], dim=-1).double()
+    spread = float((wanted - wanted.mean(-1, keepdim=True)).square().sum())
+    return {"error": float(errors.sum()) / max(spread, 1e-30),
+            "samples": sum(X.shape[1] for X, _, _ in samples), "inputs": weight.shape[-1]}
 
 
 def _run_order(net, example) -> list[str]:
