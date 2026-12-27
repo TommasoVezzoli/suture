@@ -8,10 +8,10 @@ repair brings it back to 0.57.
 
 Structured pruning deletes whole filters, which gives a smaller network that runs on standard
 hardware. It also breaks the network: the layers that read the deleted filters were trained with them
-present. `suture` re-solves those layers by least squares, so that each one reproduces its original
+present. `suture` re-solves the layers by least squares, so that each one reproduces its original
 output on a small set of unlabelled images.
 
-![Two filters are removed from one layer; the weights of the layer that reads them are re-fitted so that its output stays close to the original](docs/images/repair.png)
+![Two filters are removed from one layer; the weights of the layer that reads them are re-fitted so that its output stays close to the original](https://raw.githubusercontent.com/TommasoVezzoli/suture/main/docs/images/repair.png)
 
 This is also the code and the evidence of my master's thesis, which measures how far the repair works
 on object detectors. See [The thesis](#the-thesis).
@@ -28,10 +28,11 @@ are the same cut, without and with the repair.
 | YOLO-NAS-Pose-N, COCO | keypoint AP | 0.6008 | 0.2388 | **0.5664** | 30.3 % | 13.3 % |
 | RF-DETR-Large, COCO | box AP | 0.5652 | 0.3820 | **0.5265** | 16.0 % | 11.6 % |
 
-How much to cut from each layer was planned on separate labelled images. Each row is the most compressed
+These are the results of the thesis, with its own form of the repair; the package now uses a faster and
+more accurate one ([docs/METHOD.md](https://github.com/TommasoVezzoli/suture/blob/main/docs/METHOD.md) §6). How much to cut from each layer was planned on separate labelled images. Each row is the most compressed
 plan whose repaired score is within 0.05 of the original, picked once the scores were known. The networks
 differ in task and metric, so compare within a row only. Every plan, repair variant and
-running time is in [`thesis/results_final/RESULTS.md`](thesis/results_final/RESULTS.md).
+running time is in [`thesis/results_final/RESULTS.md`](https://github.com/TommasoVezzoli/suture/blob/main/thesis/results_final/RESULTS.md).
 
 ## Install
 
@@ -42,7 +43,7 @@ pip install torchvision          # only for the example below
 ```
 
 The package needs only `torch` and `numpy`. The four networks above need more:
-[docs/REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+[docs/REPRODUCIBILITY.md](https://github.com/TommasoVezzoli/suture/blob/main/docs/REPRODUCIBILITY.md).
 
 ## Compress your own network
 
@@ -58,27 +59,26 @@ result = suture.compress(model, images, ratio=0.3)
 result.model            # the compressed network, an ordinary nn.Module
 result.params_removed   # fraction of the parameters removed
 result.refused          # {layer: reason} for every layer that cannot be cut on its own
-result.repairs          # what the repair could not restore in each layer, from 0 (exact) to about 1
+result.repairs          # what each layer still misses, from 0 (exact) to about 1, on images held out of the fit
 torch.save(result.model, "compressed.pt")
 ```
 
 `images` is a list of input batches, preprocessed as for inference, without labels. A batch is a tensor, or
 a dictionary of keyword arguments for networks that take several inputs. The noise above only
-shows that the code runs, and `compress` warns that 16 images are too few. The repair fits the images it
-is given, so use real ones, and more of them.
+shows that the code runs. The repair fits the images it is given, so use real ones, and more of them.
 
 `compress` traces the network, finds the layers that can be cut, ranks their filters, cuts them and
-repairs each reader in turn. Your model is not modified.
+repairs what follows. Your model is not modified.
 
 - **How much to cut.** `ratio=0.3` takes 30 % of the filters of every prunable layer.
   `ratio={"layer1.0.conv1": 0.5}` cuts only the layers you name, and `skip=[...]` protects some.
   A uniform ratio is a starting point; the next section finds one per layer.
 - **Which filters go.** The default, `selection="obc_greedy"`, removes the filters the repair can best
-  make up for. It is slow on wide layers: cutting ResNet-18 with 16 images took 100 seconds on a laptop
-  CPU, against 9 with `selection="l2"`, which reads only the weights.
-- **How many images.** The CIFAR and COCO results above use from 256 to 16,384 images, depending on the
-  network ([docs/PROTOCOL.md](docs/PROTOCOL.md)). Layers that follow a flatten need the most.
-  The warning appears when a layer has fewer samples than inputs, because the repair can then do harm.
+  make up for. Compressing ResNet-18 with 16 images took 23 seconds on a laptop CPU, against 7 with
+  `selection="l2"`, which reads only the weights.
+- **How many images.** 256 already give most of the gain on the networks of the next section, and 1,024 do
+  better. With few images the repair changes the weights less. All the batches are in memory at once;
+  `low_memory=True` holds one, takes longer, and gives the same network.
 - **Skip connections.** `streams=True` also cuts the skip paths of residual networks. All the layers
   added into a path lose the same channels, and every layer that reads the path is repaired. It is off
   by default: at equal size, cutting only the paths cost ResNet-20 more accuracy than cutting inside its
@@ -91,7 +91,7 @@ repairs each reader in turn. Your model is not modified.
 
 `suture.find_prunable(model, images[0])` lists the prunable layers without cutting anything. An input shape
 works too.
-[`examples/compress_resnet20.py`](examples/compress_resnet20.py) is a complete example with scores.
+[`examples/compress_resnet20.py`](https://github.com/TommasoVezzoli/suture/blob/main/examples/compress_resnet20.py) is a complete example with scores.
 
 ### Repair a network that another tool pruned
 
@@ -119,19 +119,19 @@ every layer. There is no fine-tuning. The two last columns use the same 1,024 ot
 
 | network | parameters removed | original | cut | BatchNorm re-estimated | repaired |
 |---|---|---|---|---|---|
-| ResNet-18 | 27.4 % | 0.570 | 0.073 | 0.348 | **0.481** |
-| ResNet-50 | 26.9 % | 0.629 | 0.163 | 0.492 | **0.576** |
-| MobileNetV2 | 15.6 % | 0.589 | 0.005 | 0.300 | **0.486** |
-| MobileNetV3-Small | 15.3 % | 0.544 | 0.006 | 0.188 | **0.448** |
-| EfficientNet-B0 | 16.7 % | 0.654 | 0.002 | 0.287 | **0.538** |
-| RegNetY-400MF | 20.2 % | 0.608 | 0.002 | 0.280 | **0.493** |
-| MobileNetV4-Small | 15.9 % | 0.603 | 0.002 | 0.236 | **0.469** |
-| DeiT-Small, feed-forward layers only | 19.3 % | 0.679 | 0.521 | no BatchNorm | **0.611** |
+| ResNet-18 | 27.4 % | 0.570 | 0.073 | 0.348 | **0.496** |
+| ResNet-50 | 26.9 % | 0.629 | 0.163 | 0.492 | **0.584** |
+| MobileNetV2 | 15.6 % | 0.589 | 0.005 | 0.300 | **0.499** |
+| MobileNetV3-Small | 15.3 % | 0.544 | 0.006 | 0.188 | **0.454** |
+| EfficientNet-B0 | 16.7 % | 0.654 | 0.002 | 0.287 | **0.554** |
+| RegNetY-400MF | 20.2 % | 0.608 | 0.002 | 0.280 | **0.501** |
+| MobileNetV4-Small | 15.9 % | 0.603 | 0.002 | 0.236 | **0.498** |
+| DeiT-Small, feed-forward layers only | 19.3 % | 0.679 | 0.521 | no BatchNorm | **0.635** |
 
-Each repair took under 10 seconds on a GPU. The last two columns are means over three draws of the images,
+Each repair took at most 10 seconds on a GPU. The last two columns are means over three draws of the images,
 and the repaired scores of one network differ by less than 0.01 between draws. Compare within a row only.
-[`benchmarks/repair_imagenetv2.py`](benchmarks/repair_imagenetv2.py) produces the table, and
-[the results file](benchmarks/results/repair_imagenetv2.json) also has the scores with 256 images.
+[`benchmarks/repair_imagenetv2.py`](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/repair_imagenetv2.py) produces the table, and
+[the results file](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/results/repair_imagenetv2.json) also has the scores with 256 images.
 In a transformer, cuts of the attention or of the embedding are repaired only in part.
 
 ### Let it choose the cuts
@@ -158,16 +158,16 @@ result.trials                   # every plan measured, with its predicted and re
 
 It scores the network about seven times per layer, so use a fast score. The plan is chosen on that data:
 report the final score on other data. If no plan meets the target, the network comes back uncut.
-[`examples/compress_resnet20_to_target.py`](examples/compress_resnet20_to_target.py) runs it on ResNet-20
-with a target of 0.05 and finds the plan in the table above: 28.1 % of the parameters removed, test
-accuracy 0.8789.
+[`examples/compress_resnet20_to_target.py`](https://github.com/TommasoVezzoli/suture/blob/main/examples/compress_resnet20_to_target.py) runs it on ResNet-20
+with a target of 0.05: 29.9 % of the parameters removed, test accuracy 0.8817. The plan of the thesis, in
+the first table, was found with the earlier repair.
 
 ### The measured pipeline of the thesis
 
-The scripts in [`scripts/`](scripts/) run the same procedure one step at a time for a registered network.
+The scripts in [`scripts/`](https://github.com/TommasoVezzoli/suture/tree/main/scripts) run the same procedure one step at a time for a registered network.
 They write every measurement to disk, can resume, evaluate each network in a fresh process, and can also
 minimise operations instead of parameters. All the results above come from them.
-[docs/PIPELINE.md](docs/PIPELINE.md) goes through the steps, including how to register a network.
+[docs/PIPELINE.md](https://github.com/TommasoVezzoli/suture/blob/main/docs/PIPELINE.md) goes through the steps, including how to register a network.
 
 ## What can and cannot be cut
 
@@ -186,35 +186,35 @@ layer holding that weight.
 
 Each layer is tested by cutting it on a copy and running the network. It is refused if anything other than
 the layers to be repaired notices the missing filters.
-[`tests/networks`](tests/networks/test_known_networks.py) lists 24 networks of torchvision and timm, with
+[`tests/networks`](https://github.com/TommasoVezzoli/suture/blob/main/tests/networks/test_known_networks.py) lists 24 networks of torchvision and timm, with
 how many layers of each can be cut.
 
 ## Repository
 
 | path | what it holds |
 |---|---|
-| [`suture/`](suture/) | the package: `api.py`, then the algorithms, the repair engine and the counters |
-| [`scripts/`](scripts/) | the five steps of the measured pipeline |
-| [`networks/`](networks/) | the four networks of the thesis |
-| [`docs/`](docs/) | [the method](docs/METHOD.md), [the pipeline](docs/PIPELINE.md), [the measurement protocol](docs/PROTOCOL.md), [reproducibility](docs/REPRODUCIBILITY.md), [the roadmap](docs/ROADMAP.md) |
-| [`benchmarks/`](benchmarks/) | the repair of networks cut by Torch-Pruning, with its results |
-| [`thesis/`](thesis/) | the thesis, every measured result, and the scripts behind each table and figure |
-| [`tests/`](tests/) | `pytest tests/unit` needs only the package, `tests/networks` also torchvision and timm; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
-| [`examples/`](examples/) | two complete compressions of ResNet-20 |
+| [`suture/`](https://github.com/TommasoVezzoli/suture/tree/main/suture) | the package: `api.py`, then the algorithms, the repair engine and the counters |
+| [`scripts/`](https://github.com/TommasoVezzoli/suture/tree/main/scripts) | the five steps of the measured pipeline |
+| [`networks/`](https://github.com/TommasoVezzoli/suture/tree/main/networks) | the four networks of the thesis |
+| [`docs/`](https://github.com/TommasoVezzoli/suture/tree/main/docs) | [the method](https://github.com/TommasoVezzoli/suture/blob/main/docs/METHOD.md), [the pipeline](https://github.com/TommasoVezzoli/suture/blob/main/docs/PIPELINE.md), [the measurement protocol](https://github.com/TommasoVezzoli/suture/blob/main/docs/PROTOCOL.md), [reproducibility](https://github.com/TommasoVezzoli/suture/blob/main/docs/REPRODUCIBILITY.md), [the roadmap](https://github.com/TommasoVezzoli/suture/blob/main/docs/ROADMAP.md) |
+| [`benchmarks/`](https://github.com/TommasoVezzoli/suture/tree/main/benchmarks) | the repair of networks cut by Torch-Pruning, with its results |
+| [`thesis/`](https://github.com/TommasoVezzoli/suture/tree/main/thesis) | the thesis, every measured result, and the scripts behind each table and figure |
+| [`tests/`](https://github.com/TommasoVezzoli/suture/tree/main/tests) | `pytest tests/unit` needs only the package, `tests/networks` also torchvision and timm; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
+| [`examples/`](https://github.com/TommasoVezzoli/suture/tree/main/examples) | two complete compressions of ResNet-20 |
 
 ## The thesis
 
 *An Analysis of Training-Free Compensation Methods for Structured Pruning of Object Detectors*,
 MSc in Artificial Intelligence, Bocconi University, 2026. Supervisors: Chiara Plizzari and Luca Biggio.
 
-The abstract, the sources and the evidence are in [`thesis/`](thesis/README.md). Closed-form repair is
-not new, and the thesis credits each equation to its source; [docs/METHOD.md](docs/METHOD.md) lists
+The abstract, the sources and the evidence are in [`thesis/`](https://github.com/TommasoVezzoli/suture/blob/main/thesis/README.md). Closed-form repair is
+not new, and the thesis credits each equation to its source; [docs/METHOD.md](https://github.com/TommasoVezzoli/suture/blob/main/docs/METHOD.md) lists
 them. The thesis contributes an end-to-end pipeline for detectors, and an analysis of where the repair
 works and where it stops working.
 
-To cite it, use [CITATION.cff](CITATION.cff).
+To cite it, use [CITATION.cff](https://github.com/TommasoVezzoli/suture/blob/main/CITATION.cff).
 
 ## Licence
 
-[MIT](LICENSE) for the code in this repository. The pretrained detectors, COCO and CIFAR-10 have their
+[MIT](https://github.com/TommasoVezzoli/suture/blob/main/LICENSE) for the code in this repository. The pretrained detectors, COCO and CIFAR-10 have their
 own licences.

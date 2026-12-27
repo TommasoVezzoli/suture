@@ -207,6 +207,53 @@ def _consumer_grams(model: nn.Module, item: dict, calib, *, device: str):
     return specs
 
 
+@torch.no_grad()
+def sampled_consumer_grams(model: nn.Module, items: Sequence[dict], images, positions: int):
+    """`_consumer_grams` of every item, from one pass and ``positions`` outputs per image.
+
+    Returns one list per item. The positions are drawn at random with a fixed seed, for
+    each layer by itself, so they do not depend on the other items.
+    """
+    from suture.engine._wiring import consumer_geometry, normalise_consumer_spec
+    from suture.engine.compensation import ConsumerGramAccumulator
+    from suture.engine.dense_target import _inputs, _outputs, _positions
+    from suture.utils.batches import run
+    from suture.utils.modules import get_layer
+
+    grams, found = {}, []
+    for item in items:
+        found.append([])
+        for entry in item["next_layer_names"]:
+            spec = normalise_consumer_spec(entry, int(item["c_out"]))
+            layer = get_layer(model, spec["name"])
+            whole, fold = consumer_geometry(layer), consumer_geometry(layer, spec.get("patch"))
+            if spec["name"] not in grams:
+                grams[spec["name"]] = ConsumerGramAccumulator(
+                    d_in=whole["c_in"] * whole["kh"] * whole["kw"], c_out=whole["c_out"],
+                    device=layer.weight.device)
+            found[-1].append({"accumulator": grams[spec["name"]],
+                              "k_per_channel": int(fold["kh"] * fold["kw"]),
+                              "span": (int(spec["offset"]), int(spec["length"]))})
+
+    def recorder(gram):
+        draw = torch.Generator().manual_seed(0)
+
+        def hook(layer, args, out):
+            at = torch.randperm(_positions(layer, out), generator=draw)[:positions].to(out.device)
+            gram.update(_inputs(layer, args[0], at), _outputs(layer, out, at))
+        return hook
+
+    handles = [get_layer(model, name).register_forward_hook(recorder(gram))
+               for name, gram in grams.items()]
+    try:
+        for x in images:
+            run(model, x)
+    finally:
+        for handle in handles:
+            handle.remove()
+    return found
+
+
 def _act_var_from_gram(acc, k_per_channel: int, c_out: int,
                        offset: int = 0) -> torch.Tensor:
     """Per-producer-channel activation variance, read off an existing Gram.

@@ -10,13 +10,16 @@ Description:        A large consumer calibrated on fewer samples than it has
 """
 from __future__ import annotations
 
+import copy
+
 import pytest
 import torch
 import torch.nn as nn
 
 import suture
 from suture.engine import compensation as C
-from suture.engine.decomposition import residual_energy_per_channel, restrict_accumulator
+from suture.engine.decomposition import (
+    repair_plan_sequential, residual_energy_per_channel, restrict_accumulator)
 
 K, CHANNELS, D = 4, 15, 60
 KW = dict(l2=1e-3, ridge_form="relative")
@@ -106,7 +109,10 @@ def test_a_flattened_layer_is_repaired_alike(monkeypatch, repair):
     outputs = []
     for limit in (0, 10**9):
         monkeypatch.setattr(C, "LARGE_INPUT", limit)
-        cut = suture.compress(net, images, ratio=0.5, repair=repair)
-        outputs.append((cut.plan[0]["keep"], cut.model(images[0])))
+        plan = suture.compress(net, images, ratio=0.5, repair="none").plan
+        cut = copy.deepcopy(net)
+        repair_plan_sequential(cut, plan, images, arm=repair, selection="obc_greedy", l2=1e-3,
+                               ridge_form="relative", decompose=False, progress=False)
+        outputs.append((plan[0]["keep"], cut(images[0])))
     assert outputs[0][0] == outputs[1][0]
     torch.testing.assert_close(outputs[0][1], outputs[1][1], rtol=1e-4, atol=1e-5)

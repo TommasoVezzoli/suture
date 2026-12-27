@@ -92,6 +92,7 @@ and a structured mask is the same for every output row, so `c_out` masked system
 | the layer-wise objective and its Hessian | Frantar and Alistarh, *Optimal Brain Compression*; earlier He et al., *Channel Pruning*, and Luo et al., *ThiNet* |
 | the restricted closed-form solve, with one mask shared by all rows | Meng et al., *OSSCAR* |
 | closed-form repair of consumers after structured removal | *GRAIL* and *CORP* |
+| giving each output back its original spread | Jordan et al., *REPAIR*, for merged networks; Saikumar and Varghese, *REFLOW*, and Zhan et al., *Adaptive Signal Resuscitation*, for sparse ones |
 | the split of the repair's gain into a mean and a correlation term | *CORP* |
 | the allocation by dynamic programming over per-layer options | Frantar and Alistarh, *SPDY* |
 
@@ -147,6 +148,10 @@ either.
 
 ## 6. Repairing a whole plan
 
+The library and the thesis repair a plan differently. `suture.compress`, `suture.compress_to_target` and
+`suture.repair` all use the single pass of §6.3. The scripts of the pipeline, and so every result of the
+thesis, use the sequential repair described first.
+
 A **plan** is a list of producers with their consumers, following norm and keep count. Its layers
 are processed in the order one forward pass executes them
 (`compensation.in_execution_order`), whatever the order of the list. For each layer, the statistics
@@ -173,20 +178,20 @@ Some layers carry the same channels and must lose the same ones. A plan item lis
 
 - **A depthwise convolution** computes output channel `c` from input channel `c` alone. It loses the
   channels of the layer before it, its surviving outputs do not change, and the consumers are the
-  layers after it. The repair is the one of §3, on exact statistics.
+  layers after it.
 - **A residual stream** is written by every layer whose output is added to it. The elimination order
   minimises the error summed over all the layers that read the stream, and each of them is repaired.
-  The statistics are captured before the stream is cut. They are exact for the first consumer and
-  approximate for the later ones, whose inputs pass through consumers already repaired.
+  In the pipeline, the statistics are captured before the stream is cut. They are exact for the first
+  consumer and approximate for the later ones, whose inputs pass through consumers already repaired.
 
 The groups are found by `algo.discovery.trace_candidates`, options `depthwise` and `streams`.
 `suture.compress` always uses the first and takes the second as an argument; the scripts have a flag
 for each. No result of the thesis uses either.
 
-### 6.3 A network that is already pruned
+### 6.3 The single pass
 
-`suture.repair` starts from two networks, before and after a cut made by any tool. It does not know the
-plan, and does not need the wiring. The convolutions and linear layers are taken in the order they run,
+This repair starts from two networks, before and after a cut made by any tool. It does not know the plan,
+and does not need the wiring. The convolutions and linear layers are taken in the order they run,
 from the first one that was cut. Each is fitted to the output of the same layer in the original network
 (the dense target of §6.1), restricted to the filters it kept, from the inputs it now receives.
 
@@ -199,11 +204,16 @@ from the first one that was cut. Each is fitted to the output of the same layer 
   `λ‖W − W₀‖²`. With few samples the layer stays close to what it was.
 - **The ridge is chosen for each layer.** Every fifth image is held out, five strengths from `1e-3` to `10`
   are tried, and so is leaving `W₀` alone. The best on the held-out images is fitted again on all of them.
+- **Each output gets back its original spread.** A least-squares fit varies less than its target (§8).
+  One layer loses little, but the losses multiply along the network, while the normalisations after the
+  layers still expect the original values. Each output is scaled so that its mean and standard deviation
+  over the calibration images are those of the original layer, by a factor of at most 3.
 - **A sample of the outputs is enough.** Neighbouring pixels say nearly the same thing, so each layer reads
   a few positions of each image, drawn once with a fixed seed.
 - **Attention is repaired only in part.** Queries and keys meet in a product and a softmax, and what their
   removed dimensions contributed is not given back by fitting each of them. A cut of the feed-forward layers
   is repaired like that of any linear layer.
+- **A bias is added** to each fitted layer that has none.
 - **One pass.** Each batch stops before a layer, waits while it is fitted, and goes on through the fitted
   layer. Every batch is then in memory at once; `low_memory` holds one, and runs the network once per layer.
 
@@ -223,6 +233,9 @@ The elimination order is computed once per producer, on the dense network, from 
 calibration images and ridge (`scripts/filter_scores.py`), and every keep count takes its top
 channels. For an attention value projection the channels are grouped by head and each step removes the
 cheapest channel among the heads with the most channels left, so the heads always keep equal widths.
+
+The library computes the same order from a sample of the outputs, 64 positions per image and layer, and
+collects the statistics of all the layers in one pass.
 
 The surgery functions default to the L2 norm of the filters when no selection is given.
 

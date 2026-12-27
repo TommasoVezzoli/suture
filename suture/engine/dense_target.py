@@ -29,6 +29,8 @@ from suture.utils.batches import first, run
 
 _FITTED = (nn.Conv2d, nn.Linear)
 _WITH_FILTERS = (nn.modules.conv._ConvNd, nn.Linear)
+#: Largest factor by which the spread of an output is raised.
+MAX_GAIN = 3.0
 
 
 # Which filters each layer kept.
@@ -333,6 +335,27 @@ def _ridge_solver(weight, samples):
     return solve
 
 
+def _moments(outputs) -> tuple[torch.Tensor, torch.Tensor]:
+    """Mean and standard deviation of each output over batches ``[groups, outputs, n]``."""
+    n = sum(Y.shape[-1] for Y in outputs)
+    mean = sum(Y.double().sum(-1) for Y in outputs) / n
+    return mean, (sum((Y.double() - mean[..., None]).square().sum(-1) for Y in outputs) / n).sqrt()
+
+
+def _match_moments(weight, samples) -> tuple[torch.Tensor, torch.Tensor]:
+    """``weight`` scaled, and a bias, that give each output the mean and spread of its target.
+
+    A least-squares fit varies less than its target. One layer loses little, but the
+    losses multiply along the network, and the norms after the layers still expect the
+    original spread. No output is scaled up more than `MAX_GAIN` times, so one that
+    hardly varies is not turned into noise.
+    """
+    mean, spread = _moments([weight @ X.double() for X, _ in samples])
+    wanted_mean, wanted = _moments([Y for _, Y in samples])
+    gain = torch.where(spread > 0, wanted / spread, 1.0).clamp(max=MAX_GAIN)
+    return weight * gain[..., None], wanted_mean - gain * mean
+
+
 @torch.no_grad()
 def _refit(layer, samples, ridges) -> dict:
     """Fit ``layer`` in place on ``samples``, each group of a grouped one by itself.
@@ -340,8 +363,9 @@ def _refit(layer, samples, ridges) -> dict:
     The ridge pulls towards the weights the layer has, not towards zero. Its strength is
     the one of ``ridges`` that does best on images held out of the fit, and the weights
     stay as they are, with a new bias, when none does better than that. The fit is then
-    repeated on all the images. The error returned is the part of the held-out outputs,
-    about their mean, that the first fit does not give.
+    repeated on all the images, and its outputs are given the mean and spread of the
+    original ones. The error returned is the part of the held-out outputs, about their
+    mean, that the first fit does not give.
     """
     groups = getattr(layer, "groups", 1)
     weight = layer.weight.flatten(1).double().unflatten(0, (groups, -1))
@@ -355,7 +379,8 @@ def _refit(layer, samples, ridges) -> dict:
     strengths = weight.new_tensor([torch.inf, *ridges])
     solve = _ridge_solver(weight, fitted)
     errors, best = torch.stack([error(solve(r.expand(groups))) for r in strengths]).min(0)
-    new_weight, bias = _ridge_solver(weight, fitted + held_out)(strengths[best])
+    new_weight, _ = _ridge_solver(weight, fitted + held_out)(strengths[best])
+    new_weight, bias = _match_moments(new_weight, fitted + held_out)
     layer.weight.copy_(new_weight.reshape(layer.weight.shape))
     if layer.bias is None:
         layer.bias = nn.Parameter(layer.weight.new_empty(bias.numel()),

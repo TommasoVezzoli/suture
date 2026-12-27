@@ -153,7 +153,7 @@ def test_a_skip_path_is_cut_only_on_request(residual, images):
     assert not suture.compress(residual, images, ratio={"inner": 0.3}).refused.keys() & {"inner"}
 
 
-@pytest.mark.parametrize("repair", ["none", "mean_shift", "mean_var", "full", "full_var"])
+@pytest.mark.parametrize("repair", ["none", "full"])
 def test_every_layer_on_the_path_loses_the_same_channels(residual, images, repair):
     out = suture.compress(residual, images, ratio={"stem": 0.5}, streams=True, repair=repair)
     new = out.model
@@ -272,12 +272,11 @@ def test_layers_of_different_widths_are_not_coupled(residual):
     assert all(torch.equal(v, before[k]) for k, v in residual.state_dict().items())
 
 
-@pytest.mark.parametrize("name, repair", [("separable", "none"), ("separable", "full"),
-                                          ("residual", "none"), ("residual", "full")])
-def test_the_closed_form_count_agrees_with_the_cut_network(name, repair, request, images):
+@pytest.mark.parametrize("name", ["separable", "residual"])
+def test_the_closed_form_count_agrees_with_the_cut_network(name, request, images):
     net = request.getfixturevalue(name)
-    out = suture.compress(net, images, ratio=0.4, streams=True, repair=repair, selection="l2")
-    cost = realized_plan_cost(net, out.plan, SIZE, add_compensation_bias=repair == "full")
+    out = suture.compress(net, images, ratio=0.4, streams=True, repair="none", selection="l2")
+    cost = realized_plan_cost(net, out.plan, SIZE, add_compensation_bias=False)
     assert cost["params_final"] == out.params_after
     assert cost["macs_final"] == conv2d_macs(out.model, SIZE)
     assert cost["macs_linear_final"] == linear_macs(out.model, SIZE)

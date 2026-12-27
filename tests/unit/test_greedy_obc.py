@@ -281,6 +281,24 @@ def test_consumer_grams_accepts_a_cat_slice_and_reports_its_span():
     assert set(out["removal_order"]) <= {0, 1, 2, 3}
 
 
+def test_one_pass_gives_the_statistics_of_a_pass_per_item():
+    """With every position read, the one-pass collection must equal the other one."""
+    from suture.engine.selection import _consumer_grams, sampled_consumer_grams
+
+    torch.manual_seed(0)
+    net = _TwoBranchNet().eval()
+    calib = [torch.randn(2, 3, 8, 8) for _ in range(2)]
+    items = [{"conv_name": name, "c_out": 4, "next_layer_names": [
+        {"name": "c", "offset": offset, "length": 4, "kind": "conv"}]}
+        for name, offset in (("a", 0), ("b", 4))]
+    for item, (got,) in zip(items, sampled_consumer_grams(net, items, calib, positions=64)):
+        want, = _consumer_grams(net, item, calib, device="cpu")
+        assert (got["span"], got["k_per_channel"]) == (want["span"], want["k_per_channel"])
+        for a, b in zip(got["accumulator"].centered_moments(),
+                        want["accumulator"].centered_moments()):
+            torch.testing.assert_close(a, b)
+
+
 def test_act_var_reads_the_producers_rows_not_another_branchs():
     """The activation-variance score takes the producer's own rows of the Gram,
     starting at its offset."""
