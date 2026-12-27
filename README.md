@@ -119,16 +119,16 @@ every layer. There is no fine-tuning. The two last columns use the same 1,024 ot
 
 | network | parameters removed | original | cut | BatchNorm re-estimated | repaired |
 |---|---|---|---|---|---|
-| ResNet-18 | 27.4 % | 0.570 | 0.073 | 0.348 | **0.481** |
-| ResNet-50 | 26.9 % | 0.629 | 0.163 | 0.492 | **0.576** |
-| MobileNetV2 | 15.6 % | 0.589 | 0.005 | 0.300 | **0.486** |
-| MobileNetV3-Small | 15.3 % | 0.544 | 0.006 | 0.188 | **0.448** |
-| EfficientNet-B0 | 16.7 % | 0.654 | 0.002 | 0.287 | **0.538** |
-| RegNetY-400MF | 20.2 % | 0.608 | 0.002 | 0.280 | **0.493** |
-| MobileNetV4-Small | 15.9 % | 0.603 | 0.002 | 0.236 | **0.469** |
-| DeiT-Small, feed-forward layers only | 19.3 % | 0.679 | 0.521 | no BatchNorm | **0.611** |
+| ResNet-18 | 27.4 % | 0.570 | 0.073 | 0.348 | **0.496** |
+| ResNet-50 | 26.9 % | 0.629 | 0.163 | 0.492 | **0.584** |
+| MobileNetV2 | 15.6 % | 0.589 | 0.005 | 0.300 | **0.499** |
+| MobileNetV3-Small | 15.3 % | 0.544 | 0.006 | 0.188 | **0.454** |
+| EfficientNet-B0 | 16.7 % | 0.654 | 0.002 | 0.287 | **0.554** |
+| RegNetY-400MF | 20.2 % | 0.608 | 0.002 | 0.280 | **0.501** |
+| MobileNetV4-Small | 15.9 % | 0.603 | 0.002 | 0.236 | **0.498** |
+| DeiT-Small, feed-forward layers only | 19.3 % | 0.679 | 0.521 | no BatchNorm | **0.635** |
 
-Each repair took under 10 seconds on a GPU. The last two columns are means over three draws of the images,
+Each repair took at most 10 seconds on a GPU. The last two columns are means over three draws of the images,
 and the repaired scores of one network differ by less than 0.01 between draws. Compare within a row only.
 [`benchmarks/repair_imagenetv2.py`](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/repair_imagenetv2.py) produces the table, and
 [the results file](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/results/repair_imagenetv2.json) also has the scores with 256 images.
