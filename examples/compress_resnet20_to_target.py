@@ -4,8 +4,8 @@
     python examples/compress_resnet20_to_target.py [--max-loss 0.05]
 
 It needs CIFAR-10 in `data/` (`docs/REPRODUCIBILITY.md`, section 4). The cuts are chosen on 10,000
-training images kept apart for that purpose, and the result is scored on the test set. With the
-default target the search finds the ResNet-20 plan of the thesis.
+training images kept apart for that purpose, and the result is scored on the test set. It takes a few
+minutes on a GPU (`--device cuda`) and about half an hour on a laptop CPU.
 """
 import argparse
 import sys

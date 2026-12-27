@@ -159,8 +159,8 @@ result.trials                   # every plan measured, with its predicted and re
 It scores the network about seven times per layer, so use a fast score. The plan is chosen on that data:
 report the final score on other data. If no plan meets the target, the network comes back uncut.
 [`examples/compress_resnet20_to_target.py`](https://github.com/TommasoVezzoli/suture/blob/main/examples/compress_resnet20_to_target.py) runs it on ResNet-20
-with a target of 0.05 and finds the plan in the table above: 28.1 % of the parameters removed, test
-accuracy 0.8789.
+with a target of 0.05: 29.9 % of the parameters removed, test accuracy 0.8817. The plan of the thesis, in
+the first table, was found with the earlier repair.
 
 ### The measured pipeline of the thesis
 
