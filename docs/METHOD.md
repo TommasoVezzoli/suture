@@ -92,6 +92,7 @@ and a structured mask is the same for every output row, so `c_out` masked system
 | the layer-wise objective and its Hessian | Frantar and Alistarh, *Optimal Brain Compression*; earlier He et al., *Channel Pruning*, and Luo et al., *ThiNet* |
 | the restricted closed-form solve, with one mask shared by all rows | Meng et al., *OSSCAR* |
 | closed-form repair of consumers after structured removal | *GRAIL* and *CORP* |
+| giving each output back its original spread | Jordan et al., *REPAIR*, for merged networks; Saikumar and Varghese, *REFLOW*, and Zhan et al., *Adaptive Signal Resuscitation*, for sparse ones |
 | the split of the repair's gain into a mean and a correlation term | *CORP* |
 | the allocation by dynamic programming over per-layer options | Frantar and Alistarh, *SPDY* |
 
@@ -199,6 +200,10 @@ from the first one that was cut. Each is fitted to the output of the same layer 
   `λ‖W − W₀‖²`. With few samples the layer stays close to what it was.
 - **The ridge is chosen for each layer.** Every fifth image is held out, five strengths from `1e-3` to `10`
   are tried, and so is leaving `W₀` alone. The best on the held-out images is fitted again on all of them.
+- **Each output gets back its original spread.** A least-squares fit varies less than its target (§8).
+  One layer loses little, but the losses multiply along the network, while the normalisations after the
+  layers still expect the original values. Each output is scaled so that its mean and standard deviation
+  over the calibration images are those of the original layer, by a factor of at most 3.
 - **A sample of the outputs is enough.** Neighbouring pixels say nearly the same thing, so each layer reads
   a few positions of each image, drawn once with a fixed seed.
 - **Attention is repaired only in part.** Queries and keys meet in a product and a softmax, and what their

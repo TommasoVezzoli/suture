@@ -138,6 +138,23 @@ def test_low_memory_gives_the_same_network(net, images):
         torch.testing.assert_close(x, y, msg=lambda m, n=name: f"{n}: {m}")
 
 
+def test_repaired_layers_vary_as_much_as_the_original_ones(net, images):
+    fixed = suture.repair(net, _cut(net, [1, 2, 4, 7, 9, 10]), images).model
+    seen = {}
+    for model in (net, fixed):
+        for name in ("grouped", "head"):
+            getattr(model, name).register_forward_hook(
+                lambda _m, _x, out, key=(model, name): seen.setdefault(key, []).append(out))
+        with torch.no_grad():
+            for x in images:
+                model(x)
+    for name in ("grouped", "head"):
+        ours, theirs = (torch.cat(seen[model, name]).transpose(0, 1).flatten(1)
+                        for model in (fixed, net))
+        torch.testing.assert_close(ours.mean(1), theirs.mean(1), atol=1e-4, rtol=1e-3)
+        torch.testing.assert_close(ours.std(1), theirs.std(1), atol=1e-4, rtol=1e-3)
+
+
 @pytest.mark.parametrize("n", [1, 4, 16])
 def test_a_few_images_do_no_harm(net, new_images, n):
     small = _cut(net, [0, 1, 2, 6, 7, 8])
