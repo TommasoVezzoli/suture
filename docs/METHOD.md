@@ -191,15 +191,27 @@ for each. No result of the thesis uses either.
 ### 6.3 The single pass
 
 This repair starts from two networks, before and after a cut made by any tool. It does not know the plan,
-and does not need the wiring. The convolutions and linear layers are taken in the order they run,
-from the first one that was cut. Each is fitted to the output of the same layer in the original network
-(the dense target of §6.1), restricted to the filters it kept, from the inputs it now receives.
+and does not need the wiring. The convolutions and linear layers are taken in the order they run, from the
+first one that was cut. The target of each is the output of the same layer in the original network (the
+dense target of §6.1), restricted to the filters it kept.
 
+- **Only layers that lost inputs are fitted again.** The others keep their weights, and only the mean and
+  spread of their outputs are corrected. Fitting them too helped some classifiers a little and harmed a
+  detector badly.
+- **The fit uses two sets of inputs together**: those of the original network, for the channels the layer
+  still reads, and those it now receives. The second set lets a layer make up for the errors of the layers
+  before it. Used alone it weakens rare responses, because a least-squares fit on inputs with errors
+  shrinks, and a detector lives on rare responses.
 - **Kept filters.** Pruning copies the filters it keeps, so each one is found again in the original layer
-  by its weight values. A layer trained further cannot be matched, and its filters must then be given.
+  by its weight values. A layer trained further cannot be matched, and its filters must then be given. The
+  channels a layer still reads are found in the same way; if they cannot be, the layer is fitted on the
+  inputs it now receives alone.
 - **Any operation may lie between two layers**, including products and normalisations across channels. The
-  inputs are measured on the pruned network and not derived from the original's, so the condition of §3 is
-  not needed. The repair is then approximate where such an operation changes the surviving channels.
+  inputs are measured and not derived, so the condition of §3 is not needed. The repair is then approximate
+  where such an operation changes the surviving channels.
+- **A choice made inside the network is repeated.** A two-stage detector keeps its best candidates and works
+  on them in that order. During the repair the pruned network keeps those the original kept, in the same
+  order, or the two would be compared for different objects. This covers choices made by `topk`.
 - **The ridge pulls towards the weights the layer has**: with `W₀` those weights, the penalty is
   `λ‖W − W₀‖²`. With few samples the layer stays close to what it was.
 - **The ridge is chosen for each layer.** Every fifth image is held out, five strengths from `1e-3` to `10`
@@ -213,9 +225,9 @@ from the first one that was cut. Each is fitted to the output of the same layer 
 - **Attention is repaired only in part.** Queries and keys meet in a product and a softmax, and what their
   removed dimensions contributed is not given back by fitting each of them. A cut of the feed-forward layers
   is repaired like that of any linear layer.
-- **A bias is added** to each fitted layer that has none.
-- **One pass.** Each batch stops before a layer, waits while it is fitted, and goes on through the fitted
-  layer. Every batch is then in memory at once; `low_memory` holds one, and runs the network once per layer.
+- **A bias is added** to each corrected layer that has none.
+- **One pass.** Each batch stops before a layer, waits while it is corrected, and goes on through it.
+  Every batch is then in memory at once; `low_memory` holds one, and runs the network once per layer.
 
 No result of the thesis uses this path.
 
