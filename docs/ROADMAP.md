@@ -26,13 +26,13 @@ The findings marked *fixed* are tested in [`tests/unit/test_robustness.py`](../t
 | 2 | A layer whose inputs never vary stopped the whole repair, as in the pretrained MobileNetV3-Small | fixed |
 | 3 | A network with nothing to cut came back unchanged without a warning | fixed |
 | 4 | `convert_attention` recognises neither timm nor recent Hugging Face attention, and does not say so | open |
-| 5 | Every repaired layer runs the whole network over all the images | open |
+| 5 | Every repaired layer runs the whole network over all the images | fixed in `repair`, open in `compress` |
 | 6 | A half-precision network failed in the last check | fixed |
 | 7 | Some refusals gave the wrong reason | fixed |
 | 8 | The error left in each repaired layer was computed and not returned | fixed |
 | 9 | No release on PyPI, and one Python version tested | open |
 | 10 | A norm with a built-in activation, as in most convolutional networks of timm, lost the activation when cut, so its layer was refused | fixed |
-| 11 | A layer scaled by squeeze-and-excitation is refused, which leaves out most of an EfficientNet | open |
+| 11 | A layer scaled by squeeze-and-excitation is refused, which leaves out most of an EfficientNet | `repair` handles it once another tool has cut it; open in `compress` |
 
 ## Short term
 
@@ -48,30 +48,41 @@ A network is cut correctly, or refused with a true reason.
 - The stricter test makes listing the prunable layers slower, 38 seconds against 28 on DenseNet-121 on a
   laptop CPU. That belongs to 0.4.
 
-### 0.3: repair any pruned network (in progress)
+### 0.3: repair any pruned network (done)
 
 - `suture.repair(original, pruned, images)` re-fits every layer after the first cut so that it reproduces the
   original network's outputs. It needs to know which filters each layer kept, not how the network is wired,
-  so squeeze-and-excitation and re-parameterised networks are within reach.
+  so squeeze-and-excitation, grouped and re-parameterised networks are covered.
 - The kept filters are read from the weights, because pruning tools copy the filters they keep. No tool needs
-  a helper of its own, and `kept={layer: [indices]}` serves the networks where this fails.
-- The fit is written in [`dense_target.py`](../suture/engine/dense_target.py). The public function, its tests
-  and its documentation are still to come.
-- *Done when* a network pruned by Torch-Pruning is repaired in three lines, on convolutional networks and
-  vision transformers.
+  a helper of its own.
+- [`benchmarks/repair_imagenetv2.py`](../benchmarks/repair_imagenetv2.py) measures it on eight networks cut by
+  Torch-Pruning. One pass over the images fits every layer: ResNet-50 with 256 images takes a few seconds on
+  a GPU.
+- Vision transformers are repaired well when their feed-forward layers are cut, and only in part when the
+  attention or the embedding is.
+
+Tried, and left out:
+
+- *Asking the last layer of each residual sum to cancel the error already in it.* On one draw of 256 images
+  it gained at most 0.006 in top-1 accuracy in five cases of six, and 0.03 in the sixth, a transformer cut
+  everywhere. It needs the wiring of the network. Worth another look if transformers become a target.
+- *Leaving the final layer out of the fit.* Better on some networks and worse on others, with no rule to tell
+  them apart beforehand.
 
 ### 0.4: fast
 
-- Sample the positions of large feature maps, capture several layers in one pass, and stop each pass at the
-  last layer it needs.
-- *Done when* ResNet-50 is repaired with 256 images in under a minute on one GPU, at an accuracy that does
-  not differ from the exact repair beyond the noise between calibration draws.
+- Bring `compress` and `compress_to_target` to the speed of `repair`: they still run the whole network once
+  per repaired layer. Sampled positions, ridges chosen on held-out images and the single pass would all
+  serve them. This changes their results, so the pipeline of the thesis keeps its own path.
+- *Done when* `compress` handles ResNet-50 with 256 images in under a minute on one GPU, at an accuracy that
+  does not differ from the present repair beyond the noise between calibration draws.
 
 ## Medium term
 
 ### 0.5: evidence people can compare
 
-- Full ImageNet validation on common networks: uncut, cut, BatchNorm statistics re-estimated, repaired.
+- Full ImageNet validation on common networks: uncut, cut, BatchNorm statistics re-estimated, repaired. The
+  present benchmark uses ImageNetV2, which is public but smaller.
 - A uniform cut against the searched one, to show when `compress_to_target` is worth its cost.
 - A short fine-tune from the repaired and from the unrepaired network, which the thesis left open.
 - Running time on a CPU and a GPU beside every accuracy, including where there is no gain.
