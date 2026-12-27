@@ -84,11 +84,35 @@ smallest norm, repaired in both ways with 256 images, mean of two draws:
 
 | network | parameters removed | original | repair of the thesis | repair of 0.4 |
 |---|---|---|---|---|
-| ResNet-18 | 28.0 % | 0.570 | 0.406 | **0.457** |
-| ResNet-50 | 33.4 % | 0.629 | 0.278 | **0.439** |
-| MobileNetV2 | 23.2 % | 0.589 | 0.281 | **0.448** |
+| ResNet-18 | 28.0 % | 0.570 | 0.406 | **0.450** |
+| ResNet-50 | 33.4 % | 0.629 | 0.278 | **0.451** |
+| MobileNetV2 | 23.2 % | 0.589 | 0.281 | **0.457** |
 
-- First release on PyPI.
+The single pass was also run on the cuts of the thesis
+([`benchmarks/repair_thesis_plans.py`](../benchmarks/repair_thesis_plans.py)). Full evaluation sets, same
+filters removed and same calibration images:
+
+| network | score | original | cut | repair of the thesis | repair of 0.4 |
+|---|---|---|---|---|---|
+| ResNet-20 | top-1 accuracy | 0.9184 | 0.3673 | 0.8789 | 0.8792 |
+| YOLO-NAS-Pose-N | keypoint AP | 0.6008 | 0.2388 | 0.5664 | 0.5614 |
+| RF-DETR-Large | box AP | 0.5652 | 0.3820 | 0.5265 | 0.5084 |
+
+- On detectors the single pass comes close to the repair of the thesis and does not reach it. RF-DETR-Large
+  is the wider gap, and the cause is not known.
+- A first form of the single pass fitted every layer after the cut on the inputs it now receives, and brought
+  YOLO-NAS-Pose-N to only 0.396. Two rules fixed it: only layers that lost inputs are fitted, on the
+  original inputs and the present ones together ([METHOD.md](METHOD.md) §6.3).
+- `suture.repair` was compared with the code of GRAIL on eight networks
+  ([`benchmarks/compare_grail.py`](../benchmarks/compare_grail.py)); the README has the scores.
+
+Tried, and left out:
+
+- *Fitting every later layer on both sets of inputs*, also those that lost none. Better on ResNet-20, by 0.005
+  at the cut above and by up to 0.013 at heavier ones, but YOLO-NAS-Pose-N falls to 0.506. A way to tell
+  beforehand which layers gain from it would help both.
+
+Still to do: the first release on PyPI.
 
 ## Medium term
 

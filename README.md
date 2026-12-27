@@ -28,8 +28,10 @@ are the same cut, without and with the repair.
 | YOLO-NAS-Pose-N, COCO | keypoint AP | 0.6008 | 0.2388 | **0.5664** | 30.3 % | 13.3 % |
 | RF-DETR-Large, COCO | box AP | 0.5652 | 0.3820 | **0.5265** | 16.0 % | 11.6 % |
 
-These are the results of the thesis, with its own form of the repair; the package now uses a faster and
-more accurate one ([docs/METHOD.md](https://github.com/TommasoVezzoli/suture/blob/main/docs/METHOD.md) §6). How much to cut from each layer was planned on separate labelled images. Each row is the most compressed
+These are the results of the thesis, with its own form of the repair. The package uses another one
+([docs/METHOD.md](https://github.com/TommasoVezzoli/suture/blob/main/docs/METHOD.md) §6.3), which needs only the two networks and not their wiring. It is much better
+on the ImageNet networks we tried, and a little worse on the detectors: on the same cuts it gives 0.8792 on
+ResNet-20, 0.5614 on YOLO-NAS-Pose-N and 0.5084 on RF-DETR-Large. How much to cut from each layer was planned on separate labelled images. Each row is the most compressed
 plan whose repaired score is within 0.05 of the original, picked once the scores were known. The networks
 differ in task and metric, so compare within a row only. Every plan, repair variant and
 running time is in [`thesis/results_final/RESULTS.md`](https://github.com/TommasoVezzoli/suture/blob/main/thesis/results_final/RESULTS.md).
@@ -74,7 +76,7 @@ repairs what follows. Your model is not modified.
   `ratio={"layer1.0.conv1": 0.5}` cuts only the layers you name, and `skip=[...]` protects some.
   A uniform ratio is a starting point; the next section finds one per layer.
 - **Which filters go.** The default, `selection="obc_greedy"`, removes the filters the repair can best
-  make up for. Compressing ResNet-18 with 16 images took 23 seconds on a laptop CPU, against 7 with
+  make up for. Compressing ResNet-18 with 16 images took 25 seconds on a laptop CPU, against 8 with
   `selection="l2"`, which reads only the weights.
 - **How many images.** 256 already give most of the gain on the networks of the next section, and 1,024 do
   better. With few images the repair changes the weights less. All the batches are in memory at once;
@@ -115,23 +117,29 @@ understand how the network is wired, so this also covers networks that `compress
 squeeze-and-excitation. Repair before fine-tuning: the kept filters are recognised by their weights.
 
 Top-1 accuracy on 8,000 images of ImageNetV2, after Torch-Pruning removed the filters of smallest norm from
-every layer. There is no fine-tuning. The two last columns use the same 1,024 other images, without labels:
+every layer. There is no fine-tuning. The last three columns use the same 1,024 other images, without labels:
 
-| network | parameters removed | original | cut | BatchNorm re-estimated | repaired |
-|---|---|---|---|---|---|
-| ResNet-18 | 27.4 % | 0.570 | 0.073 | 0.348 | **0.496** |
-| ResNet-50 | 26.9 % | 0.629 | 0.163 | 0.492 | **0.584** |
-| MobileNetV2 | 15.6 % | 0.589 | 0.005 | 0.300 | **0.499** |
-| MobileNetV3-Small | 15.3 % | 0.544 | 0.006 | 0.188 | **0.454** |
-| EfficientNet-B0 | 16.7 % | 0.654 | 0.002 | 0.287 | **0.554** |
-| RegNetY-400MF | 20.2 % | 0.608 | 0.002 | 0.280 | **0.501** |
-| MobileNetV4-Small | 15.9 % | 0.603 | 0.002 | 0.236 | **0.498** |
-| DeiT-Small, feed-forward layers only | 19.3 % | 0.679 | 0.521 | no BatchNorm | **0.635** |
+| network | parameters removed | original | cut | BatchNorm re-estimated | GRAIL | `suture` |
+|---|---|---|---|---|---|---|
+| ResNet-18 | 27.4 % | 0.570 | 0.073 | 0.348 | 0.473 | **0.497** |
+| ResNet-50 | 26.9 % | 0.629 | 0.163 | 0.492 | 0.578 | **0.586** |
+| MobileNetV2 | 15.6 % | 0.589 | 0.005 | 0.300 | 0.446 | **0.504** |
+| MobileNetV3-Small | 15.3 % | 0.544 | 0.006 | 0.188 | 0.300 | **0.447** |
+| EfficientNet-B0 | 16.7 % | 0.654 | 0.002 | 0.287 | 0.400 | **0.547** |
+| RegNetY-400MF | 20.2 % | 0.608 | 0.002 | 0.280 | 0.403 | **0.497** |
+| MobileNetV4-Small | 15.9 % | 0.603 | 0.002 | 0.236 | 0.319 | **0.498** |
+| DeiT-Small, feed-forward layers only | 19.3 % | 0.679 | 0.521 | no BatchNorm | 0.629 | 0.629 |
 
-Each repair took at most 10 seconds on a GPU. The last two columns are means over three draws of the images,
-and the repaired scores of one network differ by less than 0.01 between draws. Compare within a row only.
-[`benchmarks/repair_imagenetv2.py`](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/repair_imagenetv2.py) produces the table, and
-[the results file](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/results/repair_imagenetv2.json) also has the scores with 256 images.
+[GRAIL](https://arxiv.org/abs/2602.23795) is the closest published method: it also repairs a network in closed form. We ran its own code
+alone and with two forms of BatchNorm re-estimation, and show the best of the three. Its solver leaves
+grouped layers as they are, which explains part of the gap on the networks that have them, all but the
+ResNets and DeiT. On DeiT the two are level. GRAIL is also faster: at most 4 seconds on a GPU for these
+repairs, against 4 to 18 for `suture`.
+
+The last three columns are means over three draws of the images, and the scores of `suture` on one network
+differ by less than 0.01 between draws. Compare within a row only. The scripts are
+[`repair_imagenetv2.py`](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/repair_imagenetv2.py) and [`compare_grail.py`](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/compare_grail.py), and
+[the results](https://github.com/TommasoVezzoli/suture/tree/main/benchmarks/results) also have the scores with 256 images.
 In a transformer, cuts of the attention or of the embedding are repaired only in part.
 
 ### Let it choose the cuts
@@ -159,8 +167,8 @@ result.trials                   # every plan measured, with its predicted and re
 It scores the network about seven times per layer, so use a fast score. The plan is chosen on that data:
 report the final score on other data. If no plan meets the target, the network comes back uncut.
 [`examples/compress_resnet20_to_target.py`](https://github.com/TommasoVezzoli/suture/blob/main/examples/compress_resnet20_to_target.py) runs it on ResNet-20
-with a target of 0.05: 29.9 % of the parameters removed, test accuracy 0.8817. The plan of the thesis, in
-the first table, was found with the earlier repair.
+with a target of 0.05: 26.7 % of the parameters removed, test accuracy 0.8827. The plan of the thesis, in
+the first table, was found with its own repair.
 
 ### The measured pipeline of the thesis
 
@@ -197,7 +205,7 @@ how many layers of each can be cut.
 | [`scripts/`](https://github.com/TommasoVezzoli/suture/tree/main/scripts) | the five steps of the measured pipeline |
 | [`networks/`](https://github.com/TommasoVezzoli/suture/tree/main/networks) | the four networks of the thesis |
 | [`docs/`](https://github.com/TommasoVezzoli/suture/tree/main/docs) | [the method](https://github.com/TommasoVezzoli/suture/blob/main/docs/METHOD.md), [the pipeline](https://github.com/TommasoVezzoli/suture/blob/main/docs/PIPELINE.md), [the measurement protocol](https://github.com/TommasoVezzoli/suture/blob/main/docs/PROTOCOL.md), [reproducibility](https://github.com/TommasoVezzoli/suture/blob/main/docs/REPRODUCIBILITY.md), [the roadmap](https://github.com/TommasoVezzoli/suture/blob/main/docs/ROADMAP.md) |
-| [`benchmarks/`](https://github.com/TommasoVezzoli/suture/tree/main/benchmarks) | the repair of networks cut by Torch-Pruning, with its results |
+| [`benchmarks/`](https://github.com/TommasoVezzoli/suture/tree/main/benchmarks) | the repair of networks cut by Torch-Pruning, the comparison with GRAIL, and the cuts of the thesis, with results |
 | [`thesis/`](https://github.com/TommasoVezzoli/suture/tree/main/thesis) | the thesis, every measured result, and the scripts behind each table and figure |
 | [`tests/`](https://github.com/TommasoVezzoli/suture/tree/main/tests) | `pytest tests/unit` needs only the package, `tests/networks` also torchvision and timm; `tests/integration` and `tests/thesis` need the thesis environment, and skip what needs absent weights or data |
 | [`examples/`](https://github.com/TommasoVezzoli/suture/tree/main/examples) | two complete compressions of ResNet-20 |
