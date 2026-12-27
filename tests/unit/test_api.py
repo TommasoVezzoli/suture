@@ -20,9 +20,9 @@ from torch.nn.utils.parametrizations import weight_norm
 
 import suture
 from suture.algo.attention import convert_attention
-from suture.algo.scoring import select_indices_to_prune
-from suture.api import _scores
 from suture.algo.pruning import apply_plan_surgery
+from suture.algo.scoring import select_indices_to_prune
+from suture.api import _rank
 
 
 class Net(nn.Module):
@@ -94,6 +94,13 @@ def _is_the_plan_repaired(out, net, images):
     apply_plan_surgery(cut, out.plan)
     want, got = suture.repair(net, cut, images).model.state_dict(), out.model.state_dict()
     return want.keys() == got.keys() and all(torch.equal(v, got[k]) for k, v in want.items())
+
+
+def test_low_memory_gives_the_same_network(net, images):
+    ours, theirs = (suture.compress(net, images, ratio=0.5, linear=True, low_memory=low)
+                    for low in (True, False))
+    assert [i["keep"] for i in ours.plan] == [i["keep"] for i in theirs.plan]
+    torch.testing.assert_close(ours.model(images[0]), theirs.model(images[0]))
 
 
 def test_it_repairs_as_repair_does(net, images):
@@ -178,7 +185,7 @@ def test_one_ranking_serves_every_depth_of_the_search(net, images):
     """The search ranks a layer once, down to its narrowest width, and reads every
     wider cut from that ranking: each must be the set ranked for that width alone."""
     item = suture.find_prunable(net, images[0].shape)[0][1]
-    ranked = _scores(net, item, images, "obc_greedy", 3)
+    ranked, = _rank(net, [item], images, "obc_greedy", [3], low_memory=False)
     for n_keep in (3, 6, 9):
         alone = suture.compress(net, images, ratio={"conv2": 1 - n_keep / 12})
         assert select_indices_to_prune(ranked, keep_count=n_keep)[0] == alone.plan[0]["keep"]

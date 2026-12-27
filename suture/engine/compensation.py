@@ -756,13 +756,11 @@ def _saliencies(st: dict, positions: Sequence[int]) -> list[float]:
         W = st["W"].reshape(st["W"].shape[0], -1, K).index_select(1, at).permute(1, 2, 0)
         solved = torch.linalg.solve(st["S"].index_select(0, at), W)
         return (st["lam"] * (W * solved).sum(dim=(1, 2))).tolist()
-    found = []
-    for pos in positions:
-        lo = st["slot"][pos] * K
-        blk_inv = torch.linalg.inv(st["Hinv"][lo:lo + K, lo:lo + K])
-        W_B = st["W"][:, lo:lo + K]
-        found.append(float(((W_B @ blk_inv) * W_B).sum()))
-    return found
+    at = torch.tensor([st["slot"][p] for p in positions], device=st["W"].device)
+    n = st["n_axis"]
+    blocks = st["Hinv"].reshape(n, K, n, K).diagonal(dim1=0, dim2=2).permute(2, 0, 1)
+    W = st["W"].reshape(-1, n, K).index_select(1, at).permute(1, 2, 0)      # [positions, K, out]
+    return (W * torch.linalg.solve(blocks.index_select(0, at), W)).sum(dim=(1, 2)).tolist()
 
 
 def _drop_sample_block(st: dict, pos: int) -> None:

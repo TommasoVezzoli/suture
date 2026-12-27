@@ -29,7 +29,7 @@ import re
 import warnings
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import Callable, Iterable, Mapping, Sequence
+from typing import Callable, Iterable, Iterator, Mapping, Sequence
 
 import torch
 import torch.nn as nn
@@ -201,25 +201,6 @@ def _ratio_of(item: dict, ratio) -> float:
     return float(ratio.get(item["conv_name"], 0.0) if isinstance(ratio, Mapping) else ratio)
 
 
-def _greedy_scores(model: nn.Module, item: dict, images, n_keep: int, device) -> torch.Tensor:
-    """Score one layer's filters by how little their removal costs the repair.
-
-    The elimination stops at ``n_keep`` filters: later steps cannot change which
-    ones survive.
-    """
-    from suture.engine.compensation import greedy_structured_obc_order_multi
-    from suture.engine.selection import _consumer_grams, _rank_scores, _weight_scores
-
-    readers = [reader for reader in _consumer_grams(model, item, images, device=device)
-               if not reader["accumulator"].input_is_constant()]
-    if not readers:         # nothing to learn from the images: the weights decide
-        return _weight_scores(model, item)["l2"]
-    order = greedy_structured_obc_order_multi(
-        readers, l2=RIDGE, ridge_form=_RIDGE_FORM, target_keep_channels=n_keep,
-        groups=int(item.get("groups", 1)))
-    return _rank_scores(order["removal_order"], int(item["c_out"]))
-
-
 def _params(model: nn.Module) -> int:
     return sum(p.numel() for p in model.parameters())
 
@@ -273,17 +254,35 @@ def _prepare(model, images, selection, repair, linear, skip, streams):
     return net, images, [i for i in items if skip.isdisjoint(_layers(i))], refused
 
 
-def _scores(net, item, images, selection, n_keep) -> torch.Tensor:
-    """One layer's filter scores under ``selection``, valid down to ``n_keep``."""
-    from suture.engine.selection import _weight_scores
+def _rank(net, items, images, selection, n_keep, low_memory) -> Iterator[torch.Tensor]:
+    """The filter scores of each item, valid down to its number in ``n_keep``.
 
-    if selection == "obc_greedy":
-        return _greedy_scores(net, item, images, n_keep, next(net.parameters()).device)
-    scores = _weight_scores(net, item).get(selection)
-    if scores is None:
-        raise ValueError(f"selection={selection!r} does not score linear layers "
-                         f"({item['conv_name']}); use 'obc_greedy' or 'l2'.")
-    return scores
+    ``'obc_greedy'`` removes one filter at a time, the one whose removal costs the
+    readers least. It stops at ``n_keep``: later steps cannot change which survive.
+    """
+    from suture.engine.compensation import greedy_structured_obc_order_multi
+    from suture.engine.selection import _rank_scores, _weight_scores, sampled_consumer_grams
+
+    if selection != "obc_greedy":
+        for item in items:
+            scores = _weight_scores(net, item).get(selection)
+            if scores is None:
+                raise ValueError(f"selection={selection!r} does not score linear layers "
+                                 f"({item['conv_name']}); use 'obc_greedy' or 'l2'.")
+            yield scores
+        return
+    n_keep = iter(n_keep)
+    for part in ([item] for item in items) if low_memory else [items]:
+        for item, readers in zip(part, sampled_consumer_grams(net, part, images, _POSITIONS)):
+            readers = [r for r in readers if not r["accumulator"].input_is_constant()]
+            if not readers:         # nothing to learn from the images: the weights decide
+                next(n_keep)
+                yield _weight_scores(net, item)["l2"]
+                continue
+            order = greedy_structured_obc_order_multi(
+                readers, l2=RIDGE, ridge_form=_RIDGE_FORM, target_keep_channels=next(n_keep),
+                groups=int(item.get("groups", 1)))
+            yield _rank_scores(order["removal_order"], int(item["c_out"]))
 
 
 def _cut_and_repair(dense, plan, images, repair, low_memory) -> tuple[nn.Module, list, dict]:
@@ -412,13 +411,14 @@ def compress(model: nn.Module, images: Iterable[torch.Tensor], *,
             raise ValueError(f"{name!r} cannot be cut: {why}")
 
     # Every layer is ranked on the network as given, before anything is cut.
-    plan = []
+    plan, cuts = [], []
     for item in items:
         width, groups = int(item["c_out"]), int(item.get("groups", 1))
         n_keep = resolve_keep_count(width, ratio=_ratio_of(item, ratio), groups=groups)
-        if n_keep == width:
-            continue
-        scores = _scores(net, item, images, selection, n_keep)
+        if n_keep < width:
+            cuts.append((item, n_keep, groups))
+    ranked = _rank(net, [c[0] for c in cuts], images, selection, [c[1] for c in cuts], low_memory)
+    for (item, n_keep, groups), scores in zip(cuts, ranked):
         keep, _ = select_indices_to_prune(scores, keep_count=n_keep, groups=groups)
         plan.append({**item, "keep": keep})
 
@@ -555,16 +555,14 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
         return net, score, reference - score, repaired
 
     # 1. each layer alone, its filters ranked once on the network as given
+    menus = [[n for _, n in _layer_cuts(int(item["c_out"]), ratios=None, keep_points=depths,
+                                        groups=int(item.get("groups", 1)))] for item in items]
+    items, menus = [i for i, m in zip(items, menus) if m], [m for m in menus if m]
+    ranked = _rank(dense, items, images, selection, [min(m) for m in menus], low_memory)
     sensitivity, options = [], []
-    for item in items:
+    for item, widths, scores in zip(items, menus, ranked):
         name, width = item["conv_name"], int(item["c_out"])
-        groups = int(item.get("groups", 1))
-        widths = [n for _, n in _layer_cuts(width, ratios=None, keep_points=depths,
-                                            groups=groups)]
-        if not widths:
-            continue
-        scores = _scores(dense, item, images, selection, min(widths))
-        menu = []
+        groups, menu = int(item.get("groups", 1)), []
         for n_keep in widths:
             keep, _ = select_indices_to_prune(scores, keep_count=n_keep, groups=groups)
             cut = {**item, "keep": keep}
