@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               registry.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        The model registry: four networks behind one interface.
                     A registered model is four functions:
@@ -40,7 +40,7 @@ from typing import Callable, Iterator, Sequence
 import torch  # noqa: F401
 import torch.nn as nn
 
-from suture.engine.decomposition import ROUTE_GAP_GATE
+from thesis.engine.decomposition import ROUTE_GAP_GATE
 
 
 # ---------------------------------------------------------------------------
@@ -106,7 +106,7 @@ class ModelSpec:
                        the only adapter function that consumes labels. It
                        serves only the gradient-based selection metrics
                        (`taylor`, `fisher_*`, `snr`) of the selection panel
-                       (`suture.engine.selection`). The repair never reads it,
+                       (`thesis.engine.selection`). The repair never reads it,
                        and a run that selected with it is not label-free, the
                        same qualification the sensitivity table carries.
                        ``None`` (the default) makes those four streams
@@ -224,11 +224,11 @@ def _worker_main(job: dict, queue) -> None:
     _bootstrap()
     try:
         import torch as _torch
-        from suture.engine.decomposition import repair_plan_sequential
-        from suture.adapters.registry import get as _get
+        from thesis.engine.decomposition import repair_plan_sequential
+        from thesis.engine.registry import get as _get
         from suture.utils import bn_stats
-        from suture.utils.flops import conv2d_macs, linear_macs, model_macs
-        from suture.utils.phase_timer import PhaseTimer
+        from thesis.engine.flops import conv2d_macs, linear_macs, model_macs
+        from thesis.engine.phase_timer import PhaseTimer
         import time
 
         # The phase timing is taken here because it cannot be recovered from a
@@ -250,7 +250,7 @@ def _worker_main(job: dict, queue) -> None:
         if job.get("adapter_module"):
             # The child is a fresh interpreter and sees only what `_LAZY`
             # declares, so a spec registered by a module outside
-            # `suture.adapters` is found only through the module named here.
+            # `thesis.engine.registry` is found only through the module named here.
             import importlib as _il
             _il.import_module(job["adapter_module"])
         spec = _get(job["model"])
@@ -331,7 +331,7 @@ def _worker_main(job: dict, queue) -> None:
             # candidate ranking); every reported count still comes from mac_table.
             macs_aten = None
             if job.get("cost_authority"):
-                from suture.utils.flops import aten_macs
+                from thesis.engine.flops import aten_macs
                 macs_aten = int(aten_macs(model, tuple(spec.input_size), device)["total"])
 
             with _torch.inference_mode():
@@ -406,7 +406,7 @@ def run_cell_in_fresh_process(
 
     `adapter_module` names a module the child must import before it can resolve
     `model`. The child is a fresh interpreter and sees only what `_LAZY`
-    declares, so a spec registered at runtime outside `suture.adapters` must name
+    declares, so a spec registered at runtime outside `thesis.engine.registry` must name
     its module here.
 
     On a GPU the phase buckets are approximate, because nothing synchronises
@@ -440,8 +440,8 @@ def run_cell_in_fresh_process(
         RuntimeError: the worker raised, or died without returning a result.
         TimeoutError: the worker outlived `timeout`.
     """
-    from suture.engine.compensation import RIDGE_FORMS
-    from suture.utils.isolated_runner import _run_in_fresh_process
+    from suture.engine.ranking import RIDGE_FORMS
+    from thesis.engine.isolated_runner import _run_in_fresh_process
 
     if ridge_form not in RIDGE_FORMS:
         raise ValueError(f"ridge_form must be one of {RIDGE_FORMS}, got {ridge_form!r}")

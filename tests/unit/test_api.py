@@ -9,8 +9,10 @@ Description:        The one-call interface: what it cuts, what it leaves alone,
 """
 from __future__ import annotations
 
+import ast
 import copy
 import warnings
+from pathlib import Path
 
 import pytest
 import torch
@@ -432,3 +434,13 @@ def test_an_evaluation_that_trains_is_refused(net, images):
 def test_bad_searches_are_refused(net, images, score, kwargs, message):
     with pytest.raises(ValueError, match=message):
         suture.compress_to_target(net, images, lambda m: score, **kwargs)
+
+
+def test_the_package_imports_nothing_else_from_the_repository():
+    """What is installed is `suture/` alone, so it cannot need `thesis` or `networks`."""
+    package = Path(suture.__file__).parent
+    for path in package.rglob("*.py"):
+        for node in ast.walk(ast.parse(path.read_text())):
+            names = ([a.name for a in node.names] if isinstance(node, ast.Import)
+                     else [node.module or ""] if isinstance(node, ast.ImportFrom) else [])
+            assert not {n.partition(".")[0] for n in names} & {"thesis", "networks", "scripts"}, path

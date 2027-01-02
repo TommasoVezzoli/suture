@@ -53,13 +53,14 @@ if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
 # The timing columns are defined once, for this driver and `sensitivity.py`.
-from suture.engine.sensitivity import (  # noqa: E402,F401
+from thesis.engine.sensitivity import (  # noqa: E402,F401
     P, REPAIR_PHASES, REPAIR_PHASES_IMPL, TIMING_PHASES, _LEGACY_CELL_DEFAULTS,
     _assert_frozen_calib, _seeds_for, timing_columns, write_csv)
-from suture.engine.decomposition import ROUTE_GAP_GATE  # noqa: E402
-from suture.engine.compensation import LEGACY_RIDGE_FORM, RIDGE_FORMS  # noqa: E402
-from suture.engine.selection import PANEL_METRICS  # noqa: E402
-from suture.utils.jsonio import plan_digest, write_json  # noqa: E402
+from thesis.engine.decomposition import ROUTE_GAP_GATE  # noqa: E402
+from thesis.engine.compensation import LEGACY_RIDGE_FORM  # noqa: E402
+from suture.engine.ranking import RIDGE_FORMS  # noqa: E402
+from thesis.engine.selection import PANEL_METRICS  # noqa: E402
+from thesis.engine.jsonio import plan_digest, write_json  # noqa: E402
 
 
 def _load_plan(path: Path) -> tuple[list[dict], dict]:
@@ -118,8 +119,8 @@ def _restamp_from_csv(stamp: Path, csv_path: Path) -> None:
 
 
 def main() -> int:
-    from suture.engine.decomposition import REPAIR_ARMS
-    from suture.adapters import registry as R
+    from thesis.engine.decomposition import REPAIR_ARMS
+    from thesis.engine import registry as R
 
     ap = argparse.ArgumentParser(description=__doc__.split("Usage")[0])
     ap.add_argument("--model", required=True, choices=R.available())
@@ -138,7 +139,7 @@ def main() -> int:
     ap.add_argument("--varcorr-sigma", default="captured", choices=("captured", "bn"))
     ap.add_argument("--l2", type=float, default=1e-3, help="ridge coefficient")
     ap.add_argument("--ridge-form", required=True, choices=list(RIDGE_FORMS),
-                    help="how --l2 sets the ridge (engine.compensation.RIDGE_FORMS); "
+                    help="how --l2 sets the ridge (suture.engine.ranking.RIDGE_FORMS); "
                          "stamped into cell.json, and a mismatch is refused")
     ap.add_argument("--metric", required=True, choices=list(PANEL_METRICS),
                     help="the criterion that decides which filters are kept, at the "
@@ -179,8 +180,8 @@ def main() -> int:
     # --- the selection axis ---------------------------------------------------
     # Without --scores the surgery scores the weights itself. With it the kept
     # filters are resolved here, per seed, and written into the plan items.
-    from suture.engine.selection import (NATIVE_METRICS, apply_panel, check_panel_ridge,
-                                        load_panel, panel_digest, panel_for_seed)
+    from thesis.engine.selection import (
+        NATIVE_METRICS, apply_panel, check_panel_ridge, load_panel, panel_digest, panel_for_seed)
     panel = panel_sha = None
     if args.scores:
         panel_path = Path(args.scores)

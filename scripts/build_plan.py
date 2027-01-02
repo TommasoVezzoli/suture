@@ -63,11 +63,12 @@ def P(*a):
 
 
 def main() -> int:
-    from suture.engine.compensation import LEGACY_RIDGE_FORM, RIDGE_FORMS
-    from suture.engine.sensitivity import _seeds_for
+    from thesis.engine.compensation import LEGACY_RIDGE_FORM
+    from suture.engine.ranking import RIDGE_FORMS
+    from thesis.engine.sensitivity import _seeds_for
     from suture.algo.allocation import spdy_allocate
     from suture.algo.scoring import resolve_keep_count
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
 
     ap = argparse.ArgumentParser(description=__doc__.split("Usage")[0])
     ap.add_argument("--model", required=True, choices=R.available())
@@ -90,7 +91,7 @@ def main() -> int:
                          "measured candidates. Must match the run that will "
                          "report at this operating point.")
     ap.add_argument("--ridge-form", default=None, choices=list(RIDGE_FORMS),
-                    help="how --l2 sets the ridge (engine.compensation.RIDGE_FORMS). "
+                    help="how --l2 sets the ridge (suture.engine.ranking.RIDGE_FORMS). "
                          "Required with --target-damage-pp, and refused unless it "
                          "is the sensitivity table's own")
     ap.add_argument("--measure-arm", default="full",
@@ -222,8 +223,8 @@ def main() -> int:
     # --- the candidates are cut with the table's own criterion ----------------
     # Otherwise the penalties would refer to one set of filters and the measured
     # damage to another, and nothing would fail.
-    from suture.engine.selection import (NATIVE_METRICS, apply_panel, load_panel,
-                                        panel_digest, panel_for_seed)
+    from thesis.engine.selection import (
+        NATIVE_METRICS, apply_panel, load_panel, panel_digest, panel_for_seed)
 
     measure_metric = args.metric or selection_metric
     if measure_metric != selection_metric:
@@ -294,7 +295,7 @@ def main() -> int:
     # from module hooks, which miss the attention products.
     macs_cost = macs_source = macs_sha = None
     if args.objective == "macs":
-        from suture.utils.jsonio import sha256 as _sha
+        from thesis.engine.jsonio import sha256 as _sha
         macs_source = sens_path.parent / f"single_layer_macs_{args.model}.csv"
         if not macs_source.is_file():
             raise SystemExit(f"  ! --objective macs needs {macs_source}: run "
@@ -676,7 +677,7 @@ def main() -> int:
           f"the planning split, -{best['param_red_pct']:.1f} % parameters")
 
     # --- what the joint cut costs ----------------------------------------------
-    from suture.utils.flops import realized_plan_cost
+    from thesis.engine.flops import realized_plan_cost
     spec = R.get(args.model)
     model = spec.build(seed=args.seed, device=args.device)
     cost = realized_plan_cost(model, plan, input_size=tuple(spec.input_size),

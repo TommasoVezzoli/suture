@@ -7,7 +7,7 @@ Description:        The size-and-coverage report for a network: parameters,
                     buffers, MACs, and the share of parameters surgery modifies.
 
                     A thin wrapper: the arithmetic is in
-                    `suture/utils/accounting.py`.
+                    `thesis/engine/accounting.py`.
 
                     The report states the form it measured. A
                     reparameterisable network has two forms that are not the
@@ -51,8 +51,8 @@ def _say(msg: str) -> None:
 
 def _one(key: str, device: str) -> dict:
     """Build one registry model in this process and return its verified report."""
-    from suture.adapters import registry as R
-    from suture.utils.accounting import verify
+    from thesis.engine import registry as R
+    from thesis.engine.accounting import verify
 
     spec = R.get(key)
     model = spec.build(device=device)

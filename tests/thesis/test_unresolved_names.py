@@ -31,7 +31,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
 SCANNED = ("suture/**/*.py", "networks/**/*.py", "thesis/*.py",
-           "thesis/cli/*.py", "thesis/scripts/*.py", "tests/**/*.py")
+           "thesis/engine/*.py", "thesis/cli/*.py", "thesis/scripts/*.py", "tests/**/*.py")
 # Packages whose imports must resolve to a module on disk.
 CHECKED_PACKAGES = ("suture", "networks", "thesis", "scripts")
 

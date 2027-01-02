@@ -1,4 +1,4 @@
-"""Unit tests for `suture.engine.compensation`: the ridge solve, capture and
+"""Unit tests for `thesis.engine.compensation`: the ridge solve, capture and
 write-back, the sequential plan driver, and how a filter selection is named."""
 
 import copy
@@ -10,10 +10,12 @@ import torch.nn as nn
 
 from suture.algo.scoring import score_filters
 from suture.algo.surgery import slice_conv_input
-from suture.engine.compensation import SELECTIONS, _resolve_selection
-from suture.engine.compensation import (ConsumerGramAccumulator, accumulate_consumer_grams,
-                                        build_compensated_consumer, compensate_plan_sequential,
-                                        consumer_reconstruction_error)
+from suture.engine.ranking import SELECTIONS
+from thesis.engine.compensation import _resolve_selection
+from suture.engine.ranking import ConsumerGramAccumulator
+from thesis.engine.compensation import (
+    accumulate_consumer_grams, build_compensated_consumer, compensate_plan_sequential,
+    consumer_reconstruction_error)
 
 F64 = torch.float64
 

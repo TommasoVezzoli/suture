@@ -20,7 +20,8 @@ import torch
 import torch.nn as nn
 
 from suture.engine._wiring import channel_patch_rows, consumer_geometry
-from suture.engine.compensation import ConsumerGramAccumulator, accumulate_consumer_grams
+from suture.engine.ranking import ConsumerGramAccumulator
+from thesis.engine.compensation import accumulate_consumer_grams
 
 _S = importlib.util.spec_from_file_location(
     "calibration_check", Path(__file__).resolve().parents[2] / "thesis" / "scripts" / "calibration_check.py")
@@ -46,7 +47,7 @@ def test_held_out_residual_matches_a_forward_pass():
     got = cc.score(a_fit, a_held, consumer, KEEP, 1e-3, "absolute")["held_out"]
 
     from suture.engine._wiring import new_consumer_like
-    from suture.engine.compensation import build_compensated_consumer
+    from thesis.engine.compensation import build_compensated_consumer
     comp = build_compensated_consumer(new_consumer_like(consumer, c_in=len(KEEP)),
                                       a_fit, l2=1e-3, ridge_form="absolute").double()
     num = den = 0.0
@@ -136,7 +137,7 @@ def test_the_paired_capture_pairs_every_call():
     the other; with the same network on both sides it is the ordinary capture."""
     import copy
 
-    from suture.engine.decomposition import accumulate_paired_grams, accumulate_unrestricted_grams
+    from thesis.engine.decomposition import accumulate_paired_grams, accumulate_unrestricted_grams
 
     class Twice(nn.Module):
         def __init__(self):

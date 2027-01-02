@@ -1,11 +1,11 @@
 """
 ===============================================================================
 File:               latency.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        The timing loop and its summary, and the comparison of two
                     runtimes' outputs, shared by the PyTorch half of the latency
-                    readout (`suture.engine.latency`) and its ONNX Runtime half
+                    readout (`thesis.engine.latency`) and its ONNX Runtime half
                     (`scripts/ort_latency.py`); and the summary of the paired
                     GPU readout (`paired_summary`).
 
@@ -58,7 +58,7 @@ def time_calls(fn: Callable[[], object], *, n_warmup: int, n_timed: int,
 
 
 def paired_summary(dense_s: list[float], net_s: list[float], batch: int) -> dict:
-    """The paired readout of `suture.engine.latency.time_paired`: per round, the
+    """The paired readout of `thesis.engine.latency.time_paired`: per round, the
     seconds per call of the dense network and of the compressed one, timed
     back to back in alternating order. The speed-up is the median over rounds of
     their ratio, so a drift of the device moves both sides of every ratio; the

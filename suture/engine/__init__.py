@@ -3,10 +3,8 @@
 File:               __init__.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        Calibration statistics and the closed-form solve
-                    (`compensation`), the repair variants and the sequential
-                    repair of a plan (`decomposition`), the filter scores
-                    (`selection`), the single-layer sweep (`sensitivity`) and
-                    the running-time readout (`latency`).
+Description:        The ranking of the filters (`ranking`) and the repair of a
+                    pruned network against the original (`dense_target`).
+                    `_wiring` translates kept filters into kept inputs.
 ===============================================================================
 """

@@ -32,8 +32,8 @@ sys.path.insert(0, str(ROOT.parent))
 import torch                                                    # noqa: E402
 
 from suture.algo.pruning import apply_plan_surgery                 # noqa: E402
-from suture.adapters import registry as R                          # noqa: E402
-from suture.utils.flops import aten_macs, count_params           # noqa: E402
+from thesis.engine import registry as R  # noqa: E402
+from thesis.engine.flops import aten_macs, count_params  # noqa: E402
 from thesis.results_layout import (MODELS, cross_dir, ladder_csv_name,  # noqa: E402
                                         manifest_path, spec)
 
@@ -67,7 +67,7 @@ def _points(key: str, family: str = "allocated") -> list[dict]:
 
 def _pruned_model(key: str, rspec, entry, fv, device: str):
     """Rebuild the network this cell measured, from its committed plan."""
-    from suture.engine.selection import apply_panel, load_panel, panel_for_seed
+    from thesis.engine.selection import apply_panel, load_panel, panel_for_seed
 
     cell = entry["cell"]
     rows = list(csv.DictReader((cell / ladder_csv_name(key)).open()))

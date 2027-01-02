@@ -25,7 +25,7 @@ import json
 import os
 from pathlib import Path
 
-from suture.utils.jsonio import plan_digest, sha256  # noqa: F401 — read from here
+from thesis.engine.jsonio import plan_digest, sha256  # noqa: F401 — read from here
 
 ROOT = Path(__file__).resolve().parent
 FINAL = ROOT / "results_final"

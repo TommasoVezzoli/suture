@@ -112,6 +112,8 @@ Tried, and left out:
   at the cut above and by up to 0.013 at heavier ones, but YOLO-NAS-Pose-N falls to 0.506. A way to tell
   beforehand which layers gain from it would help both.
 
+- The code that only the thesis uses left the package for [`thesis/engine/`](../thesis/engine).
+
 Still to do: the first release on PyPI.
 
 ## Medium term
@@ -143,7 +145,7 @@ seven times per layer.
 
 - Tests on the oldest and newest supported Python and PyTorch.
 - Attention from timm and from current Hugging Face models.
-- Thesis-only modules out of the package; the longest functions split.
+- The longest functions split.
 - Short guides: repair a network cut by Torch-Pruning, compress a detector, export to ONNX.
 
 ## Long term

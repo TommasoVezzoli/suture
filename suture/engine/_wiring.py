@@ -5,7 +5,7 @@ Project:            suture
 Author:             Tommaso Vezzoli
 Description:        How a producer's kept channels translate into each
                     consumer's kept inputs. Used by the cut (`algo.pruning`)
-                    and by the repair (`engine.compensation`): given a
+                    and to collect what each consumer reads: given a
                     `next_layer_names` entry and the producer's keep-set, these
                     helpers return the consumer's surviving input positions and
                     the matching rows of its im2col patch matrix.

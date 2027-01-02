@@ -81,10 +81,10 @@ def _panel(key: str):
 
 def worker(key: str, todo: list[dict], device: str) -> list[dict]:
     """Count the dense network once, then each cut on a fresh copy of it."""
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     from suture.algo.pruning import apply_plan_surgery
-    from suture.engine.selection import apply_panel, load_panel, panel_for_seed
-    from suture.utils.flops import aten_macs
+    from thesis.engine.selection import apply_panel, load_panel, panel_for_seed
+    from thesis.engine.flops import aten_macs
 
     rspec = R.get(spec(key)["model"])
     seed = 0 if key == "resnet20" else None

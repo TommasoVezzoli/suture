@@ -23,7 +23,7 @@ import torch.nn as nn
 
 from suture.algo.pruning import prune_conv_layer
 from suture.algo.scoring import resolve_keep_count, select_indices_to_prune
-from suture.utils.flops import realized_plan_cost
+from thesis.engine.flops import realized_plan_cost
 
 
 # --- the resolver --------------------------------------------------------------

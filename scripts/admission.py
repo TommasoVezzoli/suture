@@ -71,8 +71,8 @@ def _pair_mass(model, items) -> tuple[int, dict]:
 def main() -> int:
     import torch.nn as nn
 
-    from suture.adapters import registry as R
-    from suture.engine.sensitivity import add_coupling_arguments, coupling
+    from thesis.engine import registry as R
+    from thesis.engine.sensitivity import add_coupling_arguments, coupling
 
     ap = argparse.ArgumentParser(description=__doc__.split("Usage")[0])
     ap.add_argument("--model", required=True, choices=R.available())

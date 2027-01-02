@@ -1,5 +1,5 @@
 """
-Tests for `suture.engine.decomposition` (the mean/correlation split of the
+Tests for `thesis.engine.decomposition` (the mean/correlation split of the
 closed-form repair, the repair arms and the plan-level driver) and for
 `suture.utils.bn_stats`, the guard that keeps BatchNorm buffer reads safe.
 
@@ -30,20 +30,14 @@ import torch
 import torch.nn as nn
 
 from suture.algo.surgery import slice_conv_input
-from suture.engine.compensation import (ConsumerGramAccumulator, accumulate_consumer_grams,
-                                        build_compensated_consumer,
-                                        compensate_plan_sequential,
-                                        consumer_reconstruction_error)
-from suture.engine.decomposition import (
-    accumulate_paired_grams,
-    accumulate_unrestricted_grams,
-    build_mean_shift_consumer,
-    decompose_consumer,
-    mean_shift_bias,
-    repair_plan_sequential,
-    residual_energy_per_channel,
-    restrict_accumulator,
-)
+from suture.engine.ranking import ConsumerGramAccumulator
+from thesis.engine.compensation import (
+    accumulate_consumer_grams, build_compensated_consumer, compensate_plan_sequential,
+    consumer_reconstruction_error)
+from thesis.engine.decomposition import (
+    accumulate_paired_grams, accumulate_unrestricted_grams, build_mean_shift_consumer,
+    decompose_consumer, mean_shift_bias, repair_plan_sequential, residual_energy_per_channel,
+    restrict_accumulator)
 from suture.utils import bn_stats
 
 
@@ -233,7 +227,7 @@ def test_mean_var_matches_both_output_moments():
     X, Y, W, b, keep_in = _joint(seed=41)
     acc = _accumulator(X, Y)
     conv = _conv_from_weight(W, b)
-    from suture.engine.decomposition import mean_var_parameters
+    from thesis.engine.decomposition import mean_var_parameters
     W_mv, b_mv, s = mean_var_parameters(acc, conv, keep_in)
 
     Yhat = W_mv @ X[keep_in] + b_mv[:, None]
@@ -252,7 +246,7 @@ def test_mean_var_reduces_to_mean_shift_at_unit_scale():
     X, Y, W, b, keep_in = _joint(seed=42)
     acc = _accumulator(X, Y)
     conv = _conv_from_weight(W, b)
-    from suture.engine.decomposition import mean_var_parameters
+    from thesis.engine.decomposition import mean_var_parameters
     n = float(acc.count)
     idx = keep_in
     x_bar = acc.x_sum[idx] / n
@@ -731,7 +725,7 @@ def test_mean_shift_bias_on_a_folded_edge_needs_the_patch():
 
 def test_mean_var_on_a_folded_edge_matches_the_pruned_geometry():
     """With the patch, the corrected weights have the pruned folded width."""
-    from suture.engine.decomposition import mean_var_parameters
+    from thesis.engine.decomposition import mean_var_parameters
 
     c_in, kh, kw, c_out = 8, 4, 4, 6
     cons = _folded_consumer(c_in, kh, kw, c_out)
@@ -759,8 +753,7 @@ def test_the_build_wrappers_FORWARD_the_patch_they_accept():
     Each builder's output is compared with the parameter function called with
     the patch, and, for the bias, with the unpatched result it must differ from.
     """
-    from suture.engine.decomposition import (build_mean_var_consumer,
-                                            mean_var_parameters)
+    from thesis.engine.decomposition import build_mean_var_consumer, mean_var_parameters
 
     c_in, kh, kw, c_out = 8, 4, 4, 6
     cons = _folded_consumer(c_in, kh, kw, c_out)

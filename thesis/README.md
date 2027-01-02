@@ -54,6 +54,7 @@ accuracy is acceptable.
 | `results_final/` | the committed evidence, one directory per network plus `cross_model/`. `results_final/RESULTS.md` states every number the thesis prints, or names the generated table it comes from |
 | `pipeline/` | the measured inputs of ResNet-20 and both detectors: admitted layers, selector panel, sensitivity table and its stamp (SimpleCNN's are in `results_final/simplecnn/sensitivity/`) |
 | `outputs/` | the results of the supplementary experiments the appendix reports |
+| `engine/` | the code of the pipeline, on top of `suture`: the repair of the thesis and its variants, the registry of networks, the counters and timers |
 | `scripts/` | the scripts that build every table and figure from the evidence, and the gates that check them |
 | `RESULT_MATRIX.md` | generated: every (network, operating point, repair variant) cell |
 

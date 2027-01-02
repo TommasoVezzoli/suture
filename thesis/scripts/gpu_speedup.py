@@ -37,7 +37,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import write_json  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 from thesis.results_layout import DETECTORS, gpu_speedup_path  # noqa: E402
 
 def _module(name: str):
@@ -82,9 +82,9 @@ def main() -> int:
     if args.random_inputs and not args.out:
         raise SystemExit("  ! --random-inputs is a smoke test: give --out, never the readout.")
 
-    from suture.adapters.registry import get
-    from suture.engine.latency import time_paired
-    from suture.utils.isolated_runner import _run_in_fresh_process
+    from thesis.engine.registry import get
+    from thesis.engine.latency import time_paired
+    from thesis.engine.isolated_runner import _run_in_fresh_process
 
     lat = _module("latency")                # the network list and the host record
     fv = lat._fill_module()

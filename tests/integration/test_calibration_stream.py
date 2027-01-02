@@ -15,7 +15,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-from suture.adapters import registry as R
+from thesis.engine import registry as R
 
 
 def _same(a, b):

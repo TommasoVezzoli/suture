@@ -42,7 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from suture.utils.jsonio import strict_load, write_json  # noqa: E402
+from thesis.engine.jsonio import strict_load, write_json  # noqa: E402
 from thesis.results_layout import VARIANTS, diagnostics_dir  # noqa: E402
 
 KIND = {"simplecnn": "cifar", "resnet20": "cifar", "yolo_nas_pose_n": "pose",
@@ -195,7 +195,7 @@ def _pack_boxes(ev) -> dict:
 
 def _worker(job: dict, queue) -> None:
     """The registry's cell worker with the metric's per-image inputs recorded."""
-    from suture.adapters import registry
+    from thesis.engine import registry
     registry._bootstrap()
     try:
         import dataclasses
@@ -293,7 +293,7 @@ def selection(C, key: str) -> list[tuple[dict, list[str], list[tuple[str, str]]]
 
 def record(key: str, device: str, smoke: bool) -> int:
     import cell_jobs as C
-    from suture.utils.isolated_runner import _run_in_fresh_process
+    from thesis.engine.isolated_runner import _run_in_fresh_process
     sel = selection(C, key)
     if smoke:
         sel = [(sel[0][0], ["full"], [])]

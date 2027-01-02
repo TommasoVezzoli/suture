@@ -1,6 +1,6 @@
 """
 Variance correction of the solved consumer weights
-(`suture.engine.compensation.variance_correct`), and how it is reached through
+(`thesis.engine.compensation.variance_correct`), and how it is reached through
 `build_compensated_consumer` and the ``full_var`` repair arm.
 
 The checks, most important first:
@@ -21,10 +21,10 @@ import pytest
 import torch
 import torch.nn as nn
 
-from suture.engine.compensation import (ConsumerGramAccumulator,
-                                        build_compensated_consumer, variance_correct)
-from suture.engine.decomposition import (REPAIR_ARMS, VARCORR_SIGMA,
-                                         repair_plan_sequential, restrict_accumulator)
+from suture.engine.ranking import ConsumerGramAccumulator
+from thesis.engine.compensation import build_compensated_consumer, variance_correct
+from thesis.engine.decomposition import (
+    REPAIR_ARMS, VARCORR_SIGMA, repair_plan_sequential, restrict_accumulator)
 
 RIDGE = 1e-12          # effectively no regularisation
 F64 = torch.float64

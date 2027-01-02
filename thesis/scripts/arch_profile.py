@@ -89,9 +89,9 @@ def main() -> int:
 def _one(key, sp, budget, args) -> int:
     import torch
     from suture.algo.pruning import apply_plan_surgery
-    from suture.adapters import registry as R
-    from suture.engine.selection import apply_panel, load_panel, panel_for_seed
-    from suture.utils.layer_profile import layer_costs
+    from thesis.engine import registry as R
+    from thesis.engine.selection import apply_panel, load_panel, panel_for_seed
+    from thesis.engine.layer_profile import layer_costs
 
     cell = allocated_dir(key, budget)
     if not cell.is_dir():
@@ -118,7 +118,7 @@ def _one(key, sp, budget, args) -> int:
     # `verify`, not `module_costs`: a committed profile must be REFUSED if
     # its partition disagrees with `flops.aten_macs`, the multiply-accumulate
     # authority, or if parameter coverage is not 100 %.
-    from suture.utils.module_costs import verify
+    from thesis.engine.module_costs import verify
     whole_dense = verify(model, rspec.input_size, device=args.device)
     # Captured BEFORE surgery: `model` is narrowed in place below, so a
     # parameter count taken afterwards is the pruned one and a coverage

@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               flops.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        Counting parameters and multiply-accumulates (MACs), and
                     pricing a pruning plan from layer shapes alone. Depends on

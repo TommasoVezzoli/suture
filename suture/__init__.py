@@ -9,12 +9,9 @@ Description:        Structured pruning with a closed-form, training-free repair.
                                  `find_prunable`, for any network
                       algo/      filter scores, the prunable layers, surgery,
                                  budget allocation, attention made cuttable
-                      engine/    calibration statistics, the closed-form solve,
-                                 the repair variants, sensitivity, latency
-                      utils/     batches, parameter and operation counts, the
-                                 fresh-process runner, normalisation guards
-                      adapters/  the registry through which the drivers in
-                                 `scripts/` reach a network
+                      engine/    the ranking of the filters and the repair
+                      utils/     batches, the tracing of the network,
+                                 normalisation guards
 ===============================================================================
 """
 __version__ = "0.4.0"

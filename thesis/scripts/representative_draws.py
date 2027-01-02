@@ -38,7 +38,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import write_json  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 
 KEY = "yolo_nas_pose_n"
 SEED = 0

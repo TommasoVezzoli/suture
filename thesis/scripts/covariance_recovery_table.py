@@ -38,7 +38,7 @@ from scipy.stats import rankdata, spearmanr
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from conditional_covariance import aggregate_by_producer  # noqa: E402
-from suture.utils.layer_profile import classify_section  # noqa: E402
+from thesis.engine.layer_profile import classify_section  # noqa: E402
 
 # `eff_rank` is the METHOD §8 predictor, carried here as a
 # competitor: it is a spectrum-concentration measure, not a conditional

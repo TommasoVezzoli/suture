@@ -190,7 +190,7 @@ def prune_producer_layer(
     train/eval flag is altered by a successful one.
 
     Which channels survive is decided by the first of these that is given:
-    `keep` (explicit indices, the route for any selector or panel),
+    `keep` (explicit indices, the route for any selector),
     `keep_count` (how many to keep) or `ratio` (fraction to remove). A count
     is turned into a number by `scoring.resolve_keep_count`, which the cost
     model also uses, so the network built and the network priced agree. When
@@ -349,10 +349,7 @@ def apply_plan_surgery(model, plan, *, device: str = "cpu",
                        selection: str | None = None) -> dict:
     """Cut every item of a plan, sharing one record of consumer input axes.
 
-    This is the cutting half of `engine.decomposition.repair_plan_sequential`
-    without the repair, for callers that need only the pruned shapes: the
-    unrepaired network, and costing or profiling a plan.
-    No calibration data is read.
+    Nothing is repaired, and no calibration data is read.
 
     Consumer offsets are positions on the producer's original output axis.
     After one producer of a concatenated input has been cut, that axis is
@@ -379,8 +376,8 @@ def apply_plan_surgery(model, plan, *, device: str = "cpu",
     if unresolved and selection is None:
         raise ValueError(
             "apply_plan_surgery: some items have no explicit `keep` and no "
-            "`selection` was given; resolve the keep-sets with the plan's panel "
-            "(selection.apply_panel) or pass the selection the plan used.")
+            "`selection` was given; give each item its `keep`, "
+            "or pass the selection the plan used.")
     consumer_states: dict[str, list[int]] = {}
     kept: dict[str, list[int]] = {}
     for item in plan:

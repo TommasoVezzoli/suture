@@ -9,6 +9,7 @@ import pytest
 import torch
 
 from suture.algo import scoring as sc
+from thesis.engine import importance as imp
 
 
 # -----------------------------------------------------------------------------
@@ -140,7 +141,7 @@ def test_a_ratio_outside_the_unit_interval_is_refused(ratio):
 def test_taylor_is_the_squared_inner_product_per_filter():
     torch.manual_seed(0)
     weight, grad = torch.randn(6, 3, 3, 3), torch.randn(6, 3, 3, 3)
-    got = sc.get_taylor_scores(weight, grad)
+    got = imp.get_taylor_scores(weight, grad)
     reference = torch.tensor([(grad[k] * weight[k]).sum() ** 2 for k in range(6)])
     assert got.shape == (6,)
     assert torch.allclose(got, reference, atol=1e-5)
@@ -150,7 +151,7 @@ def test_taylor_is_the_squared_inner_product_per_filter():
 def test_fisher_trace_sums_each_filter():
     torch.manual_seed(1)
     fisher = torch.rand(5, 4, 3, 3)
-    got = sc.get_fisher_trace_scores(fisher)
+    got = imp.get_fisher_trace_scores(fisher)
     assert got.shape == (5,)
     assert torch.allclose(got, fisher.reshape(5, -1).sum(dim=1), atol=1e-6)
 
@@ -159,7 +160,7 @@ def test_fisher_saliency_is_half_the_fisher_weighted_square_norm():
     torch.manual_seed(2)
     weight, fisher = torch.randn(7, 2, 3, 3), torch.rand(7, 2, 3, 3)
     reference = 0.5 * (fisher * weight ** 2).reshape(7, -1).sum(dim=1)
-    assert torch.allclose(sc.get_fisher_saliency_scores(weight, fisher), reference, atol=1e-6)
+    assert torch.allclose(imp.get_fisher_saliency_scores(weight, fisher), reference, atol=1e-6)
 
 
 def test_an_isotropic_fisher_makes_saliency_a_scaled_l2_energy():
@@ -168,7 +169,7 @@ def test_an_isotropic_fisher_makes_saliency_a_scaled_l2_energy():
     torch.manual_seed(3)
     weight = torch.randn(10, 4, 3, 3)
     c = 0.37
-    saliency = sc.get_fisher_saliency_scores(weight, torch.full_like(weight, c))
+    saliency = imp.get_fisher_saliency_scores(weight, torch.full_like(weight, c))
     energy = sc.get_l2_scores(weight) ** 2
     assert torch.allclose(saliency, 0.5 * c * energy, atol=1e-5)
     assert torch.equal(saliency.argsort(), energy.argsort())
@@ -178,8 +179,8 @@ def test_snr_of_one_weight_is_root_two_obd():
     # One weight per filter: SNR = |w| sqrt(F) and OBD = F w^2 / 2.
     weight = torch.tensor([3.0, -2.0]).view(2, 1, 1, 1)
     fisher = torch.tensor([4.0, 9.0]).view(2, 1, 1, 1)
-    snr = sc.get_snr_scores(weight, fisher)
-    obd = sc.get_fisher_saliency_scores(weight, fisher)
+    snr = imp.get_snr_scores(weight, fisher)
+    obd = imp.get_fisher_saliency_scores(weight, fisher)
     assert torch.allclose(snr, torch.sqrt(2 * obd), atol=1e-6)
     assert torch.allclose(snr, torch.tensor([6.0, 6.0]), atol=1e-6)
 
@@ -187,23 +188,23 @@ def test_snr_of_one_weight_is_root_two_obd():
 def test_a_statistic_of_the_wrong_shape_is_refused():
     weight = torch.randn(4, 3, 3, 3)
     with pytest.raises(ValueError, match="must match"):
-        sc.get_taylor_scores(weight, torch.randn(4, 3, 3, 2))
+        imp.get_taylor_scores(weight, torch.randn(4, 3, 3, 2))
     with pytest.raises(ValueError, match="must match"):
-        sc.get_snr_scores(weight, torch.randn(4, 2, 3, 3))
+        imp.get_snr_scores(weight, torch.randn(4, 2, 3, 3))
 
 
 def test_all_importances_at_once_agree_with_the_single_scorers():
     torch.manual_seed(5)
     weight, grad, fisher = torch.randn(8, 4, 3, 3), torch.randn(8, 4, 3, 3), torch.rand(8, 4, 3, 3)
-    table = sc.compute_filter_importances(weight, grad, fisher)
+    table = imp.compute_filter_importances(weight, grad, fisher)
     assert set(table) == {"l2", "l2_energy", "wvr", "taylor",
                           "fisher_trace", "fisher_saliency", "snr"}
     for key, value in table.items():
         assert value.shape == (8,), key
-    assert torch.allclose(table["taylor"], sc.get_taylor_scores(weight, grad))
-    assert torch.allclose(table["fisher_saliency"], sc.get_fisher_saliency_scores(weight, fisher))
+    assert torch.allclose(table["taylor"], imp.get_taylor_scores(weight, grad))
+    assert torch.allclose(table["fisher_saliency"], imp.get_fisher_saliency_scores(weight, fisher))
 
 
 def test_all_importances_need_a_conv2d_weight():
     with pytest.raises(ValueError, match="4-D"):
-        sc.compute_filter_importances(torch.randn(8, 4), torch.randn(8, 4), torch.rand(8, 4))
+        imp.compute_filter_importances(torch.randn(8, 4), torch.randn(8, 4), torch.rand(8, 4))

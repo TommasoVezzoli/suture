@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               layer_profile.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        Per-layer parameter and multiply-accumulate cost, and the
                     paired activation deviation, over Conv2d and Linear layers

@@ -22,8 +22,8 @@ import suture
 from suture.algo.discovery import conv_prunable_set
 from suture.algo.pruning import apply_plan_surgery, prune_producer_layer
 from suture.algo.scoring import select_indices_to_prune
-from suture.engine.selection import _weight_scores
-from suture.utils.flops import conv2d_macs, linear_macs, realized_plan_cost
+from suture.engine.ranking import _weight_scores
+from thesis.engine.flops import conv2d_macs, linear_macs, realized_plan_cost
 
 SIZE = (1, 3, 8, 8)
 C = 12

@@ -75,7 +75,7 @@ def load_config(model: str) -> Config:
     also uses for the task metric. The engine calls the concept `selection`, so
     the translation happens here, once, at the boundary.
     """
-    from suture.engine.compensation import LEGACY_RIDGE_FORM
+    from thesis.engine.compensation import LEGACY_RIDGE_FORM
     from thesis.results_layout import cell_path as _cell_path, inputs_dir, spec
 
     sp = spec(model)

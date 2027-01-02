@@ -39,7 +39,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
 from networks.smaller_inputs import SIDES, name_of  # noqa: E402
-from suture.utils.jsonio import strict_load, write_json  # noqa: E402
+from thesis.engine.jsonio import strict_load, write_json  # noqa: E402
 from thesis.results_layout import (allocated_dir, cross_dir,  # noqa: E402
                                         ladder_csv_name)
 
@@ -49,7 +49,7 @@ MODULE = "networks.smaller_inputs"
 
 
 def _native(key: str) -> int:
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     return int(R.get(key).input_size[-1])
 
 
@@ -124,8 +124,8 @@ def _mac_table():
 
 def _count_one(key: str, px: int) -> dict:
     import gc
-    from suture.adapters import registry as R
-    from suture.utils.flops import aten_macs, count_params
+    from thesis.engine import registry as R
+    from thesis.engine.flops import aten_macs, count_params
     rspec = R.get(key)                       # the native build, as mac_table builds it
     model = rspec.build(device="cpu")
     model.eval()
@@ -191,7 +191,7 @@ def _committed_dense(key: str) -> float:
 
 
 def _evaluate(device: str) -> int:
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     mismatches = 0
     for key in SIDES:
         ref = _committed_dense(key)

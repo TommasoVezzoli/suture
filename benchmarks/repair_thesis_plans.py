@@ -32,9 +32,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 import suture  # noqa: E402
-from suture.adapters import registry  # noqa: E402
+from thesis.engine import registry  # noqa: E402
 from suture.algo.pruning import apply_plan_surgery  # noqa: E402
-from suture.engine.selection import apply_panel, load_panel, panel_for_seed  # noqa: E402
+from thesis.engine.selection import apply_panel, load_panel, panel_for_seed  # noqa: E402
 
 #: The plan in the first table of the README, and the ranking of the filters.
 PLANS = {

@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               decomposition.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        The repair arms and the mean/correlation decomposition of
                     closed-form compensation (`docs/METHOD.md` §4–§6),
@@ -54,13 +54,9 @@ from suture.engine._wiring import (
     normalise_consumer_spec as _normalise_consumer_spec,
     producer_out_width,
 )
-from suture.engine.compensation import (
-    RIDGE_FORMS,
-    ConsumerGramAccumulator,
-    accumulate_consumer_grams,
-    build_compensated_consumer,
-    in_execution_order,
-)
+from suture.engine.ranking import RIDGE_FORMS, ConsumerGramAccumulator
+from thesis.engine.compensation import (
+    accumulate_consumer_grams, build_compensated_consumer, in_execution_order)
 from suture.utils.batches import run
 
 #: The repair arms, weakest first. ``'full_var'`` is ``'full'`` plus the variance
@@ -154,7 +150,7 @@ def accumulate_paired_grams(
         device, max_batches, forward_fn: as `compensation.accumulate_consumer_grams`.
 
     Returns:
-        A :class:`~suture.engine.compensation.ConsumerGramAccumulator` over all of
+        A :class:`~suture.engine.ranking.ConsumerGramAccumulator` over all of
         ``source_consumer``'s input channels, whose cross-moment is ``Y_dense X_srcᵀ``.
     """
     dev = (torch.device(device) if device is not None
@@ -902,7 +898,7 @@ def repair_plan_sequential(
     from suture.utils.bn_stats import (
         assert_all_eval, normalisation_scale, running_moments)
     from suture.utils.modules import get_layer, replace_layer
-    from suture.utils.phase_timer import accumulate_into as _phase
+    from thesis.engine.phase_timer import accumulate_into as _phase
 
     if arm not in REPAIR_ARMS:
         raise ValueError(f"arm must be one of {REPAIR_ARMS}, got {arm!r}.")

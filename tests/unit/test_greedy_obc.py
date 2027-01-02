@@ -12,9 +12,9 @@ import torch
 import torch.nn as nn
 
 from suture.algo.pruning import prune_conv_layer
-from suture.engine.compensation import ConsumerGramAccumulator as Acc
-from suture.engine.compensation import greedy_structured_obc_order_multi as greedy
-from suture.engine.compensation import recon_error_for_support as support_error
+from suture.engine.ranking import ConsumerGramAccumulator as Acc
+from suture.engine.ranking import greedy_structured_obc_order_multi as greedy
+from thesis.engine.compensation import recon_error_for_support as support_error
 
 F64 = torch.float64
 
@@ -267,7 +267,7 @@ def test_consumer_grams_accepts_a_cat_slice_and_reports_its_span():
     """For the second branch of a concatenation the selection module returns a
     Gram over the consumer's whole input with the branch's span, and the greedy
     ordering only removes that branch's channels."""
-    from suture.engine.selection import _consumer_grams
+    from thesis.engine.selection import _consumer_grams
 
     torch.manual_seed(0)
     net = _TwoBranchNet().eval()
@@ -283,7 +283,8 @@ def test_consumer_grams_accepts_a_cat_slice_and_reports_its_span():
 
 def test_one_pass_gives_the_statistics_of_a_pass_per_item():
     """With every position read, the one-pass collection must equal the other one."""
-    from suture.engine.selection import _consumer_grams, sampled_consumer_grams
+    from thesis.engine.selection import _consumer_grams
+    from suture.engine.ranking import sampled_consumer_grams
 
     torch.manual_seed(0)
     net = _TwoBranchNet().eval()
@@ -302,7 +303,7 @@ def test_one_pass_gives_the_statistics_of_a_pass_per_item():
 def test_act_var_reads_the_producers_rows_not_another_branchs():
     """The activation-variance score takes the producer's own rows of the Gram,
     starting at its offset."""
-    from suture.engine.selection import _act_var_from_gram
+    from thesis.engine.selection import _act_var_from_gram
 
     k, n_axis = 4, 5
     diag = torch.arange(n_axis * k, dtype=F64) * 100.0

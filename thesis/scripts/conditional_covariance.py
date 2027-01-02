@@ -47,8 +47,8 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from suture.engine._wiring import channel_patch_rows  # noqa: E402
-from suture.engine.compensation import RIDGE_FORMS  # noqa: E402
-from suture.utils.jsonio import write_json  # noqa: E402
+from suture.engine.ranking import RIDGE_FORMS  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 
 
 def _effective_rank(eigvals: torch.Tensor) -> float:
@@ -322,7 +322,7 @@ def main() -> int:
     ap.add_argument("--calib-batch-size", type=int, default=None)
     ap.add_argument("--ridge", type=float, default=1e-3, help="ridge coefficient")
     ap.add_argument("--ridge-form", required=True, choices=list(RIDGE_FORMS),
-                    help="how --ridge sets λ (engine.compensation.RIDGE_FORMS); the cells'")
+                    help="how --ridge sets λ (suture.engine.ranking.RIDGE_FORMS); the cells'")
     ap.add_argument("--seed", default=None,
                     help="CHECKPOINT seed: which trained model to load, and "
                          "which per-seed panel to read. NOT the calibration "
@@ -337,10 +337,9 @@ def main() -> int:
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
-    from suture.engine.compensation import accumulate_consumer_grams
-    from suture.adapters import registry as R
-    from suture.engine.selection import (keep_from_panel, load_panel,
-                                        panel_digest, panel_for_seed)
+    from thesis.engine.compensation import accumulate_consumer_grams
+    from thesis.engine import registry as R
+    from thesis.engine.selection import keep_from_panel, load_panel, panel_digest, panel_for_seed
     from suture.utils.modules import get_layer
 
     spec = R.get(args.model)
@@ -375,7 +374,7 @@ def main() -> int:
                            seed=args.calib_seed, device=args.device)
     n_calib = sum(int(b.shape[0]) if hasattr(b, "shape") else 1 for b in calib)
     print(f"--- calibration: {len(calib)} batches, {n_calib} images", flush=True)
-    from suture.engine.compensation import in_execution_order
+    from thesis.engine.compensation import in_execution_order
     execution_order = [i["conv_name"] for i in
                        in_execution_order(model, admitted, calib, device=args.device)]
 

@@ -43,7 +43,7 @@ sys.path.insert(0, str(ROOT.parent))
 sys.path.insert(0, str(ROOT / "scripts"))
 
 from networks.smaller_inputs import SIDES  # noqa: E402
-from suture.utils.jsonio import strict_load, write_json  # noqa: E402
+from thesis.engine.jsonio import strict_load, write_json  # noqa: E402
 from thesis.results_layout import cross_dir  # noqa: E402
 
 CONTROL = {"yolo_nas_pose_n": "params/budget_5.0", "rfdetr_large": "params/budget_1.5"}
@@ -65,7 +65,7 @@ class _One:
 
 def _worker(job: dict, queue) -> None:
     """The registry's cell worker, its one evaluation run at `job['_input_px']`."""
-    from suture.adapters import registry
+    from thesis.engine import registry
     registry._bootstrap()
     try:
         import dataclasses
@@ -84,7 +84,7 @@ def _worker(job: dict, queue) -> None:
 
 
 def _evaluate_one(C, key, net, px, device, out_dir, smoke) -> dict:
-    from suture.utils.isolated_runner import _run_in_fresh_process
+    from thesis.engine.isolated_runner import _run_in_fresh_process
     name = f"{C.tag(net)}_{px}"
     path = out_dir / key / f"{name}.json"
     if path.is_file():
@@ -146,8 +146,8 @@ def evaluate(device: str, smoke: bool, models: list[str]) -> int:
 def _count_child(key: str, objective: str, cell: str, px: int) -> int:
     import gc
     import cell_jobs as C
-    from suture.adapters import registry as R
-    from suture.utils.flops import aten_macs
+    from thesis.engine import registry as R
+    from thesis.engine.flops import aten_macs
     mt, fv = C.script("mac_table"), C.script("fill_variant_matrix")
     family = "allocated" if objective == "params" else "allocated_macs"
     entry = next(e for e in mt._points(key, family) if str(e["cell"].relative_to(ROOT)) == cell)

@@ -18,7 +18,7 @@ Description:        `python -m thesis.cli <command>`: what a model is, what has
                     `models`, `config` and `status` report what is registered
                     and committed. `cost` does compute: it builds one model
                     and reports its parameters, buffers and MACs, gated
-                    against torch's own counter by `utils.accounting.verify`.
+                    against torch's own counter by `thesis.engine.accounting.verify`.
 
                     Usage:
                       python -m thesis.cli models
@@ -94,8 +94,8 @@ def _cmd_cost(args) -> int:
     It builds exactly one model, so the operation counter's one-model-per-process
     rule holds by construction. Nothing is written.
     """
-    from suture.adapters import registry as R
-    from suture.utils.accounting import verify
+    from thesis.engine import registry as R
+    from thesis.engine.accounting import verify
     from thesis.results_layout import wiring_path
 
     sp = R.get(args.model)

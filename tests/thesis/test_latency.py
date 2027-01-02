@@ -23,9 +23,8 @@ import torch
 ROOT = Path(__file__).resolve().parents[2] / "thesis"
 sys.path.insert(0, str(ROOT))
 
-from suture.utils.latency import (  # noqa: E402
-    aggregate, compare, paired_summary, summarise, time_calls, validate,
-)
+from thesis.engine.timing import (  # noqa: E402
+    aggregate, compare, paired_summary, summarise, time_calls, validate)
 
 
 def test_summary_is_in_milliseconds_with_the_median_reported():

@@ -46,7 +46,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import write_json  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 from thesis.results_layout import (  # noqa: E402
     allocated_dir, diagnostics_dir, ladder_csv_name, spec,
 )
@@ -84,8 +84,7 @@ def _fill_module():
 def score(fit, held, consumer, keep_abs, l2: float, ridge_form: str) -> dict:
     """Solve on `fit`, score on `fit` and on `held`, with the engine's own code."""
     from suture.engine._wiring import new_consumer_like
-    from suture.engine.compensation import (
-        build_compensated_consumer, consumer_reconstruction_error)
+    from thesis.engine.compensation import build_compensated_consumer, consumer_reconstruction_error
     comp = build_compensated_consumer(
         new_consumer_like(consumer, c_in=len(keep_abs)), fit, l2=l2,
         ridge_form=ridge_form, fit_bias=True)
@@ -104,7 +103,7 @@ def capture(model, targets: list[dict], batches, accs: dict, on_batch=None) -> i
     Every call of a consumer is pooled, as the engine's own capture pools them.
     """
     import torch
-    from suture.engine.compensation import consumer_batch_rows
+    from thesis.engine.compensation import consumer_batch_rows
 
     dev = next(model.parameters()).device
     dtype = next(model.parameters()).dtype
@@ -158,12 +157,13 @@ def main() -> int:
     args = ap.parse_args()
 
     import torch
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     from suture.engine._wiring import (
         channel_patch_rows, consumer_geometry, consumer_keep_abs,
         normalise_consumer_spec, producer_out_width)
-    from suture.engine.compensation import LEGACY_RIDGE_FORM, ConsumerGramAccumulator
-    from suture.engine.selection import apply_panel, load_panel, panel_for_seed
+    from thesis.engine.compensation import LEGACY_RIDGE_FORM
+    from suture.engine.ranking import ConsumerGramAccumulator
+    from thesis.engine.selection import apply_panel, load_panel, panel_for_seed
     from suture.utils.modules import get_layer
 
     key = args.model
@@ -216,7 +216,7 @@ def main() -> int:
     dense = rspec.build(seed=seed, device=args.device).eval()
     if args.admitted:
         from suture.algo.scoring import select_indices_to_prune
-        from suture.engine.selection import _weight_scores
+        from suture.engine.ranking import _weight_scores
         from thesis.results_layout import wiring_path
         plan = []
         for item in json.loads(wiring_path(key).read_text())["admitted"]:
