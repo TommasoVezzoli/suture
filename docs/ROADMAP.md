@@ -112,6 +112,8 @@ Tried, and left out:
   at the cut above and by up to 0.013 at heavier ones, but YOLO-NAS-Pose-N falls to 0.506. A way to tell
   beforehand which layers gain from it would help both.
 
+- Both `repair` and `compress` were run on the 24 listed networks with their published weights
+  ([NETWORKS.md](NETWORKS.md)). `suture` ran on all of them; Torch-Pruning cannot cut two.
 - The code that only the thesis uses left the package for [`thesis/engine/`](../thesis/engine).
 
 Still to do: the first release on PyPI.

@@ -1,0 +1,1421 @@
+{
+ "torch": "2.11.0+cu130",
+ "torchvision": "0.26.0+cu130",
+ "timm": "1.0.32",
+ "torch_pruning": "1.6.0",
+ "gpu": {
+  "torchvision": "NVIDIA A100 80GB PCIe MIG 4g.40gb",
+  "timm": "NVIDIA A100 80GB PCIe MIG 3g.40gb"
+ },
+ "suture": "0.4.0",
+ "scored_images": 8000,
+ "calibration_images": 1024,
+ "rows": [
+  {
+   "network": "resnet18",
+   "parameters": 11689512,
+   "original": 0.569625,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 8.9,
+     "repaired_layers": 21,
+     "skipped": {},
+     "params_removed": 0.188880767648812,
+     "cut": 0.174875,
+     "batchnorm": 0.43325,
+     "repaired": 0.526,
+     "peak_gb": 9.9
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 7.2,
+     "repaired_layers": 21,
+     "skipped": {},
+     "params_removed": 0.35545812348710537,
+     "cut": 0.0305,
+     "batchnorm": 0.24225,
+     "repaired": 0.460875,
+     "peak_gb": 8.9
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 8.0,
+     "options": {},
+     "cut_layers": 8,
+     "repaired_layers": 20,
+     "skipped": {},
+     "params_removed": 0.186964862177309,
+     "cut": 0.181875,
+     "batchnorm": 0.451125,
+     "repaired": 0.52725,
+     "peak_gb": 7.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 7.3,
+     "options": {},
+     "cut_layers": 8,
+     "repaired_layers": 20,
+     "skipped": {},
+     "params_removed": 0.3744724330664958,
+     "cut": 0.006625,
+     "batchnorm": 0.2405,
+     "repaired": 0.4465,
+     "peak_gb": 6.7
+    }
+   ]
+  },
+  {
+   "network": "resnet50",
+   "parameters": 25557032,
+   "original": 0.629,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 16.6,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.1846561056072552,
+     "cut": 0.374375,
+     "batchnorm": 0.558375,
+     "repaired": 0.602875,
+     "peak_gb": 21.2
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 14.3,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.3488562365144747,
+     "cut": 0.017875,
+     "batchnorm": 0.391,
+     "repaired": 0.5595,
+     "peak_gb": 19.1
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 20.1,
+     "options": {},
+     "cut_layers": 33,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.23180993786758963,
+     "cut": 0.0085,
+     "batchnorm": 0.4645,
+     "repaired": 0.569,
+     "peak_gb": 18.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 19.4,
+     "options": {},
+     "cut_layers": 33,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.429091492314131,
+     "cut": 0.001625,
+     "batchnorm": 0.091875,
+     "repaired": 0.43925,
+     "peak_gb": 16.5
+    }
+   ]
+  },
+  {
+   "network": "mobilenet_v2",
+   "parameters": 3504872,
+   "original": 0.588625,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 5.4,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.15588814655713534,
+     "cut": 0.004625,
+     "batchnorm": 0.300875,
+     "repaired": 0.502375,
+     "peak_gb": 11.3
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 5.1,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.2980799298804635,
+     "cut": 0.00075,
+     "batchnorm": 0.042375,
+     "repaired": 0.355375,
+     "peak_gb": 10.0
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 14.0,
+     "options": {},
+     "cut_layers": 20,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.23237624655051592,
+     "cut": 0.001375,
+     "batchnorm": 0.215,
+     "repaired": 0.527375,
+     "peak_gb": 9.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 10.1,
+     "options": {},
+     "cut_layers": 20,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.44855561059005866,
+     "cut": 0.001,
+     "batchnorm": 0.01075,
+     "repaired": 0.3695,
+     "peak_gb": 7.7
+    }
+   ]
+  },
+  {
+   "network": "mobilenet_v3_small",
+   "parameters": 2542856,
+   "original": 0.543875,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 4.9,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.15336102398248264,
+     "cut": 0.006,
+     "batchnorm": 0.1885,
+     "repaired": 0.447,
+     "peak_gb": 7.2
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 4.8,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.29280069339357007,
+     "cut": 0.000625,
+     "batchnorm": 0.02575,
+     "repaired": 0.303375,
+     "peak_gb": 6.6
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 5.2,
+     "options": {},
+     "cut_layers": 13,
+     "repaired_layers": 52,
+     "skipped": {},
+     "params_removed": 0.0864343085098016,
+     "cut": 0.292375,
+     "batchnorm": 0.382,
+     "repaired": 0.502875,
+     "peak_gb": 7.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 5.2,
+     "options": {},
+     "cut_layers": 13,
+     "repaired_layers": 52,
+     "skipped": {},
+     "params_removed": 0.17423361763308653,
+     "cut": 0.0175,
+     "batchnorm": 0.1215,
+     "repaired": 0.34225,
+     "peak_gb": 7.7
+    }
+   ]
+  },
+  {
+   "network": "efficientnet_b0",
+   "parameters": 5288548,
+   "original": 0.65475,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 9.9,
+     "repaired_layers": 82,
+     "skipped": {},
+     "params_removed": 0.16694941598336632,
+     "cut": 0.002125,
+     "batchnorm": 0.28525,
+     "repaired": 0.54775,
+     "peak_gb": 15.3
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 9.2,
+     "repaired_layers": 82,
+     "skipped": {},
+     "params_removed": 0.31648762571503564,
+     "cut": 0.00075,
+     "batchnorm": 0.069,
+     "repaired": 0.388875,
+     "peak_gb": 13.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 10.8,
+     "options": {},
+     "cut_layers": 18,
+     "repaired_layers": 80,
+     "skipped": {},
+     "params_removed": 0.1125957446164807,
+     "cut": 0.596625,
+     "batchnorm": 0.5845,
+     "repaired": 0.626625,
+     "peak_gb": 15.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 11.2,
+     "options": {},
+     "cut_layers": 19,
+     "repaired_layers": 80,
+     "skipped": {},
+     "params_removed": 0.2215506033035911,
+     "cut": 0.3375,
+     "batchnorm": 0.489125,
+     "repaired": 0.563625,
+     "peak_gb": 15.7
+    }
+   ]
+  },
+  {
+   "network": "shufflenet_v2_x1_0",
+   "parameters": 2278604,
+   "original": 0.557,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "error": "ZeroDivisionError: integer division or modulo by zero",
+     "peak_gb": 0.8
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "error": "ZeroDivisionError: integer division or modulo by zero",
+     "peak_gb": 0.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 5.7,
+     "options": {},
+     "cut_layers": 18,
+     "repaired_layers": 57,
+     "skipped": {},
+     "params_removed": 0.19213255133406248,
+     "cut": 0.16,
+     "batchnorm": 0.36575,
+     "repaired": 0.4995,
+     "peak_gb": 4.1
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 6.1,
+     "options": {},
+     "cut_layers": 18,
+     "repaired_layers": 57,
+     "skipped": {},
+     "params_removed": 0.3851362500899673,
+     "cut": 0.0065,
+     "batchnorm": 0.075,
+     "repaired": 0.346375,
+     "peak_gb": 3.6
+    }
+   ]
+  },
+  {
+   "network": "squeezenet1_1",
+   "parameters": 1235496,
+   "original": 0.448875,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 2.9,
+     "repaired_layers": 26,
+     "skipped": {},
+     "params_removed": 0.15969618679461528,
+     "cut": 0.017375,
+     "batchnorm": null,
+     "repaired": 0.384875,
+     "peak_gb": 5.2
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 2.8,
+     "repaired_layers": 26,
+     "skipped": {},
+     "params_removed": 0.2993906900548444,
+     "cut": 0.00175,
+     "batchnorm": null,
+     "repaired": 0.244625,
+     "peak_gb": 4.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 4.4,
+     "options": {},
+     "cut_layers": 25,
+     "repaired_layers": 26,
+     "skipped": {},
+     "params_removed": 0.2855970395695332,
+     "cut": 0.00525,
+     "batchnorm": null,
+     "repaired": 0.339375,
+     "peak_gb": 4.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 4.6,
+     "options": {},
+     "cut_layers": 25,
+     "repaired_layers": 26,
+     "skipped": {},
+     "params_removed": 0.5338746543898159,
+     "cut": 0.001375,
+     "batchnorm": null,
+     "repaired": 0.147,
+     "peak_gb": 3.9
+    }
+   ]
+  },
+  {
+   "network": "mnasnet1_0",
+   "parameters": 4383312,
+   "original": 0.601,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 6.7,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.16162527330931498,
+     "cut": 0.21775,
+     "batchnorm": 0.476875,
+     "repaired": 0.554,
+     "peak_gb": 15.3
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 6.2,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.30752750431637077,
+     "cut": 0.004125,
+     "batchnorm": 0.2415,
+     "repaired": 0.466625,
+     "peak_gb": 13.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 10.1,
+     "options": {},
+     "cut_layers": 20,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.2280681822329782,
+     "cut": 0.0025,
+     "batchnorm": 0.39,
+     "repaired": 0.5445,
+     "peak_gb": 13.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 11.5,
+     "options": {},
+     "cut_layers": 20,
+     "repaired_layers": 53,
+     "skipped": {},
+     "params_removed": 0.4419345462974117,
+     "cut": 0.001,
+     "batchnorm": 0.061375,
+     "repaired": 0.39575,
+     "peak_gb": 10.5
+    }
+   ]
+  },
+  {
+   "network": "regnet_y_400mf",
+   "parameters": 4344144,
+   "original": 0.608125,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 9.5,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.20210840156311582,
+     "cut": 0.002125,
+     "batchnorm": 0.281125,
+     "repaired": 0.497875,
+     "peak_gb": 16.4
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 9.4,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.3806549690802147,
+     "cut": 0.001625,
+     "batchnorm": 0.03375,
+     "repaired": 0.325625,
+     "peak_gb": 14.3
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 7.2,
+     "options": {},
+     "cut_layers": 17,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.030388035019096926,
+     "cut": 0.600375,
+     "batchnorm": 0.592125,
+     "repaired": 0.605375,
+     "peak_gb": 8.1
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 7.2,
+     "options": {},
+     "cut_layers": 17,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.06079839894810113,
+     "cut": 0.483125,
+     "batchnorm": 0.567375,
+     "repaired": 0.60275,
+     "peak_gb": 7.9
+    }
+   ]
+  },
+  {
+   "network": "googlenet",
+   "parameters": 6624904,
+   "original": 0.57425,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 8.3,
+     "repaired_layers": 58,
+     "skipped": {},
+     "params_removed": 0.18044925632129916,
+     "cut": 0.256625,
+     "batchnorm": 0.44725,
+     "repaired": 0.53175,
+     "peak_gb": 11.3
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 7.7,
+     "repaired_layers": 58,
+     "skipped": {},
+     "params_removed": 0.3384273945705477,
+     "cut": 0.016625,
+     "batchnorm": 0.247375,
+     "repaired": 0.464375,
+     "peak_gb": 10.3
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 18.0,
+     "options": {},
+     "cut_layers": 57,
+     "repaired_layers": 58,
+     "skipped": {},
+     "params_removed": 0.3299699135262941,
+     "cut": 0.01225,
+     "batchnorm": 0.253,
+     "repaired": 0.456125,
+     "peak_gb": 10.4
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 19.8,
+     "options": {},
+     "cut_layers": 57,
+     "repaired_layers": 58,
+     "skipped": {},
+     "params_removed": 0.5986913923582893,
+     "cut": 0.001,
+     "batchnorm": 0.0245,
+     "repaired": 0.24525,
+     "peak_gb": 8.2
+    }
+   ]
+  },
+  {
+   "network": "convnext_tiny",
+   "parameters": 28589128,
+   "original": 0.708,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 31.0,
+     "repaired_layers": 59,
+     "skipped": {},
+     "params_removed": 0.18750820241876565,
+     "cut": 0.2975,
+     "batchnorm": null,
+     "repaired": 0.663625,
+     "peak_gb": 24.4
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 27.5,
+     "repaired_layers": 59,
+     "skipped": {},
+     "params_removed": 0.3543436511949577,
+     "cut": 0.006875,
+     "batchnorm": null,
+     "repaired": 0.593125,
+     "peak_gb": 21.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 42.6,
+     "options": {
+      "linear": true
+     },
+     "cut_layers": 18,
+     "repaired_layers": 57,
+     "skipped": {},
+     "params_removed": 0.18106953104690704,
+     "cut": 0.65125,
+     "batchnorm": null,
+     "repaired": 0.671625,
+     "peak_gb": 23.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 52.6,
+     "options": {
+      "linear": true
+     },
+     "cut_layers": 18,
+     "repaired_layers": 57,
+     "skipped": {},
+     "params_removed": 0.36219971452084865,
+     "cut": 0.49175,
+     "batchnorm": null,
+     "repaired": 0.5935,
+     "peak_gb": 21.5
+    }
+   ]
+  },
+  {
+   "network": "alexnet",
+   "parameters": 61100840,
+   "original": 0.432875,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 3.2,
+     "repaired_layers": 8,
+     "skipped": {},
+     "params_removed": 0.18508185812175415,
+     "cut": 0.2755,
+     "batchnorm": null,
+     "repaired": 0.421,
+     "peak_gb": 6.5
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 2.7,
+     "repaired_layers": 8,
+     "skipped": {},
+     "params_removed": 0.35107088544118215,
+     "cut": 0.07925,
+     "batchnorm": null,
+     "repaired": 0.374375,
+     "peak_gb": 5.9
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 4.1,
+     "options": {},
+     "cut_layers": 5,
+     "repaired_layers": 8,
+     "skipped": {},
+     "params_removed": 0.1374216622881126,
+     "cut": 0.144625,
+     "batchnorm": null,
+     "repaired": 0.387,
+     "peak_gb": 6.1
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 3.8,
+     "options": {},
+     "cut_layers": 5,
+     "repaired_layers": 8,
+     "skipped": {},
+     "params_removed": 0.27180449565014164,
+     "cut": 0.0175,
+     "batchnorm": null,
+     "repaired": 0.304875,
+     "peak_gb": 5.0
+    }
+   ]
+  },
+  {
+   "network": "vgg11_bn",
+   "parameters": 132868840,
+   "original": 0.570125,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 9.3,
+     "repaired_layers": 11,
+     "skipped": {},
+     "params_removed": 0.18859148616033672,
+     "cut": 0.41675,
+     "batchnorm": 0.46375,
+     "repaired": 0.54925,
+     "peak_gb": 12.5
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 7.8,
+     "repaired_layers": 11,
+     "skipped": {},
+     "params_removed": 0.35610067040549165,
+     "cut": 0.075,
+     "batchnorm": 0.297875,
+     "repaired": 0.514875,
+     "peak_gb": 11.3
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 13.6,
+     "options": {},
+     "cut_layers": 8,
+     "repaired_layers": 11,
+     "skipped": {},
+     "params_removed": 0.17895963417758443,
+     "cut": 0.124,
+     "batchnorm": 0.302875,
+     "repaired": 0.514875,
+     "peak_gb": 12.1
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 13.4,
+     "options": {},
+     "cut_layers": 8,
+     "repaired_layers": 11,
+     "skipped": {},
+     "params_removed": 0.35243906697762994,
+     "cut": 0.003125,
+     "batchnorm": 0.03675,
+     "repaired": 0.40675,
+     "peak_gb": 10.0
+    }
+   ]
+  },
+  {
+   "network": "timm/resnet18",
+   "parameters": 11689512,
+   "original": 0.587,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 10.8,
+     "repaired_layers": 21,
+     "skipped": {},
+     "params_removed": 0.188880767648812,
+     "cut": 0.002125,
+     "batchnorm": 0.3385,
+     "repaired": 0.504125,
+     "peak_gb": 9.9
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 8.7,
+     "repaired_layers": 21,
+     "skipped": {},
+     "params_removed": 0.35545812348710537,
+     "cut": 0.0015,
+     "batchnorm": 0.129125,
+     "repaired": 0.39525,
+     "peak_gb": 8.9
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 9.6,
+     "options": {},
+     "cut_layers": 8,
+     "repaired_layers": 20,
+     "skipped": {},
+     "params_removed": 0.186964862177309,
+     "cut": 0.36925,
+     "batchnorm": 0.49225,
+     "repaired": 0.537,
+     "peak_gb": 7.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 8.6,
+     "options": {},
+     "cut_layers": 8,
+     "repaired_layers": 20,
+     "skipped": {},
+     "params_removed": 0.3744724330664958,
+     "cut": 0.020875,
+     "batchnorm": 0.27275,
+     "repaired": 0.43825,
+     "peak_gb": 6.6
+    }
+   ]
+  },
+  {
+   "network": "timm/mobilenetv3_small_100",
+   "parameters": 2542856,
+   "original": 0.539375,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 5.3,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.15336102398248264,
+     "cut": 0.001,
+     "batchnorm": 0.13825,
+     "repaired": 0.419625,
+     "peak_gb": 7.9
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 5.1,
+     "repaired_layers": 54,
+     "skipped": {},
+     "params_removed": 0.29280069339357007,
+     "cut": 0.00125,
+     "batchnorm": 0.022625,
+     "repaired": 0.2805,
+     "peak_gb": 7.1
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 6.3,
+     "options": {},
+     "cut_layers": 14,
+     "repaired_layers": 52,
+     "skipped": {},
+     "params_removed": 0.20372290054961828,
+     "cut": 0.010875,
+     "batchnorm": 0.386875,
+     "repaired": 0.500375,
+     "peak_gb": 8.4
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 6.8,
+     "options": {},
+     "cut_layers": 14,
+     "repaired_layers": 52,
+     "skipped": {},
+     "params_removed": 0.39088882736576513,
+     "cut": 0.002625,
+     "batchnorm": 0.146375,
+     "repaired": 0.404875,
+     "peak_gb": 8.4
+    }
+   ]
+  },
+  {
+   "network": "timm/mobilenetv4_conv_small",
+   "parameters": 3774024,
+   "original": 0.603125,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 4.6,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.15866115318821505,
+     "cut": 0.002,
+     "batchnorm": 0.235375,
+     "repaired": 0.498,
+     "peak_gb": 9.0
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 4.5,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.30333961840200274,
+     "cut": 0.00075,
+     "batchnorm": 0.039,
+     "repaired": 0.327875,
+     "peak_gb": 8.0
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 8.0,
+     "options": {},
+     "cut_layers": 19,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.2534533431689888,
+     "cut": 0.001125,
+     "batchnorm": 0.34625,
+     "repaired": 0.5165,
+     "peak_gb": 8.0
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 9.5,
+     "options": {},
+     "cut_layers": 19,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.4799428938448722,
+     "cut": 0.001,
+     "batchnorm": 0.02525,
+     "repaired": 0.325875,
+     "peak_gb": 6.3
+    }
+   ]
+  },
+  {
+   "network": "timm/efficientnet_b0",
+   "parameters": 5288548,
+   "original": 0.654375,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 10.9,
+     "repaired_layers": 82,
+     "skipped": {},
+     "params_removed": 0.16694941598336632,
+     "cut": 0.002125,
+     "batchnorm": 0.285375,
+     "repaired": 0.547625,
+     "peak_gb": 16.5
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 10.0,
+     "repaired_layers": 82,
+     "skipped": {},
+     "params_removed": 0.31648762571503564,
+     "cut": 0.00075,
+     "batchnorm": 0.069,
+     "repaired": 0.388875,
+     "peak_gb": 14.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 11.7,
+     "options": {},
+     "cut_layers": 18,
+     "repaired_layers": 80,
+     "skipped": {},
+     "params_removed": 0.1125957446164807,
+     "cut": 0.5965,
+     "batchnorm": 0.58475,
+     "repaired": 0.62675,
+     "peak_gb": 17.2
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 12.3,
+     "options": {},
+     "cut_layers": 19,
+     "repaired_layers": 80,
+     "skipped": {},
+     "params_removed": 0.2215506033035911,
+     "cut": 0.33725,
+     "batchnorm": 0.48925,
+     "repaired": 0.563625,
+     "peak_gb": 17.1
+    }
+   ]
+  },
+  {
+   "network": "timm/efficientnet_lite0",
+   "parameters": 4652008,
+   "original": 0.624875,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 7.9,
+     "repaired_layers": 50,
+     "skipped": {},
+     "params_removed": 0.16330130988596747,
+     "cut": 0.093,
+     "batchnorm": 0.4,
+     "repaired": 0.555875,
+     "peak_gb": 16.5
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 7.2,
+     "repaired_layers": 50,
+     "skipped": {},
+     "params_removed": 0.30979159967050784,
+     "cut": 0.00125,
+     "batchnorm": 0.11775,
+     "repaired": 0.419125,
+     "peak_gb": 14.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 12.0,
+     "options": {},
+     "cut_layers": 19,
+     "repaired_layers": 50,
+     "skipped": {},
+     "params_removed": 0.2264114765064893,
+     "cut": 0.006375,
+     "batchnorm": 0.46225,
+     "repaired": 0.57375,
+     "peak_gb": 14.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 14.0,
+     "options": {},
+     "cut_layers": 19,
+     "repaired_layers": 50,
+     "skipped": {},
+     "params_removed": 0.43945152286926414,
+     "cut": 0.001,
+     "batchnorm": 0.107875,
+     "repaired": 0.435375,
+     "peak_gb": 11.4
+    }
+   ]
+  },
+  {
+   "network": "timm/ghostnet_100",
+   "parameters": 5182508,
+   "original": 0.604375,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 7.9,
+     "repaired_layers": 96,
+     "skipped": {},
+     "params_removed": 0.22208282167630033,
+     "cut": 0.002875,
+     "batchnorm": 0.05325,
+     "repaired": 0.369375,
+     "peak_gb": 9.6
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 7.5,
+     "repaired_layers": 96,
+     "skipped": {},
+     "params_removed": 0.41359936154464205,
+     "cut": 0.001125,
+     "batchnorm": 0.002625,
+     "repaired": 0.08225,
+     "peak_gb": 7.4
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 7.5,
+     "options": {},
+     "cut_layers": 9,
+     "repaired_layers": 77,
+     "skipped": {},
+     "params_removed": 0.19836033055810043,
+     "cut": 0.543125,
+     "batchnorm": 0.54225,
+     "repaired": 0.582125,
+     "peak_gb": 10.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 8.5,
+     "options": {},
+     "cut_layers": 9,
+     "repaired_layers": 77,
+     "skipped": {},
+     "params_removed": 0.3782712925865237,
+     "cut": 0.409125,
+     "batchnorm": 0.4155,
+     "repaired": 0.535875,
+     "peak_gb": 10.6
+    }
+   ]
+  },
+  {
+   "network": "timm/mixnet_s",
+   "parameters": 4134606,
+   "original": 0.6295,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "error": "RuntimeError: split_with_sizes expects split_sizes to sum exactly to 14 (input tensor's size at dimension 1), but got split_sizes=[8, 8]",
+     "peak_gb": 0.8
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "error": "RuntimeError: split_with_sizes expects split_sizes to sum exactly to 12 (input tensor's size at dimension 1), but got split_sizes=[8, 8]",
+     "peak_gb": 0.8
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 11.4,
+     "options": {},
+     "cut_layers": 14,
+     "repaired_layers": 107,
+     "skipped": {},
+     "params_removed": 0.12633319837488743,
+     "cut": 0.599125,
+     "batchnorm": 0.596875,
+     "repaired": 0.618375,
+     "peak_gb": 13.4
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 12.3,
+     "options": {},
+     "cut_layers": 14,
+     "repaired_layers": 107,
+     "skipped": {},
+     "params_removed": 0.252666396749775,
+     "cut": 0.542375,
+     "batchnorm": 0.55575,
+     "repaired": 0.5935,
+     "peak_gb": 13.3
+    }
+   ]
+  },
+  {
+   "network": "timm/regnety_004",
+   "parameters": 4344144,
+   "original": 0.632375,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 10.2,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.20210840156311582,
+     "cut": 0.00125,
+     "batchnorm": 0.16175,
+     "repaired": 0.45,
+     "peak_gb": 15.8
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 10.2,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.3806549690802147,
+     "cut": 0.002125,
+     "batchnorm": 0.012875,
+     "repaired": 0.15275,
+     "peak_gb": 13.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 7.7,
+     "options": {},
+     "cut_layers": 17,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.030388035019096926,
+     "cut": 0.622,
+     "batchnorm": 0.611625,
+     "repaired": 0.629,
+     "peak_gb": 7.5
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 7.8,
+     "options": {},
+     "cut_layers": 17,
+     "repaired_layers": 86,
+     "skipped": {},
+     "params_removed": 0.06079839894810113,
+     "cut": 0.597875,
+     "batchnorm": 0.594625,
+     "repaired": 0.62225,
+     "peak_gb": 7.2
+    }
+   ]
+  },
+  {
+   "network": "timm/convnext_atto",
+   "parameters": 3695520,
+   "original": 0.635875,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 17.6,
+     "repaired_layers": 41,
+     "skipped": {},
+     "params_removed": 0.1794637831753042,
+     "cut": 0.028875,
+     "batchnorm": null,
+     "repaired": 0.55175,
+     "peak_gb": 9.3
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 16.4,
+     "repaired_layers": 41,
+     "skipped": {},
+     "params_removed": 0.3412629345802485,
+     "cut": 0.001625,
+     "batchnorm": null,
+     "repaired": 0.386625,
+     "peak_gb": 8.4
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 19.2,
+     "options": {},
+     "cut_layers": 12,
+     "repaired_layers": 39,
+     "skipped": {},
+     "params_removed": 0.16249729402086854,
+     "cut": 0.38225,
+     "batchnorm": null,
+     "repaired": 0.55225,
+     "peak_gb": 9.2
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 19.8,
+     "options": {},
+     "cut_layers": 12,
+     "repaired_layers": 39,
+     "skipped": {},
+     "params_removed": 0.324994588041737,
+     "cut": 0.07025,
+     "batchnorm": null,
+     "repaired": 0.432875,
+     "peak_gb": 9.0
+    }
+   ]
+  },
+  {
+   "network": "timm/repvgg_a0",
+   "parameters": 9108968,
+   "original": 0.58925,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 10.1,
+     "repaired_layers": 45,
+     "skipped": {},
+     "params_removed": 0.18249619495863856,
+     "cut": 0.000875,
+     "batchnorm": 0.188375,
+     "repaired": 0.4195,
+     "peak_gb": 13.5
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 8.8,
+     "repaired_layers": 45,
+     "skipped": {},
+     "params_removed": 0.3410673964383232,
+     "cut": 0.001625,
+     "batchnorm": 0.018125,
+     "repaired": 0.15325,
+     "peak_gb": 12.2
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 13.7,
+     "options": {
+      "linear": true,
+      "streams": true
+     },
+     "cut_layers": 5,
+     "repaired_layers": 45,
+     "skipped": {},
+     "params_removed": 0.33449387460796876,
+     "cut": 0.0025,
+     "batchnorm": 0.1555,
+     "repaired": 0.461125,
+     "peak_gb": 12.7
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 13.6,
+     "options": {
+      "linear": true,
+      "streams": true
+     },
+     "cut_layers": 5,
+     "repaired_layers": 45,
+     "skipped": {},
+     "params_removed": 0.6019158262494719,
+     "cut": 0.00125,
+     "batchnorm": 0.00425,
+     "repaired": 0.206625,
+     "peak_gb": 9.7
+    }
+   ]
+  },
+  {
+   "network": "timm/vit_tiny_patch16_224",
+   "parameters": 5717416,
+   "original": 0.628875,
+   "runs": [
+    {
+     "test": "torch_pruning",
+     "ratio": 0.1,
+     "seconds": 4.1,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.06222041565630343,
+     "cut": 0.516625,
+     "batchnorm": null,
+     "repaired": 0.5995,
+     "peak_gb": 9.1
+    },
+    {
+     "test": "torch_pruning",
+     "ratio": 0.2,
+     "seconds": 3.9,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.12444083131260697,
+     "cut": 0.31475,
+     "batchnorm": null,
+     "repaired": 0.54475,
+     "peak_gb": 8.6
+    },
+    {
+     "test": "compress",
+     "ratio": 0.2,
+     "seconds": 7.9,
+     "options": {
+      "linear": true
+     },
+     "cut_layers": 12,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.12363277396642125,
+     "cut": 0.4345,
+     "batchnorm": null,
+     "repaired": 0.579375,
+     "peak_gb": 8.6
+    },
+    {
+     "test": "compress",
+     "ratio": 0.4,
+     "seconds": 9.7,
+     "options": {
+      "linear": true
+     },
+     "cut_layers": 12,
+     "repaired_layers": 47,
+     "skipped": {},
+     "params_removed": 0.2480736052790281,
+     "cut": 0.114375,
+     "batchnorm": null,
+     "repaired": 0.472,
+     "peak_gb": 7.5
+    }
+   ]
+  }
+ ]
+}
