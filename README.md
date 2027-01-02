@@ -155,6 +155,22 @@ differ by less than 0.01 between draws. Compare within a row only. The scripts a
 [`repair_imagenetv2.py`](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/repair_imagenetv2.py) and [`compare_grail.py`](https://github.com/TommasoVezzoli/suture/blob/main/benchmarks/compare_grail.py), and
 [the results](https://github.com/TommasoVezzoli/suture/tree/main/benchmarks/results) also have the scores with 256 images.
 
+### 24 networks of torchvision and timm
+
+Every network was cut by the same fractions, fixed beforehand, and repaired with 1,024 images. The table gives the
+top-1 accuracy lost on ImageNetV2, as the median over the networks:
+
+| cut | networks | parameters removed | lost, cut only | lost, repaired |
+|---|---|---|---|---|
+| Torch-Pruning, 10 % of the filters | 22 | 18 % | 0.538 | **0.083** |
+| Torch-Pruning, 20 % | 22 | 34 % | 0.592 | **0.219** |
+| `compress`, 20 % | 24 | 19 % | 0.338 | **0.050** |
+| `compress`, 40 % | 24 | 37 % | 0.544 | **0.160** |
+
+`compress` runs on all 24, and `repair` on the 22 that Torch-Pruning can cut. The repair helped every time, but by
+how much depends on the network: after the first cut, AlexNet stays 0.012 below its original score and GhostNet
+0.235. [docs/NETWORKS.md](https://github.com/TommasoVezzoli/suture/blob/main/docs/NETWORKS.md) has every score and the two failures.
+
 ### Object detectors
 
 Keypoint AP and box AP on the 5,000 images of COCO `val2017`, one run each:
@@ -171,7 +187,8 @@ to know how the network is wired, gives 0.566 and 0.527 on them. The gap on RF-D
 ## Limits
 
 - **The repair recovers what the remaining filters can predict**, not everything. The deeper the cut, the less
-  comes back.
+  comes back. Three of the 22 networks cut by Torch-Pruning still lose more than 0.4 of accuracy when 20 % of every
+  layer goes.
 - **It has not been compared with fine-tuning**, nor tested as a step before it.
 - **Transformers are repaired well only when their feed-forward layers are cut.** Cuts of the attention or of
   the embedding are repaired in part.

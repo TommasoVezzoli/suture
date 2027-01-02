@@ -79,7 +79,7 @@ def build(name: str):
 def cut(model: nn.Module, ratio: float) -> nn.Module:
     """A copy without the filters of smallest L2 norm, the same fraction in every layer."""
     pruned = copy.deepcopy(model)
-    left_alone = [[m for m in pruned.modules() if isinstance(m, nn.Linear)][-1]]
+    left_alone = [[m for m in pruned.modules() if isinstance(m, (nn.Conv2d, nn.Linear))][-1]]
     heads = {m.qkv: m.num_heads for m in pruned.modules() if hasattr(m, "qkv")}
     if heads:
         left_alone.append(pruned.patch_embed.proj)
