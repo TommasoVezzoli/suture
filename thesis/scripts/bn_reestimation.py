@@ -42,7 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import strict_load, write_json  # noqa: E402
+from thesis.engine.jsonio import strict_load, write_json  # noqa: E402
 from thesis.results_layout import diagnostics_dir  # noqa: E402
 
 KEY = "yolo_nas_pose_n"
@@ -98,7 +98,7 @@ def _reestimate(model, spec, job) -> dict:
 def _worker(job: dict, queue) -> None:
     """The registry's cell worker, with its one evaluation preceded by the
     re-estimation when `job['_reestimate']` is set."""
-    from suture.adapters import registry
+    from thesis.engine import registry
     registry._bootstrap()
     try:
         import dataclasses
@@ -124,7 +124,7 @@ def _worker(job: dict, queue) -> None:
 
 def _run_one(C, key, net, arm: str, reestimate: bool, device: str, out_dir: Path,
              smoke: bool) -> dict:
-    from suture.utils.isolated_runner import _run_in_fresh_process
+    from thesis.engine.isolated_runner import _run_in_fresh_process
     name = f"{C.tag(net)}_{arm}{'' if reestimate else '_control'}"
     path = out_dir / f"{name}.json"
     if path.is_file():

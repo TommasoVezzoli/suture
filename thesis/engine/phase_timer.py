@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               phase_timer.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        Wall-clock time by phase, behind the ladder's `t_*` columns.
                     A cell's total is dominated by the evaluation, which is not

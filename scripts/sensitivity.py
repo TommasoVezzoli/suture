@@ -41,14 +41,14 @@ _REPO = Path(__file__).resolve().parents[1]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-from suture.engine.compensation import RIDGE_FORMS      # noqa: E402
-from suture.engine.decomposition import REPAIR_ARMS      # noqa: E402
-from suture.engine.selection import PANEL_METRICS        # noqa: E402
-from suture.engine.sensitivity import add_coupling_arguments, run  # noqa: E402
+from suture.engine.ranking import RIDGE_FORMS  # noqa: E402
+from thesis.engine.decomposition import REPAIR_ARMS  # noqa: E402
+from thesis.engine.selection import PANEL_METRICS  # noqa: E402
+from thesis.engine.sensitivity import add_coupling_arguments, run  # noqa: E402
 
 
 def main() -> int:
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
 
     ap = argparse.ArgumentParser(description=__doc__.split("Usage")[0])
     ap.add_argument("--model", required=True, choices=R.available())
@@ -90,7 +90,7 @@ def main() -> int:
     ap.add_argument("--l2", type=float, default=1e-3,
                     help="ridge coefficient (docs/METHOD.md §9)")
     ap.add_argument("--ridge-form", required=True, choices=list(RIDGE_FORMS),
-                    help="how --l2 sets the ridge (engine.compensation.RIDGE_FORMS); "
+                    help="how --l2 sets the ridge (suture.engine.ranking.RIDGE_FORMS); "
                          "stamped into cell.json, and a mismatch is refused")
     ap.add_argument("--metric", required=True, choices=list(PANEL_METRICS),
                     help="the criterion that decides which filters are kept. "

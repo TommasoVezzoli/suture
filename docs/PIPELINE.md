@@ -14,7 +14,7 @@ choice for the measured inputs.
 
 ## 1. Register the network
 
-Networks live in `networks/`. An adapter builds a `ModelSpec` (`suture/adapters/registry.py`) out of
+Networks live in `networks/`. An adapter builds a `ModelSpec` (`thesis/engine/registry.py`) out of
 four functions and registers it; its module is added to `_LAZY` in the registry.
 
 | function | what it does |

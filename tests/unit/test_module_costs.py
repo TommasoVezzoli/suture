@@ -3,7 +3,7 @@
 File:               test_module_costs.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        Tests for `suture/utils/module_costs.py`.
+Description:        Tests for `thesis/engine/module_costs.py`.
 
                     Every test here is PROVEN TO FAIL on the fault it exists
                     to catch, by injecting that fault, because the two bugs this
@@ -23,7 +23,7 @@ import pytest
 import torch
 import torch.nn as nn
 
-from suture.utils.module_costs import _param_owners, _partition, module_costs
+from thesis.engine.module_costs import _param_owners, _partition, module_costs
 
 
 # --------------------------------------------------------------------------
@@ -109,7 +109,7 @@ def test_every_parameter_is_attributed_including_non_conv_linear():
 # End to end, against the thesis's multiply-accumulate authority.
 # --------------------------------------------------------------------------
 def test_module_costs_matches_aten_macs_on_a_small_network():
-    from suture.utils.flops import aten_macs
+    from thesis.engine.flops import aten_macs
 
     m = nn.Sequential(nn.Conv2d(3, 8, 3, padding=1), nn.BatchNorm2d(8),
                       nn.ReLU(), nn.Flatten(), nn.Linear(8 * 8 * 8, 5))
@@ -141,7 +141,7 @@ def test_multihead_attention_output_is_actually_captured():
     TUPLE, so a `torch.is_tensor(out)` guard drops it while the selection count
     still reports it as watched. That made a coverage claim false and nothing
     failed."""
-    from suture.utils.layer_profile import _primary_tensor, _weighted, activation_deviation
+    from thesis.engine.layer_profile import _primary_tensor, _weighted, activation_deviation
 
     class Net(nn.Module):
         def __init__(self):
@@ -180,7 +180,7 @@ def test_a_module_run_twice_is_paired_call_by_call():
     a cut, or a deviation between two identical networks."""
     import copy
 
-    from suture.utils.layer_profile import activation_deviation
+    from thesis.engine.layer_profile import activation_deviation
 
     class Shared(nn.Module):
         def __init__(self):
@@ -204,7 +204,7 @@ def test_a_module_run_twice_is_paired_call_by_call():
 
 
 def test_primary_tensor_handles_the_shapes_a_wider_scope_meets():
-    from suture.utils.layer_profile import _primary_tensor
+    from thesis.engine.layer_profile import _primary_tensor
 
     t = torch.zeros(3)
     assert _primary_tensor(t) is t

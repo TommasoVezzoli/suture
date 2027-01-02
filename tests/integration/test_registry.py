@@ -22,9 +22,9 @@ import pytest
 import torch
 import torch.nn as nn
 
-from suture.adapters import registry as R
+from thesis.engine import registry as R
 from suture.algo import discovery as D
-from suture.engine.decomposition import ROUTE_GAP_GATE
+from thesis.engine.decomposition import ROUTE_GAP_GATE
 from tests.integration import toy_registry_model as toy
 
 ADAPTER = "tests.integration.toy_registry_model"
@@ -252,7 +252,7 @@ def test_importing_the_registry_does_not_pull_super_gradients():
     import sys
     out = subprocess.run(
         [sys.executable, "-c",
-         "import sys, suture.adapters.registry as r; "
+         "import sys, thesis.engine.registry as r; "
          "print('super_gradients' in sys.modules)"],
         capture_output=True, text=True, cwd=str(_repo_root()))
     assert out.stdout.strip().endswith("False"), out.stdout + out.stderr
@@ -274,7 +274,7 @@ def test_the_adapter_default_draw_matches_the_frozen_row():
     flattened `conv2 -> fc1` consumer gives one Gram row per image, where a
     convolution gives one per spatial position.
     """
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     from networks import splits as S
 
     checked = 0
@@ -301,8 +301,8 @@ def test_the_selector_panel_blocks_tile_the_gram_exactly():
     greedy ranks the wrong rows without failing: on SimpleCNN's flattened
     `conv2 -> fc1`, a block of one would rank the 64 features of channel 0 alone.
     """
-    from suture.adapters import registry as R
-    from suture.engine.selection import _consumer_grams
+    from thesis.engine import registry as R
+    from thesis.engine.selection import _consumer_grams
 
     spec = R.get("simplecnn")
     model = spec.build(device="cpu")
@@ -327,8 +327,8 @@ def test_the_plan_cost_prices_a_folded_edge_by_the_BLOCK():
     The allocator budgets against this number, so it must equal what the surgery
     actually leaves, so this asserts against a hand-computed parameter count.
     """
-    from suture.adapters import registry as R
-    from suture.utils.flops import realized_plan_cost
+    from thesis.engine import registry as R
+    from thesis.engine.flops import realized_plan_cost
 
     spec = R.get("simplecnn")
     model = spec.build(device="cpu")

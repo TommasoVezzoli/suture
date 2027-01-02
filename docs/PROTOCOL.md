@@ -22,7 +22,7 @@ calibration draw and are not unseen data.
 
 | item | value |
 |---|---|
-| Isolation | one evaluation per freshly started process (`suture.adapters.registry.run_cell_in_fresh_process`) |
+| Isolation | one evaluation per freshly started process (`thesis.engine.registry.run_cell_in_fresh_process`) |
 | Admission | each candidate is cut alone to half its width and a fixed random input is forwarded; it is admitted if the forward runs and its consumers' surviving inputs equal the dense network's |
 | Repair variants | `none`, `mean_shift`, `mean_var`, `full`, `full_var`, with the propagated target |
 | Order | the order in which one forward pass executes the plan's layers |

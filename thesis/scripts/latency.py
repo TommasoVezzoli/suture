@@ -46,7 +46,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import write_json  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 from thesis.results_layout import (  # noqa: E402
     DETECTORS, cross_dir, ladder_csv_name, latency_path, manifest_path, plan_digest,
     plan_of_cell,
@@ -82,8 +82,8 @@ def _mac_reduction() -> dict:
 def networks(key: str, fv) -> list[dict]:
     """Dense, every allocated cell (parameter objective, then the MAC objective,
     each by compression), dense again; each with the job that rebuilds it."""
-    from suture.adapters.registry import get
-    from suture.engine.selection import apply_panel, load_panel, panel_for_seed
+    from thesis.engine.registry import get
+    from thesis.engine.selection import apply_panel, load_panel, panel_for_seed
 
     man = json.loads(manifest_path(key).read_text())
     macs = _mac_reduction()
@@ -196,9 +196,9 @@ def main() -> int:
                          "the others are kept")
     args = ap.parse_args()
 
-    from suture.adapters.registry import get
-    from suture.engine.latency import export_and_time
-    from suture.utils.isolated_runner import _run_in_fresh_process
+    from thesis.engine.registry import get
+    from thesis.engine.latency import export_and_time
+    from thesis.engine.isolated_runner import _run_in_fresh_process
 
     if args.random_inputs and not args.out:
         raise SystemExit("  ! --random-inputs is a smoke test: give --out, never the readout.")

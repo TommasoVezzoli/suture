@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               module_costs.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        Parameters and MACs of a whole network, broken down by
                     module with nothing unassigned.
@@ -146,7 +146,7 @@ def verify(model: nn.Module, input_size, device=None):
     Raises `AssertionError` if the totals differ, if the buckets do not add up
     to the total, or if any parameter is unattributed.
     """
-    from suture.utils.flops import aten_macs
+    from thesis.engine.flops import aten_macs
 
     costs = module_costs(model, input_size, device)
     total, cov = costs["macs_total"], costs["coverage"]

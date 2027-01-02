@@ -32,7 +32,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import write_json  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 from thesis.results_layout import (  # noqa: E402
     VARIANTS, allocated_dir, diagnostics_dir, ladder_csv_name,
 )
@@ -55,8 +55,8 @@ def _script(name: str):
 def _job(**kw) -> tuple[dict, float]:
     """The job `run_cell_in_fresh_process` builds for these arguments, and its
     timeout, captured instead of run, so every setting is the production one."""
-    from suture.adapters import registry
-    from suture.utils import isolated_runner
+    from thesis.engine import registry
+    from thesis.engine import isolated_runner
     got = {}
     real = isolated_runner._run_in_fresh_process
     isolated_runner._run_in_fresh_process = (
@@ -137,7 +137,7 @@ def _score(records: list, ann_path: str, input_px: int) -> dict:
 def _record_and_score(job: dict, queue) -> None:
     """The registry's cell worker with the metric's inputs recorded, then scored."""
     import traceback
-    from suture.adapters.registry import _bootstrap, _worker_main
+    from thesis.engine.registry import _bootstrap, _worker_main
     _bootstrap()
     try:
         import torch
@@ -179,7 +179,7 @@ def main() -> int:
     if args.only is not None and not args.out:
         raise SystemExit("  ! --only is a partial run: give --out, never the diagnostics file.")
 
-    from suture.utils.isolated_runner import _run_in_fresh_process
+    from thesis.engine.isolated_runner import _run_in_fresh_process
 
     cdir = allocated_dir(KEY, args.budget)
     stamp = json.loads((cdir / "cell.json").read_text())

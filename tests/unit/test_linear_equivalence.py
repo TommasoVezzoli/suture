@@ -34,7 +34,7 @@ import torch
 from torch import nn
 
 from suture.algo import pruning, surgery
-from suture.engine import compensation as comp
+from thesis.engine import compensation as comp
 from suture.engine._wiring import channel_patch_rows, consumer_geometry
 from suture.utils.topology import discover_consumers
 
@@ -356,7 +356,7 @@ def _one_item_plan():
 
 def _repair_both_routes(arm: str):
     """Repair the conv pair and the Linear pair with the same plan and arm."""
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     conv, lin, x_img, x_tok = _matched_pair()
     opts = dict(arm=arm, selection="l2", device="cpu", ridge_form="absolute")
@@ -380,7 +380,7 @@ def test_the_driver_repairs_both_spellings_identically(arm):
 def test_the_decomposition_runs_on_a_linear_consumer_and_matches(arm):
     """The evaluation refuses a result without its route-gap check, so a
     decomposition that failed on a Linear would block every Linear repair."""
-    from suture.engine.decomposition import ROUTE_GAP_GATE
+    from thesis.engine.decomposition import ROUTE_GAP_GATE
 
     _, _, _, _, conv_rep, lin_rep = _repair_both_routes(arm)
     dec_l = lin_rep[0]["consumers"]["cons"]["decomposition"]
@@ -404,7 +404,7 @@ def test_the_layer_residual_matches_between_routes(arm):
 def test_the_repair_arms_improve_on_no_repair_for_a_linear():
     """Guards against a driver that does nothing on a Linear, which the
     agreement tests above would not notice."""
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     objective = {}
     for arm in REPAIR_ARMS:
@@ -421,7 +421,7 @@ def test_bn_variance_correction_without_a_batchnorm_is_refused():
     """`varcorr_sigma='bn'` with `post_bn_fn=None` must raise rather than fall
     back to the captured variance, which would report the default arm under
     the ablation's name."""
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     _, lin, _, x_tok = _matched_pair()
     with pytest.raises(ValueError, match="post_bn_fn"):
@@ -447,7 +447,7 @@ def test_route_gap_is_defined_when_every_arm_reconstructs_exactly():
     at float precision relative to the output energy. When all of them are,
     vs_J is undefined (nan) and the energy-normalised gap must stand in, rather
     than an error ending the run."""
-    from suture.engine.decomposition import decompose_consumer
+    from thesis.engine.decomposition import decompose_consumer
 
     torch.manual_seed(0)
     net = LinearPair().double().eval()

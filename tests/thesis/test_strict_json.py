@@ -34,9 +34,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2] / "thesis"
 
-from suture.utils.jsonio import (  # noqa: E402
-    dumps_strict, sanitise_nonfinite, strict_load,
-)
+from thesis.engine.jsonio import dumps_strict, sanitise_nonfinite, strict_load  # noqa: E402
 
 
 def _tracked_json() -> list[Path]:
@@ -136,7 +134,7 @@ def test_dumps_strict_round_trips_finite_floats_exactly():
 
 def test_paired_flag_survives_the_null(tmp_path):
     """`null` alone does not say WHY; the flag beside it must be kept."""
-    from suture.utils.jsonio import write_json
+    from thesis.engine.jsonio import write_json
     p = tmp_path / "prop.json"
     write_json(p, {"series": {"none": [
         {"layer": "cut", "deviation": float("nan"), "paired": False},

@@ -21,7 +21,7 @@ import sys
 import pytest
 
 import tests.integration.toy_registry_model  # noqa: F401 — registers `_toy`
-from suture.adapters import registry as R
+from thesis.engine import registry as R
 
 
 def _fixture(tmp_path, *, provenance, metric="l2"):
@@ -179,7 +179,7 @@ def test_a_non_l2_table_measures_candidates_with_its_own_keep_set(tmp_path,
     would refer to different filters, and nothing would fail.
     """
     from scripts import build_plan
-    from suture.engine.selection import panel_digest
+    from thesis.engine.selection import panel_digest
 
     d = _fixture(tmp_path, provenance=PLANNING, metric="obc_greedy")
     admitted = json.loads((d / "prunable__toy.json").read_text())["admitted"]
@@ -232,12 +232,12 @@ def test_a_non_l2_table_measures_candidates_with_its_own_keep_set(tmp_path,
 
 def build_plan_registry():
     """The `registry` module object `build_plan.main` resolves at call time."""
-    from suture.adapters import registry
+    from thesis.engine import registry
     return registry
 
 
 def test_a_panel_digest_that_is_not_the_tables_is_refused(tmp_path):
-    from suture.engine.selection import panel_digest
+    from thesis.engine.selection import panel_digest
     d = _fixture(tmp_path, provenance=PLANNING, metric="obc_greedy")
     admitted = json.loads((d / "prunable__toy.json").read_text())["admitted"]
     panel = _panel(tmp_path, admitted)
@@ -282,7 +282,7 @@ def test_keep_points_round_trips_exactly_on_every_width():
     divides evenly, and fails on 103 of the 128 widths in [2, 129], so
     `--keep-points` carries the counts themselves.
     """
-    from suture.engine.sensitivity import _layer_cuts
+    from suture.algo.scoring import _layer_cuts
 
     for c_out in range(2, 130):
         want = sorted({max(1, min(c_out - 1, round(c_out * (i + 1) / 8)))
@@ -294,7 +294,7 @@ def test_keep_points_round_trips_exactly_on_every_width():
 
 
 def test_width_21_is_exact_where_the_ratio_round_trip_was_not():
-    from suture.engine.sensitivity import _layer_cuts
+    from suture.algo.scoring import _layer_cuts
     from suture.algo.scoring import resolve_keep_count
 
     cuts = _layer_cuts(21, ratios=[], keep_points=7)
@@ -304,7 +304,7 @@ def test_width_21_is_exact_where_the_ratio_round_trip_was_not():
 
 
 def test_a_shared_ratio_grid_also_carries_its_resolved_keep():
-    from suture.engine.sensitivity import _layer_cuts
+    from suture.algo.scoring import _layer_cuts
 
     from suture.algo.scoring import resolve_keep_count
 
@@ -343,7 +343,7 @@ def test_a_step_coarser_than_the_median_option_is_refused(tmp_path):
 def test_the_order_may_be_drawn_past_the_frozen_calibration_prefix():
     """Drawing past the frozen calibration prefix is served, and the prefix is the
     repair's draw: the held-out probes of the diagnostics are read there."""
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     from networks.splits import calibration_indices, frozen_order
 
     spec = R.get("resnet20")
@@ -357,7 +357,7 @@ def test_the_order_may_be_drawn_past_the_frozen_calibration_prefix():
 
 
 def test_the_repair_drivers_still_refuse_an_oversized_calibration():
-    from suture.engine.sensitivity import _assert_frozen_calib
+    from thesis.engine.sensitivity import _assert_frozen_calib
 
     _assert_frozen_calib("resnet20", 16, 32)         # the frozen 512
     with pytest.raises(SystemExit, match="frozen calibration draw is 512"):
@@ -368,7 +368,7 @@ def test_the_repair_drivers_still_refuse_an_oversized_calibration():
 # A panel is read for exactly the checkpoint the run cuts
 # ---------------------------------------------------------------------------
 def test_panel_for_seed_selects_the_checkpoint_and_refuses_a_mismatch():
-    from suture.engine.selection import panel_for_seed
+    from thesis.engine.selection import panel_for_seed
 
     layers = {"conv": {"c_out": 4, "scores": {"l2": [0.0, 1.0, 2.0, 3.0]}}}
     multi = {"seeds": {"0": {"layers": layers}, "7": {"layers": {}}}}

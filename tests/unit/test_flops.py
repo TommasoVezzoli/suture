@@ -1,5 +1,5 @@
 """
-Tests for the shared MAC/param core (`suture.utils.flops`).
+Tests for the shared MAC/param core (`thesis.engine.flops`).
 
 `conv2d_macs(divide_groups=True, mul_batch=False)` must reproduce the exact
 formula `yolo_runner.total_conv_macs` used inline — groups-aware, per-sample —
@@ -7,16 +7,14 @@ and the oracle is recomputed here from output shapes via independent hooks
 rather than from the implementation under test.
 
 The authority for a REPORTED operation count is `flops.aten_macs`, gated by
-`utils.accounting.verify`. Nothing here may be quoted.
+`thesis.engine.accounting.verify`. Nothing here may be quoted.
 """
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from suture.utils.flops import (
-    count_params, conv2d_macs, model_macs, realized_plan_cost,
-)
+from thesis.engine.flops import count_params, conv2d_macs, model_macs, realized_plan_cost
 
 
 class GroupedNet(nn.Module):
@@ -224,7 +222,7 @@ def test_linear_macs_counts_every_position_a_linear_is_applied_at():
     """
     import torch.nn as nn
 
-    from suture.utils.flops import conv2d_macs, linear_macs, model_macs
+    from thesis.engine.flops import conv2d_macs, linear_macs, model_macs
 
     class Tokens(nn.Module):
         def __init__(self):
@@ -256,7 +254,7 @@ def test_realized_plan_cost_prices_a_linear_producer_like_the_real_surgery():
     import torch.nn as nn
 
     from suture.algo.pruning import prune_producer_layer
-    from suture.utils.flops import linear_macs, realized_plan_cost
+    from thesis.engine.flops import linear_macs, realized_plan_cost
 
     class FFN(nn.Module):
         def __init__(self):
@@ -297,7 +295,7 @@ def test_realized_plan_cost_charges_a_non_batchnorm_sibling_norm():
     import torch.nn as nn
 
     from suture.algo.pruning import prune_producer_layer
-    from suture.utils.flops import realized_plan_cost
+    from thesis.engine.flops import realized_plan_cost
 
     class ConvLN(nn.Module):
         """`conv -> channel LayerNorm -> act -> conv`, RF-DETR's `ConvX` shape."""
@@ -338,7 +336,7 @@ def test_realized_plan_cost_charges_a_module_invoked_several_times_per_forward()
     import torch.nn as nn
 
     from suture.algo.pruning import prune_producer_layer
-    from suture.utils.flops import linear_macs, realized_plan_cost
+    from thesis.engine.flops import linear_macs, realized_plan_cost
 
     class Shared(nn.Module):
         """`fc1 -> fc2` applied to THREE separate token groups in one forward."""
@@ -380,7 +378,7 @@ def test_realized_plan_cost_counts_a_sequence_first_linears_positions():
     import torch.nn as nn
 
     from suture.algo.pruning import prune_producer_layer
-    from suture.utils.flops import linear_macs, realized_plan_cost
+    from thesis.engine.flops import linear_macs, realized_plan_cost
 
     class SeqFirst(nn.Module):
         """``[B, T, C]`` in, ``fc1 -> fc2`` applied sequence-first."""
@@ -415,7 +413,7 @@ def test_linear_macs_counts_a_window_axis_not_just_the_token_axis():
     """
     import torch
     import torch.nn as nn
-    from suture.utils.flops import linear_macs
+    from thesis.engine.flops import linear_macs
 
     class Windowed(nn.Module):
         """[B, 8, C] -> four windows of two tokens -> one Linear -> back."""
@@ -452,7 +450,7 @@ def test_aten_macs_is_unchanged_by_a_bias():
     figure per operating point on the strength of this.
     """
     import torch.nn as nn
-    from suture.utils.flops import aten_macs
+    from thesis.engine.flops import aten_macs
 
     def net(bias):
         return nn.Sequential(nn.Conv2d(3, 8, 3, padding=1, bias=bias),
@@ -477,7 +475,7 @@ def test_aten_macs_counts_attention_products_against_hand_arithmetic():
     import torch
     import torch.nn as nn
     import torch.nn.functional as F
-    from suture.utils.flops import aten_macs
+    from thesis.engine.flops import aten_macs
 
     b, h, t, dh = 2, 3, 64, 16
 

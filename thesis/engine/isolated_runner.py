@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               isolated_runner.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        Run one job in a fresh interpreter, and report a killed
                     child as a death rather than waiting out its timeout.
@@ -9,9 +9,9 @@ Description:        Run one job in a fresh interpreter, and report a killed
                     Every evaluation runs in a process of its own, so no
                     wall-clock figure or metric depends on what ran before it in
                     the same interpreter;
-                    `adapters.registry.run_cell_in_fresh_process` is the caller.
+                    `thesis.engine.registry.run_cell_in_fresh_process` is the caller.
                     Model-agnostic: nothing here imports `super_gradients` or
-                    `suture.adapters`, because the registry imports this module
+                    `thesis.engine.registry`, because the registry imports this module
                     and must not pay for a detector stack to do so.
 ===============================================================================
 """

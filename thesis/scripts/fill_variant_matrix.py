@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.engine.compensation import LEGACY_RIDGE_FORM  # noqa: E402
+from thesis.engine.compensation import LEGACY_RIDGE_FORM  # noqa: E402
 from thesis.results_layout import (  # noqa: E402
     ORDER, VARIANTS, manifest_path, plan_of_cell, sensitivity_dir, sha256, spec,
 )

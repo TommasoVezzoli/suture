@@ -3,7 +3,7 @@
 File:               test_accounting.py
 Project:            suture
 Author:             Tommaso Vezzoli
-Description:        Tests for `suture.utils.accounting`.
+Description:        Tests for `thesis.engine.accounting`.
 
                     Each check in `verify` is also exercised with a planted
                     fault, so a check that never fires cannot pass unnoticed.
@@ -22,7 +22,7 @@ import copy
 import pytest
 import torch.nn as nn
 
-from suture.utils import accounting as acc
+from thesis.engine import accounting as acc
 
 INPUT = (1, 3, 8, 8)
 

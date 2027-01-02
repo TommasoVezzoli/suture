@@ -87,7 +87,7 @@ def main() -> int:
     ap.add_argument("--device", default="cpu")
     args = ap.parse_args()
 
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
 
     rec = {
         "_produced_by": "scripts/reachable_mass.py",

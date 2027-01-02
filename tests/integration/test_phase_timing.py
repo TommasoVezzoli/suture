@@ -33,7 +33,7 @@ def _plan():
 # The primitive
 # ---------------------------------------------------------------------------
 def test_accumulate_into_is_additive_and_tolerates_a_none_bucket():
-    from suture.utils.phase_timer import accumulate_into
+    from thesis.engine.phase_timer import accumulate_into
 
     bucket: dict = {}
     for _ in range(3):
@@ -46,7 +46,7 @@ def test_accumulate_into_is_additive_and_tolerates_a_none_bucket():
 
 
 def test_as_dict_reports_the_unaccounted_remainder():
-    from suture.utils.phase_timer import PhaseTimer
+    from thesis.engine.phase_timer import PhaseTimer
 
     pt = PhaseTimer()
     with pt("capture"):
@@ -62,7 +62,7 @@ def test_as_dict_reports_the_unaccounted_remainder():
 # The repair's own split
 # ---------------------------------------------------------------------------
 def test_repair_reports_every_phase_and_accounts_for_its_wall_clock():
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     model = toy.build()
     model.eval()
@@ -87,7 +87,7 @@ def test_the_zero_shot_arm_reports_no_solve():
     That is the control the repaired arms' timings are read against: the
     difference between the two rows is the repair and nothing else.
     """
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     model = toy.build()
     model.eval()
@@ -100,7 +100,7 @@ def test_the_zero_shot_arm_reports_no_solve():
 
 def test_timings_are_optional_and_change_nothing():
     """The uninstrumented call must stay the same code path."""
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     outs = []
     for timings in (None, {}):
@@ -119,7 +119,7 @@ def test_timings_are_optional_and_change_nothing():
 # The cell, through the fresh process, and the ladder's columns
 # ---------------------------------------------------------------------------
 def test_a_cell_returns_the_phase_split_and_the_ladder_turns_it_into_columns():
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     from scripts.ladder import REPAIR_PHASES, TIMING_PHASES, timing_columns
 
     res = R.run_cell_in_fresh_process("_toy", metric="l2", plan=_plan(), arm="full",
@@ -150,7 +150,7 @@ def test_the_normalisation_lookup_is_charged_to_whoever_asked_for_it():
     The invariant is a consistency one, which is why it is testable at all: the
     repair's core cost cannot depend on whether the instrument is running.
     """
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     plan = _plan()
     core = {}
@@ -177,7 +177,7 @@ def test_varcorr_bn_charges_the_lookup_to_the_repair_instead():
     The other half of the attribution rule: the lookup is the repair's cost exactly
     when the repair is what asked for it.
     """
-    from suture.engine.decomposition import repair_plan_sequential
+    from thesis.engine.decomposition import repair_plan_sequential
 
     model = toy.build()
     model.eval()
@@ -198,7 +198,7 @@ def test_a_cell_reports_a_synchronised_intervention_and_both_totals():
     calibrate through repair with a synchronise on each side, so on a GPU it also
     absorbs the launch-queue drain that the per-phase buckets cannot see.
     """
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     from scripts.ladder import REPAIR_PHASES_IMPL, timing_columns
 
     res = R.run_cell_in_fresh_process("_toy", metric="l2", plan=_plan(), arm="full",
@@ -217,7 +217,7 @@ def test_a_dense_cell_reports_no_intervention():
 
     Zero would read as "the repair was free"; empty reads as "there was none".
     """
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     from scripts.ladder import timing_columns
 
     res = R.run_cell_in_fresh_process("_toy", metric="l2", adapter_module=ADAPTER, timeout=600, ridge_form="absolute")

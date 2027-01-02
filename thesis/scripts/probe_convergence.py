@@ -25,7 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import strict_load, write_json  # noqa: E402
+from thesis.engine.jsonio import strict_load, write_json  # noqa: E402
 from thesis.results_layout import diagnostics_dir  # noqa: E402
 
 PROBE_RE = re.compile(r"^(?P<stem>activation_propagation_single_.+)_probe(?P<n>\d+)\.json$")

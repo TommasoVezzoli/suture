@@ -44,7 +44,7 @@ def main() -> int:
                     help="relative difference to the reference the graph must meet")
     ap.add_argument("--selection", action="store_true",
                     help="the network selects its outputs by a data-dependent top-k "
-                         "(`ModelSpec.selection_boundary`); see `utils.latency.aggregate`")
+                         "(`ModelSpec.selection_boundary`); see `thesis.engine.timing.aggregate`")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
 
@@ -53,7 +53,7 @@ def main() -> int:
     import numpy as np
     import onnxruntime as ort
     sys.path.insert(1, str(ROOT.parent))
-    from suture.utils.latency import aggregate, time_calls, validate
+    from thesis.engine.timing import aggregate, time_calls, validate
     if "torch" in sys.modules:
         raise SystemExit("  ! torch was imported into the ONNX Runtime process.")
 

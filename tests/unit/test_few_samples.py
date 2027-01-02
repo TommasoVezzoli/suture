@@ -17,8 +17,9 @@ import torch
 import torch.nn as nn
 
 import suture
-from suture.engine import compensation as C
-from suture.engine.decomposition import (
+from suture.engine import ranking
+from thesis.engine import compensation as C
+from thesis.engine.decomposition import (
     repair_plan_sequential, residual_energy_per_channel, restrict_accumulator)
 
 K, CHANNELS, D = 4, 15, 60
@@ -26,8 +27,8 @@ KW = dict(l2=1e-3, ridge_form="relative")
 
 
 def _accumulator(monkeypatch, *, large, batches):
-    monkeypatch.setattr(C, "LARGE_INPUT", 0 if large else 10**9)
-    acc = C.ConsumerGramAccumulator(D, batches[0][1].shape[0])
+    monkeypatch.setattr(ranking, "LARGE_INPUT", 0 if large else 10**9)
+    acc = ranking.ConsumerGramAccumulator(D, batches[0][1].shape[0])
     for X, Y in batches:
         acc.update(X, Y)
     return acc
@@ -83,7 +84,7 @@ def test_the_residual_is_the_same(pair):
 @pytest.mark.parametrize("span, groups", [((0, CHANNELS), 1), ((0, CHANNELS), 3), ((2, 9), 1)])
 def test_the_greedy_removes_the_same_channels_at_the_same_cost(pair, fit_bias, span, groups):
     few, gram = pair
-    got, want = (C.greedy_structured_obc_order_multi(
+    got, want = (ranking.greedy_structured_obc_order_multi(
         [{"accumulator": acc, "k_per_channel": K, "span": span}], fit_bias=fit_bias,
         groups=groups, **KW) for acc in (few, gram))
     assert got["removal_order"] == want["removal_order"]
@@ -108,7 +109,7 @@ def test_a_flattened_layer_is_repaired_alike(monkeypatch, repair):
     images = [torch.randn(20, 3, 6, 6) for _ in range(4)]
     outputs = []
     for limit in (0, 10**9):
-        monkeypatch.setattr(C, "LARGE_INPUT", limit)
+        monkeypatch.setattr(ranking, "LARGE_INPUT", limit)
         plan = suture.compress(net, images, ratio=0.5, repair="none").plan
         cut = copy.deepcopy(net)
         repair_plan_sequential(cut, plan, images, arm=repair, selection="obc_greedy", l2=1e-3,

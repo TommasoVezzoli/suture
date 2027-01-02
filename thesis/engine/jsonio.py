@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               jsonio.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        Strict JSON. Python's encoder emits bare `NaN`, `Infinity`
                     and `-Infinity`, which are not JSON: they round-trip within
@@ -77,7 +77,7 @@ def _refuse(token: str) -> float:
     """The `parse_constant` hook: reject a non-finite token."""
     raise ValueError(
         f"non-finite token {token!r} is not valid JSON; write undefined "
-        "measurements as null (suture.utils.jsonio.write_json)")
+        "measurements as null (thesis.engine.jsonio.write_json)")
 
 
 def strict_load(path: str | Path) -> Any:

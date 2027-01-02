@@ -58,7 +58,7 @@ consumer's whole input over all its input rows, before the cut. It is added to t
 per-sample covariance, and the bias is not penalised. Rescaling all inputs by one factor therefore
 leaves the repaired output unchanged; rescaling one channel against another does not. `s` is never
 taken over the survivors alone: with one `λ` per consumer, the greedy selector (§7) and the repair
-minimise the same objective. `engine.compensation.RIDGE_FORMS` also holds `absolute` (`λ = α`), kept
+minimise the same objective. `engine.ranking.RIDGE_FORMS` also holds `absolute` (`λ = α`), kept
 so that a stamp written without a form can be read; no reported result uses it.
 
 **When the captured statistics are exact.** Pruning deletes channels and leaves the surviving
@@ -286,9 +286,8 @@ The surgery functions default to the L2 norm of the filters when no selection is
 
 | piece | location |
 |---|---|
-| moment accumulation, the solve, the greedy selector, execution order | `suture/engine/compensation.py` |
-| the repair of a network that is already pruned | `suture/engine/dense_target.py` |
-| the repair variants, the mean and correlation split, the plan driver | `suture/engine/decomposition.py` |
+| the single pass (§6.3) | `suture/engine/dense_target.py` |
+| moment accumulation and its solve, the greedy selector | `suture/engine/ranking.py` |
 | producer and consumer geometry, concatenation offsets, patch rows | `suture/engine/_wiring.py` |
 | slicing of layers and their norms | `suture/algo/surgery.py`, `suture/algo/pruning.py` |
 | wiring discovery by tracing | `suture/utils/topology.py` |
@@ -296,9 +295,16 @@ The surgery functions default to the L2 norm of the filters when no selection is
 | attention conversion | `suture/algo/attention.py` |
 | layers with a computed weight, made ordinary | `suture/algo/plain.py` |
 | allocation | `suture/algo/allocation.py` |
-| selector panel | `suture/engine/selection.py` |
-| parameter and operation counts | `suture/utils/accounting.py`, `suture/utils/flops.py` |
-| network registry and the one-evaluation-per-process runner | `suture/adapters/registry.py` |
+
+The pipeline of the thesis has its own code, outside the package. The variants and defaults below are its.
+
+| piece | location |
+|---|---|
+| capture, write-back, variance correction, execution order | `thesis/engine/compensation.py` |
+| the sequential repair, its variants, the mean and correlation split | `thesis/engine/decomposition.py` |
+| selector panel | `thesis/engine/selection.py` |
+| parameter and operation counts | `thesis/engine/accounting.py`, `thesis/engine/flops.py` |
+| network registry and the one-evaluation-per-process runner | `thesis/engine/registry.py` |
 
 | repair variant | what it does |
 |---|---|

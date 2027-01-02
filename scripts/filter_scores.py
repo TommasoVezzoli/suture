@@ -44,7 +44,7 @@ _REPO = Path(__file__).resolve().parents[1]
 if str(_REPO) not in sys.path:
     sys.path.insert(0, str(_REPO))
 
-from suture.engine.sensitivity import P, _seeds_for  # noqa: E402
+from thesis.engine.sensitivity import P, _seeds_for  # noqa: E402
 
 
 def _verify_native(model_name: str, seed, items, layers, ratios, *,
@@ -60,8 +60,8 @@ def _verify_native(model_name: str, seed, items, layers, ratios, *,
     import torch
 
     from suture.algo.pruning import prune_producer_layer
-    from suture.adapters import registry as R
-    from suture.engine.selection import NATIVE_METRICS, keep_from_panel
+    from thesis.engine import registry as R
+    from thesis.engine.selection import NATIVE_METRICS, keep_from_panel
 
     spec = R.get(model_name)
     model = spec.build(seed=seed, device=device)
@@ -103,9 +103,8 @@ def _reachability(model_name: str, items, metrics, *, device: str) -> list[dict]
     not that it is a good one.
     """
     from suture.engine._wiring import consumer_geometry, normalise_consumer_spec
-    from suture.adapters import registry as R
-    from suture.engine.selection import (CALIBRATED_METRICS, GRADIENT_METRICS,
-                                        NATIVE_METRICS)
+    from thesis.engine import registry as R
+    from thesis.engine.selection import CALIBRATED_METRICS, GRADIENT_METRICS, NATIVE_METRICS
     from suture.utils.modules import get_layer
 
     spec = R.get(model_name)
@@ -150,10 +149,10 @@ def _reachability(model_name: str, items, metrics, *, device: str) -> list[dict]
 
 
 def main() -> int:
-    from suture.adapters import registry as R
-    from suture.engine.compensation import RIDGE_FORMS
-    from suture.engine.selection import (GRADIENT_METRICS, PANEL_METRICS,
-                                        PANEL_VERSION, compute_panel, panel_digest)
+    from thesis.engine import registry as R
+    from suture.engine.ranking import RIDGE_FORMS
+    from thesis.engine.selection import (
+        GRADIENT_METRICS, PANEL_METRICS, PANEL_VERSION, compute_panel, panel_digest)
 
     ap = argparse.ArgumentParser(description=__doc__.split("Usage")[0])
     ap.add_argument("--model", required=True, choices=R.available())
@@ -179,7 +178,7 @@ def main() -> int:
                     help="ridge coefficient for the greedy-OBC eliminations; match "
                          "the repair's")
     ap.add_argument("--ridge-form", default=None, choices=list(RIDGE_FORMS),
-                    help="how --l2 sets the ridge (engine.compensation.RIDGE_FORMS); "
+                    help="how --l2 sets the ridge (suture.engine.ranking.RIDGE_FORMS); "
                          "match the repair's. Required unless --dry-run")
     ap.add_argument("--saliency-weight", default="relative",
                     choices=("relative", "energy"))

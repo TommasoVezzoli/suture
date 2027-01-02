@@ -10,7 +10,7 @@ Description:        The layer-by-layer deviation compares only activations that
 import torch
 import torch.nn as nn
 
-from suture.utils.layer_profile import activation_deviation
+from thesis.engine.layer_profile import activation_deviation
 
 
 class _TwoStage(nn.Module):

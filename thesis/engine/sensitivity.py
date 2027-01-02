@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               sensitivity.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        Single-layer sensitivity: cut each prunable layer alone at a
                     grid of probe sizes, repair it, evaluate it in a fresh
@@ -34,8 +34,9 @@ import sys
 import time
 from pathlib import Path
 
-from suture.engine.decomposition import ROUTE_GAP_GATE
-from suture.engine.compensation import LEGACY_RIDGE_FORM
+from suture.algo.scoring import _layer_cuts
+from thesis.engine.decomposition import ROUTE_GAP_GATE
+from thesis.engine.compensation import LEGACY_RIDGE_FORM
 
 #: The phase columns, in the order they occur inside the cell. `t_evaluate` is
 #: not part of the method; `t_repair` below is what a comparison with
@@ -116,50 +117,6 @@ def write_csv(path: Path, rows: list[dict]) -> None:
         w.writerows(rows)
 
 
-def _layer_cuts(c_out: int, *, ratios, keep_points, groups: int = 1
-                ) -> list[tuple[float, int]]:
-    """The `(ratio, keep_count)` probes for one producer, shared or per width.
-
-    Returns the keep count, not just the ratio: a ratio is a lossy encoding of a
-    cut, since `keep -> ratio -> keep` round-trips exactly only when `c_out`
-    divides evenly, so the keep count is carried explicitly from here to the plan
-    item and the CSV, and `ratio` is kept as a readable label.
-
-    The two grids are different experiments. `ratios` (with `keep_points=None`)
-    is a shared grid: every layer is probed at the same fractions, so the table's
-    columns line up across layers, but `resolve_keep_count` quantises each
-    fraction to the layer's width. `keep_points=K` is a per-layer grid of K evenly
-    spaced keep counts in `[1, c_out-1]` (per group when the producer is cut in
-    `groups` equal groups), which gives the allocator options that exist on the
-    layer and spends the same number of cells per layer whatever its width. The
-    grid is the allocator's resolution (`docs/PROTOCOL.md` §2.7), and the
-    table records which one it was.
-    """
-    from suture.algo.scoring import resolve_keep_count
-
-    if c_out < 2:
-        return []
-    if keep_points is None:
-        # The shared grid resolves its keep count here too, so the table records
-        # the cut that was made rather than one re-derived from a rounded label.
-        out, seen = [], set()
-        for r in ratios:
-            kp = resolve_keep_count(c_out, ratio=float(r), groups=groups)
-            if 1 <= kp < c_out and kp not in seen:
-                seen.add(kp)
-                out.append((float(r), int(kp)))
-        return out
-    k = int(keep_points)
-    # Evenly spaced keep counts, endpoints excluded (keeping 0 or all is not a
-    # cut), per group when the producer is cut in equal groups.
-    per = c_out // groups
-    if per < 2:
-        return []
-    keeps = sorted({groups * max(1, min(per - 1, round(per * (i + 1) / (k + 1))))
-                    for i in range(k)})
-    return [(round(1.0 - kp / c_out, 6), int(kp)) for kp in keeps]
-
-
 def _assert_frozen_calib(model: str, n_batches, batch_size) -> None:
     """Refuse a repair calibrated on more images than the protocol freezes.
 
@@ -167,7 +124,7 @@ def _assert_frozen_calib(model: str, n_batches, batch_size) -> None:
     the frozen order and some callers read held-out images past the prefix on
     purpose, while a cap here knows the caller is fitting a repair.
     """
-    from suture.adapters import registry as _R
+    from thesis.engine import registry as _R
 
     spec = _R.get(model)
     row = spec.splits.SPLITS.get(model) if spec.splits is not None else None
@@ -225,9 +182,8 @@ def run(args) -> int:
     `args` is the namespace `scripts/sensitivity.py` parses; every field it
     reads is a flag that runbook names.
     """
-    from suture.adapters import registry as R
-    from suture.engine.selection import (NATIVE_METRICS, apply_panel,
-                                        panel_digest, panel_for_seed)
+    from thesis.engine import registry as R
+    from thesis.engine.selection import NATIVE_METRICS, apply_panel, panel_digest, panel_for_seed
 
     # `--ratios` defaults to None so "not given" can be told from "given the
     # default value"; that is what keeps `--keep-points` and `--ratios` exclusive.
@@ -279,7 +235,7 @@ def run(args) -> int:
     # authority.
     panel = panel_sha = None
     if args.scores:
-        from suture.engine.selection import check_panel_ridge, load_panel
+        from thesis.engine.selection import check_panel_ridge, load_panel
         panel_path = Path(args.scores)
         if not panel_path.is_file():
             raise SystemExit(f"--scores: no such file {panel_path}")

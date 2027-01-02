@@ -276,7 +276,7 @@ def test_ridge_convention_matches_the_engines_solve():
     Gram. Reconstructing one block of Σ with that solver's own arithmetic must
     reproduce this script's predictor exactly.
     """
-    from suture.engine.compensation import ConsumerGramAccumulator
+    from suture.engine.ranking import ConsumerGramAccumulator
 
     torch.manual_seed(8)
     d_k, d_p, M, ridge = 3, 2, 400, 1e-3
@@ -342,7 +342,7 @@ def test_r2_y_exact_is_the_engines_own_objective_on_the_DENSE_OUTPUT():
     reproduce its residual exactly at λ = 1e-3 — while `r2_y`, the predictive
     diagnostic, must NOT.
     """
-    from suture.engine.compensation import ConsumerGramAccumulator
+    from suture.engine.ranking import ConsumerGramAccumulator
 
     torch.manual_seed(11)
     d_k, d_p, c_out, M, lam = 6, 4, 3, 4000, 1e-3

@@ -36,7 +36,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent))
 
-from suture.utils.jsonio import write_json  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 from thesis.results_layout import (  # noqa: E402
     allocated_dir, diagnostics_dir, ladder_csv_name, manifest_path, plans_dir, spec,
     wiring_path,
@@ -246,11 +246,11 @@ def _single(key, sp, args) -> int:
     layer, not a second method.
     """
     import torch
-    from suture.engine.compensation import LEGACY_RIDGE_FORM
-    from suture.engine.decomposition import repair_plan_sequential
-    from suture.adapters import registry as R
-    from suture.engine.selection import apply_panel, load_panel, panel_for_seed
-    from suture.utils.layer_profile import activation_deviation
+    from thesis.engine.compensation import LEGACY_RIDGE_FORM
+    from thesis.engine.decomposition import repair_plan_sequential
+    from thesis.engine import registry as R
+    from thesis.engine.selection import apply_panel, load_panel, panel_for_seed
+    from thesis.engine.layer_profile import activation_deviation
 
     cell = min(allocated_dir(key).glob("budget_*"))
     stamp = json.loads((cell / "cell.json").read_text())
@@ -364,11 +364,11 @@ def _single(key, sp, args) -> int:
 
 def _one(key, sp, budget, args) -> int:
     import torch
-    from suture.engine.compensation import LEGACY_RIDGE_FORM
-    from suture.engine.decomposition import repair_plan_sequential
-    from suture.adapters import registry as R
-    from suture.engine.selection import apply_panel, load_panel, panel_for_seed
-    from suture.utils.layer_profile import activation_deviation
+    from thesis.engine.compensation import LEGACY_RIDGE_FORM
+    from thesis.engine.decomposition import repair_plan_sequential
+    from thesis.engine import registry as R
+    from thesis.engine.selection import apply_panel, load_panel, panel_for_seed
+    from thesis.engine.layer_profile import activation_deviation
 
     cell = allocated_dir(key, budget)
     stamp = json.loads((cell / "cell.json").read_text())

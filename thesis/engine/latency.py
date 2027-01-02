@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               latency.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        The PyTorch half of the latency readout, one network per
                     fresh process (`export_and_time`, run by
@@ -84,7 +84,7 @@ def _rebuild(spec, job: dict, device):
     model = spec.build(seed=job["seed"], device=device).eval()
     t_repair = None
     if job["plan"]:
-        from suture.engine.decomposition import repair_plan_sequential
+        from thesis.engine.decomposition import repair_plan_sequential
         t0 = time.perf_counter()
         calib = spec.calibrate(n_batches=job["calib_batches"],
                                batch_size=job["calib_batch"],
@@ -109,13 +109,13 @@ def export_and_time(job: dict, queue) -> None:
     """Build, repair, time and export one network; put one result dict on `queue`."""
     import traceback
     try:
-        from suture.adapters.registry import _bootstrap
+        from thesis.engine.registry import _bootstrap
         _bootstrap()
         import numpy as np
         import onnx
         import torch
-        from suture.adapters.registry import get
-        from suture.utils.latency import aggregate, summarise, time_calls, validate
+        from thesis.engine.registry import get
+        from thesis.engine.timing import aggregate, summarise, time_calls, validate
 
         spec = get(job["model"])
         device = job["device"]
@@ -149,7 +149,7 @@ def export_and_time(job: dict, queue) -> None:
 
         # --- the deployed form against the evaluated forward, every image ---
         # Same device, same math modes; rows matched where a top-k orders
-        # near-tied queries differently (`utils.latency.validate`).
+        # near-tied queries differently (`thesis.engine.timing.validate`).
         cpu_net = copy.deepcopy(model).cpu().eval()
         x0 = imgs[0].to(device)
         with torch.inference_mode():
@@ -304,11 +304,11 @@ def time_paired(job: dict, queue) -> None:
     """
     import traceback
     try:
-        from suture.adapters.registry import _bootstrap
+        from thesis.engine.registry import _bootstrap
         _bootstrap()
         import torch
-        from suture.adapters.registry import get
-        from suture.utils.latency import paired_summary
+        from thesis.engine.registry import get
+        from thesis.engine.timing import paired_summary
 
         spec = get(job["model"])
         device = job["device"]

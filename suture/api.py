@@ -234,7 +234,7 @@ def _prepare(model, images, selection, repair, linear, skip, streams):
     the copy (`algo.plain`).
     """
     from suture.algo.plain import make_plain
-    from suture.engine.compensation import SELECTIONS
+    from suture.engine.ranking import SELECTIONS
 
     if selection not in SELECTIONS:
         raise ValueError(f"selection must be one of {SELECTIONS}, got {selection!r}.")
@@ -260,8 +260,8 @@ def _rank(net, items, images, selection, n_keep, low_memory) -> Iterator[torch.T
     ``'obc_greedy'`` removes one filter at a time, the one whose removal costs the
     readers least. It stops at ``n_keep``: later steps cannot change which survive.
     """
-    from suture.engine.compensation import greedy_structured_obc_order_multi
-    from suture.engine.selection import _rank_scores, _weight_scores, sampled_consumer_grams
+    from suture.engine.ranking import greedy_structured_obc_order_multi
+    from suture.engine.ranking import _rank_scores, _weight_scores, sampled_consumer_grams
 
     if selection != "obc_greedy":
         for item in items:
@@ -538,7 +538,7 @@ def compress_to_target(model: nn.Module, images: Iterable[torch.Tensor],
     """
     from suture.algo.allocation import spdy_allocate
     from suture.algo.scoring import select_indices_to_prune
-    from suture.engine.sensitivity import _layer_cuts
+    from suture.algo.scoring import _layer_cuts
 
     if not (max_loss > 0 and math.isfinite(max_loss)):
         raise ValueError(f"max_loss must be positive, got {max_loss!r}.")

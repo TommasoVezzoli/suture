@@ -39,7 +39,7 @@ sys.path.insert(0, str(ROOT.parent))
 
 from scipy.stats import spearmanr  # noqa: E402
 
-from suture.utils.jsonio import write_json  # noqa: E402
+from thesis.engine.jsonio import write_json  # noqa: E402
 from thesis.results_layout import (  # noqa: E402
     DETECTORS, cross_dir, gpu_speedup_path, latency_path, spec,
 )

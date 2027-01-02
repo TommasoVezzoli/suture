@@ -60,8 +60,8 @@ def cell_kwargs(net: dict, device: str) -> dict:
 def capture_job(key: str, **kw) -> tuple[dict, float]:
     """The job `run_cell_in_fresh_process` builds for these arguments, and its
     timeout, captured instead of run."""
-    from suture.adapters import registry
-    from suture.utils import isolated_runner
+    from thesis.engine import registry
+    from thesis.engine import isolated_runner
     got = {}
     real = isolated_runner._run_in_fresh_process
     isolated_runner._run_in_fresh_process = (

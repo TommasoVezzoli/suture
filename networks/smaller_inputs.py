@@ -28,7 +28,7 @@ from __future__ import annotations
 import dataclasses
 import functools
 
-from suture.adapters.registry import ModelSpec, get, register
+from thesis.engine.registry import ModelSpec, get, register
 
 #: The smaller sides measured, per base network (native: 704 and 640).
 SIDES: dict[str, tuple[int, ...]] = {

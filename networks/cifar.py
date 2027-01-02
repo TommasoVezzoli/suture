@@ -37,7 +37,7 @@ import torch
 import torch.nn as nn
 
 from networks import splits as _splits_module
-from suture.adapters.registry import ModelSpec, register
+from thesis.engine.registry import ModelSpec, register
 from suture.algo.discovery import conv_prunable_set, linear_prunable_set
 
 _REPO = Path(__file__).resolve().parents[1]

@@ -24,12 +24,10 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from suture.engine._wiring import channel_patch_rows
-from suture.engine.compensation import (
-    ConsumerGramAccumulator, accumulate_consumer_grams,
-    greedy_structured_obc_order_multi, recon_error_for_support)
-from suture.engine.decomposition import (
-    accumulate_unrestricted_grams, decompose_consumer, repair_plan_sequential,
-    restrict_accumulator)
+from suture.engine.ranking import ConsumerGramAccumulator, greedy_structured_obc_order_multi
+from thesis.engine.compensation import accumulate_consumer_grams, recon_error_for_support
+from thesis.engine.decomposition import (
+    accumulate_unrestricted_grams, decompose_consumer, repair_plan_sequential, restrict_accumulator)
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -221,7 +219,7 @@ def test_a_cell_that_never_solves_still_refuses_an_unknown_form():
     with pytest.raises(ValueError, match="ridge_form must be one of"):
         repair_plan_sequential(net, _PLAN, calib, arm="none", selection="l2",
                                ridge_form="scaled", decompose=False, device="cpu")
-    from suture.adapters import registry as R
+    from thesis.engine import registry as R
     with pytest.raises(ValueError, match="ridge_form must be one of"):
         R.run_cell_in_fresh_process("resnet20", metric="l2", ridge_form="scaled")
 
@@ -265,7 +263,7 @@ def test_a_plan_allocated_under_another_ridge_is_caught():
 
 
 def test_a_greedy_panel_ranked_under_another_ridge_is_refused():
-    from suture.engine.selection import check_panel_ridge
+    from thesis.engine.selection import check_panel_ridge
     legacy = {"config": {"l2": 0.001}}
     check_panel_ridge(legacy, "obc_greedy", l2=0.001, ridge_form="absolute")
     check_panel_ridge(legacy, "l2", l2=0.001, ridge_form="relative")   # reads no ridge

@@ -29,7 +29,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from suture.adapters.registry import ModelSpec, register
+from thesis.engine.registry import ModelSpec, register
 from suture.algo.discovery import conv_prunable_set
 
 INPUT_SIZE = (2, 3, 16, 16)

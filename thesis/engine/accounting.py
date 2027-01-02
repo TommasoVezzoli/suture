@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               accounting.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        A complete size and coverage report for one network. No
                     adapter, registry or dataset is imported.
@@ -202,7 +202,7 @@ def accounting(model: nn.Module, input_size, device=None, *,
     ``macs_by_module``, ``macs_partition`` and, with a wiring, ``coverage``.
     Run it through `verify` before relying on it.
     """
-    from suture.utils.module_costs import module_costs
+    from thesis.engine.module_costs import module_costs
 
     counts = census(model)
     costs = module_costs(model, input_size, device=device)
@@ -238,7 +238,7 @@ def verify(model: nn.Module, input_size, device=None, *,
     partition adds back up to that total; the per-type parameter counts add up
     to the model's parameter count. Any mismatch raises `AssertionError`.
     """
-    from suture.utils.flops import aten_macs
+    from thesis.engine.flops import aten_macs
 
     report = accounting(model, input_size, device=device, wiring=wiring)
     totals = report["totals"]

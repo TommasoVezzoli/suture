@@ -12,9 +12,8 @@ Description:        Global budget allocation in the manner of SPDY (Frantar and
                     multiple-choice knapsack, solved exactly by dynamic
                     programming on a quantised damage axis.
 
-                    The menus come from the caller (`engine.sensitivity` in
-                    this package), and the allocator neither knows nor cares
-                    what a layer or a saving is.
+                    The menus come from the caller, and the allocator neither
+                    knows nor cares what a layer or a saving is.
 
                     The method presumes that per-layer damage adds up. Nothing
                     guarantees it: cutting several layers together can hurt

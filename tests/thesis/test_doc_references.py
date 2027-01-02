@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 #: Files a test CREATES inside a `tmp_path`, so they are absent until it runs.
 FIXTURES = {"planted.tex", "two.tex", "gone.md"}
 
-SOURCES = ("suture/**/*.py", "networks/**/*.py", "thesis/*.py", "thesis/cli/*.py",
+SOURCES = ("suture/**/*.py", "networks/**/*.py", "thesis/*.py", "thesis/engine/*.py", "thesis/cli/*.py",
            "thesis/scripts/*.py", "tests/**/*.py")
 
 _NAME = re.compile(r"\b([A-Za-z0-9_]+\.(?:md|tex))\b")

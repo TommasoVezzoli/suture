@@ -1,7 +1,7 @@
 """
 ===============================================================================
 File:               selection.py
-Project:            suture
+Project:            suture / thesis
 Author:             Tommaso Vezzoli
 Description:        The selection panel: nine importance streams, computed for
                     any registered model on the dense network and handed to the
@@ -45,6 +45,8 @@ from typing import Sequence
 import torch
 import torch.nn as nn
 
+from suture.engine.ranking import _rank_scores, _weight_scores, _writers
+
 # The panel, in the order the ablation reports it.
 PANEL_METRICS: tuple[str, ...] = (
     "l2", "wvr", "obc_greedy", "taylor", "fisher_trace", "fisher_saliency",
@@ -68,46 +70,6 @@ PANEL_VERSION = 1
 # ---------------------------------------------------------------------------
 # Scoring one producer
 # ---------------------------------------------------------------------------
-def _weight_scores(model: nn.Module, item: dict) -> dict[str, torch.Tensor]:
-    """`l2` and `wvr` on the producer's effective inference weight.
-
-    Reproduces the surgery's own scoring (`algo.pruning.prune_producer_layer`):
-    when the plan item names an `nn.BatchNorm2d`, the scores come off a folded
-    copy and neither the conv nor the norm is touched. Layers whose outputs are
-    added to the producer's are cut with it, so their scores are summed.
-    `scripts/filter_scores.py --verify-native` checks the two against each other.
-    """
-    from suture.algo.pruning import inference_weight
-    from suture.algo.scoring import get_l2_scores, get_wvr_scores
-    from suture.utils.modules import get_layer
-
-    weights = [inference_weight(model, get_layer(model, name), norm)
-               for name, norm in _writers(model, item)]
-    out = {"l2": sum(get_l2_scores(W) for W in weights)}
-    # WVR is 4-D only; an `nn.Linear` producer has none, which is a refusal at
-    # plan time rather than a silent substitution.
-    if all(W.dim() == 4 for W in weights):
-        out["wvr"] = sum(get_wvr_scores(W) for W in weights)
-    return out
-
-
-def _writers(model: nn.Module, item: dict) -> list[tuple[str, str | None]]:
-    """``(layer, norm)`` for each layer whose filters produce the item's channels.
-
-    The producer, then the coupled layers added to it. A depthwise layer follows
-    the producer and writes no channel of its own.
-    """
-    from suture.algo.surgery import is_depthwise
-    from suture.utils.modules import get_layer
-
-    found = [(item["conv_name"], item.get("post_bn_name"))]
-    for entry in item.get("coupled", ()):
-        layer = get_layer(model, entry["name"])
-        if isinstance(layer, (nn.Conv2d, nn.Linear)) and not is_depthwise(layer):
-            found.append((entry["name"], entry.get("norm")))
-    return found
-
-
 def _gradient_scores(model: nn.Module, spec, items: Sequence[dict], *,
                      n_batches: int, batch_size: int, seed: int, device: str,
                      progress: bool = False) -> dict[str, dict[str, torch.Tensor]]:
@@ -119,8 +81,8 @@ def _gradient_scores(model: nn.Module, spec, items: Sequence[dict], *,
     mode throughout, and the BatchNorm buffers are checked unchanged afterwards,
     so the pass cannot rewrite statistics the repair later reads.
     """
-    from suture.algo.scoring import compute_filter_importances
-    from suture.engine.importance import accumulate_gradient_statistics
+    from thesis.engine.importance import compute_filter_importances
+    from thesis.engine.importance import accumulate_gradient_statistics
     from suture.utils import bn_stats
     from suture.utils.modules import get_layer
 
@@ -176,7 +138,7 @@ def _consumer_grams(model: nn.Module, item: dict, calib, *, device: str):
     consumer's accumulator for the activation-variance read.
     """
     from suture.engine._wiring import consumer_geometry, normalise_consumer_spec
-    from suture.engine.compensation import accumulate_consumer_grams
+    from thesis.engine.compensation import accumulate_consumer_grams
     from suture.utils.modules import get_layer
 
     orig_out = int(item["c_out"])
@@ -207,53 +169,6 @@ def _consumer_grams(model: nn.Module, item: dict, calib, *, device: str):
     return specs
 
 
-@torch.no_grad()
-def sampled_consumer_grams(model: nn.Module, items: Sequence[dict], images, positions: int):
-    """`_consumer_grams` of every item, from one pass and ``positions`` outputs per image.
-
-    Returns one list per item. The positions are drawn at random with a fixed seed, for
-    each layer by itself, so they do not depend on the other items.
-    """
-    from suture.engine._wiring import consumer_geometry, normalise_consumer_spec
-    from suture.engine.compensation import ConsumerGramAccumulator
-    from suture.engine.dense_target import _inputs, _outputs, _positions
-    from suture.utils.batches import run
-    from suture.utils.modules import get_layer
-
-    grams, found = {}, []
-    for item in items:
-        found.append([])
-        for entry in item["next_layer_names"]:
-            spec = normalise_consumer_spec(entry, int(item["c_out"]))
-            layer = get_layer(model, spec["name"])
-            whole, fold = consumer_geometry(layer), consumer_geometry(layer, spec.get("patch"))
-            if spec["name"] not in grams:
-                grams[spec["name"]] = ConsumerGramAccumulator(
-                    d_in=whole["c_in"] * whole["kh"] * whole["kw"], c_out=whole["c_out"],
-                    device=layer.weight.device)
-            found[-1].append({"accumulator": grams[spec["name"]],
-                              "k_per_channel": int(fold["kh"] * fold["kw"]),
-                              "span": (int(spec["offset"]), int(spec["length"]))})
-
-    def recorder(gram):
-        draw = torch.Generator().manual_seed(0)
-
-        def hook(layer, args, out):
-            at = torch.randperm(_positions(layer, out), generator=draw)[:positions].to(out.device)
-            gram.update(_inputs(layer, args[0], at), _outputs(layer, out, at))
-        return hook
-
-    handles = [get_layer(model, name).register_forward_hook(recorder(gram))
-               for name, gram in grams.items()]
-    try:
-        for x in images:
-            run(model, x)
-    finally:
-        for handle in handles:
-            handle.remove()
-    return found
-
-
 def _act_var_from_gram(acc, k_per_channel: int, c_out: int,
                        offset: int = 0) -> torch.Tensor:
     """Per-producer-channel activation variance, read off an existing Gram.
@@ -276,24 +191,6 @@ def _act_var_from_gram(acc, k_per_channel: int, c_out: int,
     lo = int(offset) * k_per_channel
     var = var[lo:lo + c_out * k_per_channel]
     return var.reshape(c_out, k_per_channel).mean(dim=1).float().cpu()
-
-
-def _rank_scores(order_first_removed_first: Sequence[int], c_out: int) -> torch.Tensor:
-    """A removal order as a score vector: last removed = most important.
-
-    Integer ranks, so the induced keep-sets are exactly nested down the ratio
-    grid and `select_indices_to_prune`'s argsort has no ties to break.
-    """
-    score = torch.zeros(c_out, dtype=torch.float64)
-    removed = list(order_first_removed_first)
-    for pos, ch in enumerate(removed):
-        score[int(ch)] = float(pos)
-    # Channels the elimination never reached (it stops at the floor) survive
-    # everything that was removed, so they rank above the whole order.
-    survivors = sorted(set(range(c_out)) - {int(c) for c in removed})
-    for i, ch in enumerate(survivors):
-        score[ch] = float(len(removed) + i)
-    return score
 
 
 def _random_scores(c_out: int, *, seed: int) -> torch.Tensor:
@@ -323,8 +220,8 @@ def compute_panel(model_name: str, *, seed=None, items: Sequence[dict],
     {metric: [float, ...]}}}}``. Scores are plain floats on purpose: the written
     file, not the code, is what every later cell reads.
     """
-    from suture.engine.compensation import greedy_structured_obc_order_multi
-    from suture.adapters import registry as R
+    from suture.engine.ranking import greedy_structured_obc_order_multi
+    from thesis.engine import registry as R
 
     unknown = [m for m in metrics if m not in PANEL_METRICS]
     if unknown:
@@ -420,7 +317,7 @@ def check_panel_ridge(panel: dict, metric: str, *, l2: float, ridge_form: str) -
     ranking made under one ridge and repaired under another selects for a
     problem the run does not solve. The other streams do not read the ridge.
     """
-    from suture.engine.compensation import LEGACY_RIDGE_FORM
+    from thesis.engine.compensation import LEGACY_RIDGE_FORM
     if metric != "obc_greedy":
         return
     cfg = panel.get("config") or {}

@@ -14,7 +14,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import suture  # noqa: E402
-from suture.adapters import registry  # noqa: E402
+from thesis.engine import registry  # noqa: E402
 
 
 def main() -> None:
